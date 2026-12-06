@@ -164,8 +164,8 @@ export function createApi(store: Store): express.Express {
   app.use('/v1/ai/detect/report', express.json({ limit: '50mb' }));
   // sensors' readings come in batches, and as CSV files (api/sensors.ts)
   app.use('/v1/sensors', express.json({ limit: '20mb' }));
-  app.use(/^\/v1\/orgs\/[^/]+\/(readings|ot-events)$/, express.json({ limit: '20mb' }));      // up to 50,000 readings by source tag (sensor-feeds.ts)
-  app.use(/^\/v1\/assets\/[^/]+\/sensors\/csv$/, express.text({ type: ['text/csv', 'text/plain', 'application/csv'], limit: '20mb' }));
+  app.use(/^\/v1\/orgs\/[^/]+\/(readings|ot-events)$/i, express.json({ limit: '20mb' }));      // up to 50,000 readings by source tag (sensor-feeds.ts)
+  app.use(/^\/v1\/assets\/[^/]+\/sensors\/csv$/i, express.text({ type: ['text/csv', 'text/plain', 'application/csv'], limit: '20mb' }));
   app.use(express.json({ limit: '2mb' }));
   app.get('/health', (_req, res) => { res.json({ ok: true }); });
   // the product, its version and edition, for the About page (no sign-in): version.ts

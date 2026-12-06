@@ -109,24 +109,17 @@ def encode(celsius):
 
 
 def download(url, path):
-    """The image file: from the store by its path (a path as records keep it now, or out of an older record's Firebase
-    link), else over HTTP."""
+    """The image file, from the store by its path (as records keep it). Never fetched from an address: the service
+    reads only the platform's own store (CodeQL py/full-ssrf)."""
     import files
     p = files.path_of(url)
-    if p:
-        try:
-            files.download(p, path)
-            return
-        except Exception as e:
-            if not url.startswith("http"):
-                raise ValueError(f"The image could not be read ({e})")
-            print(f"Storage download failed, trying the address: {e}")
-    import requests
-    r = requests.get(url, timeout=120)
-    if r.status_code != 200:
-        raise ValueError(f"The image could not be downloaded ({r.status_code})")
-    with open(path, "wb") as f:
-        f.write(r.content)
+    if not p:
+        raise ValueError("The image isn't in deepdive's file store")
+    try:
+        files.download(p, path)
+    except Exception as e:
+        print(f"Storage download failed: {e}")
+        raise ValueError(f"The image could not be read ({e.__class__.__name__})")
 
 
 def build(image_id, image, camera_model="", conditions=None):

@@ -95,7 +95,7 @@ export function transportOf(s: MailSettings) {
 export const fromOf = (s: MailSettings) => `${(s.fromName || 'deepdive').replace(/[<>"]/g, '')} <${s.fromAddress}>`;
 
 const okHost = (h: string) => /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/i.test(h);
-const okAddress = (a: string) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a) || /^[^\s@<>"]+@localhost$/.test(a);
+const okAddress = (a: string) => a.length <= 254 && (/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a) || /^[^\s@<>"]+@localhost$/.test(a));
 
 /** Settings from a form: checked, the password kept when none is given (the one stored). */
 export async function settingsFrom(store: Store, b: any): Promise<MailSettings> {

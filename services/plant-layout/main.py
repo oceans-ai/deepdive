@@ -64,7 +64,8 @@ def lonlat():
             out.append([round(lon, 7), round(lat, 7)] if math.isfinite(lon) and math.isfinite(lat) else None)
         return jsonify({"points": out}), 200
     except Exception as e:
-        return _fail(422, f"Those coordinates can't be turned into places: {e}")
+        print(f"Coordinates: {e}")
+        return _fail(422, f"Those coordinates can't be turned into places ({e.__class__.__name__})")
 
 
 @app.route("/analyse/", methods=["POST"])
@@ -83,7 +84,7 @@ def analyse():
         return _fail(422, str(e))
     except Exception as e:
         traceback.print_exc()
-        return _fail(500, f"The drawing could not be read: {e}")
+        return _fail(500, f"The drawing could not be read ({e.__class__.__name__})")
 
 
 def _extract_of(layout_id, rec):

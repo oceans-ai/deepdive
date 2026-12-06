@@ -94,7 +94,7 @@ export function regionsOfTag(key: string, name0: string, regions: Region[], jack
 function regionsIn(svg: string): Region[] {
   const seen = new Set<string>(), out: Region[] = [];
   for (const m of svg.matchAll(/data-region="([^"]+)"/g)) {
-    const id = m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    const id = m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     if (!seen.has(id)) { seen.add(id); out.push({ id, label: id.split(':').slice(-1)[0] }); }
   }
   return out;

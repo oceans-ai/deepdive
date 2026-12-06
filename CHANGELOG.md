@@ -10,6 +10,24 @@ named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; th
 
 Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
 
+## 1.0.2 (draft: dated and VERSION set when it is tagged)
+
+A patch: security hardening from the first code scan of the public repository. No data conversion; going back to
+1.0.1 loses nothing.
+
+### All editions
+
+- **Thermal service** reads images only from deepdive's own file store, never from a web address.
+- **Error messages** from the AI trainer and plant layout services give only the kind of error; the details stay in
+  the service's log.
+- **Email address checks** (invitations, the Operator page, mail settings) check the length first, so a very long
+  value can't slow the server down.
+- **Map attribution** (Operator › Maps, your own tile server) is kept as plain text: no `<` or `>`.
+- **Sign-in page:** a page left open starts afresh only through a web address.
+- Smaller fixes: schematic region names with `&amp;` read correctly; report template field names with special
+  characters are found and removed correctly; sensor CSV uploads and readings accept the address in any letter case;
+  the photogrammetry service's temporary file is private; GPS values from pictures are read with a length limit.
+
 ## 1.0.1 (2026-12-06)
 
 A patch: no data conversion; going back to 1.0.0 loses nothing.

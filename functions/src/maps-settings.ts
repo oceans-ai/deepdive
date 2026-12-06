@@ -55,7 +55,7 @@ export function mapsRoutes(store: Store): { open: Router, operator: Router } {
     if (b.mode === 'own') {
       rec.tiles = url(b.tiles, 'The tile server', true);
       rec.geocoder = url(b.geocoder, 'The address search (a Nominatim server)');
-      rec.attribution = typeof b.attribution === 'string' ? b.attribution.trim().replace(/<[^>]*>/g, '').slice(0, 300) : '';
+      rec.attribution = typeof b.attribution === 'string' ? b.attribution.slice(0, 300).replace(/[<>]/g, '').trim() : '';
       if (!rec.tiles) { throw new AccessError(400, 'Your tile server\'s address'); }
     }
     await store.records.create('installation', 'maps', rec).catch(() => store.records.update('installation', 'maps', () => rec));

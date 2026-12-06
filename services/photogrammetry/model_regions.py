@@ -138,8 +138,8 @@ def run(job, report):
     try:
         report(job, 'processing', step='Reading the model')
         out = regions(job, lambda **k: report(job, 'processing', **k))
-        local = tempfile.mktemp(suffix='.json')
-        with open(local, 'w') as f:
+        fd, local = tempfile.mkstemp(suffix='.json')
+        with os.fdopen(fd, 'w') as f:
             json.dump(out, f)
         files.upload(job['out']['path'], local, 'application/json')
         os.remove(local)

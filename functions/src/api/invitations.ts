@@ -76,7 +76,7 @@ export async function invite(store: Store, caller: Caller, orgId: string, body: 
   const org = okId(orgId) ? await store.records.get('organisations', orgId) : null;
   if (!org) { throw new AccessError(404, 'Organisation not found'); }
   const email = String(b.email || '').trim().toLowerCase();
-  if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email) || email.length > 254) { throw bad('Enter a valid email address'); }
+  if (email.length > 254 || !/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)) { throw bad('Enter a valid email address'); }
   if (email === String(caller.email || '').toLowerCase()) { throw bad('You can\'t invite yourself'); }
   // a guest: someone joining for an inspection, an asset or a site only (a member for those roles, not the staff)
   const type = b.type === 'contractor' ? 'contractor' : b.type === 'guest' ? 'guest' : 'employee';

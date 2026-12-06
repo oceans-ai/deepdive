@@ -140,7 +140,7 @@ def check_train():
             return jsonify(checker.train(b))
     except Exception as e:
         traceback.print_exc()
-        return jsonify(message=f'The checker could not be learnt: {str(e)[:300]}'), 422
+        return jsonify(message=f'The checker could not be learnt ({e.__class__.__name__})'), 422
 
 
 @app.post('/check/run')
@@ -156,7 +156,7 @@ def check_run():
             return jsonify(checker.check(b))
     except Exception as e:
         traceback.print_exc()
-        return jsonify(message=f'The candidates could not be checked: {str(e)[:300]}'), 422
+        return jsonify(message=f'The candidates could not be checked ({e.__class__.__name__})'), 422
 
 
 @app.post('/jobs/<job_id>/cancel')

@@ -11,6 +11,8 @@ import { BLOCKS, EditorService, NOT_IN_BLOCKS, copyBlock } from './editor.servic
 
 const LEVEL: Record<string, string> = { organisation: 'Organisation template', site: 'Site version', inspection: 'This inspection\'s version' };
 const BLOCK_LEVEL: Record<string, string> = { organisation: 'Organisation standard block', site: 'Site standard block', asset: 'Asset standard block' };
+/** A field key as literal text inside a regular expression: every special character escaped. */
+const literal = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * The report template editor (/dashboard/templates/:id/edit; the reports plan, R3): the sections (blocks dragged in
@@ -426,7 +428,7 @@ export class TemplateEditorComponent implements OnInit, OnDestroy {
     return out;
   }
   private uses(b: any, key: string): boolean {
-    const tok = new RegExp(`\\{\\{\\s*${key.replace(/\./g, '\\.')}\\s*\\}\\}`);
+    const tok = new RegExp(`\\{\\{\\s*${literal(key)}\\s*\\}\\}`);
     return (b.type === 'text' && tok.test(b.html || '')) || (b.type === 'heading' && tok.test(b.text || ''))
       || (b.type === 'fields' && (b.rows || []).some((r: any) => r.field === key)) || b.when === key || (b.type === 'image' && b.field === key);
   }
@@ -451,7 +453,7 @@ export class TemplateEditorComponent implements OnInit, OnDestroy {
       if (at) { acts.push({ label: 'Show me', run: () => this.showBlock(at.b.id) }); }
       if (at && (at.b.type === 'text' || at.b.type === 'heading')) {
         acts.push({ label: 'Remove it', run: () => {
-          const tok = new RegExp(`\\{\\{\\s*${k.replace(/\./g, '\\.')}\\s*\\}\\}`, 'g');
+          const tok = new RegExp(`\\{\\{\\s*${literal(k)}\\s*\\}\\}`, 'g');
           if (at.b.type === 'text') { at.b.html = at.b.html.replace(tok, ''); } else { at.b.text = at.b.text.replace(tok, ''); }
           this.unknown = this.unknown.filter(u => u !== k);
           this.warnings = this.warnings.filter(w => !w.includes(`{{${k}}}`));

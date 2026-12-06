@@ -9,7 +9,7 @@
     var body = document.body, to = body.getAttribute('data-dd-fresh'), after = Number(body.getAttribute('data-dd-fresh-after')) * 1000;
     // only pages with a sign-in step (a form posting to Keycloak's login actions), and only when the app's address is known
     var forms = Array.prototype.slice.call(document.querySelectorAll('form[action*="/login-actions/"]'));
-    if (!to || !after || !forms.length) { return; }
+    if (!to || !/^https?:\/\//i.test(to) || !after || !forms.length) { return; }
     var opened = Date.now(), leaving = false;
     function stale() { return Date.now() - opened >= after; }
     function typed() {

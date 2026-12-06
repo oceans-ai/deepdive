@@ -132,7 +132,7 @@ def from_points(points):
 def _num(v):
     if v is None:
         return None
-    s = str(v)
+    s = str(v)[:100]                                 # an EXIF value: short; bounded so the patterns stay fast
     m = re.match(r"\s*([\d.]+) deg ([\d.]+)' ([\d.]+)\"\s*([NSEW])?", s)
     if m:
         x = float(m.group(1)) + float(m.group(2)) / 60 + float(m.group(3)) / 3600

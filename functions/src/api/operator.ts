@@ -51,7 +51,7 @@ import { MAIL_PROVIDERS, mailSettings, resetMail, saveMail, settingsFrom, shown,
 
 const bad = (m: string) => new AccessError(400, m);
 const K = (k: string) => k as any;
-const okEmail = (e: any) => typeof e === 'string' && /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(e) && e.length <= 254;
+const okEmail = (e: any) => typeof e === 'string' && e.length <= 254 && /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(e);
 const text = (v: any, n = 300) => (typeof v === 'string' ? v : '').trim().slice(0, n);
 
 /** The mail server's routes, for /setup (with its code) and the Operator page (mail-settings.ts). */
