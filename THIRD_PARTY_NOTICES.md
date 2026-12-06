@@ -1,6 +1,6 @@
 # Third-party notices
 
-deepdive includes and uses the third-party software, data and AI models below, each under its own licence. The full licence and notice texts are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). Generated 2026-12-05 by `dev/licences/notices.py`; regenerate before each release.
+deepdive includes and uses the third-party software, data and AI models below, each under its own licence. The full licence and notice texts are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). Generated 2026-12-06 by `dev/licences/notices.py`; regenerate before each release.
 
 Where a component is offered under a choice of licences (for example `MIT OR GPL-3.0`), deepdive uses it under the permissive one.
 

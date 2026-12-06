@@ -1,4 +1,4 @@
-Third-party licence and notice texts for deepdive (generated 2026-12-05 by dev/licences/notices.py).
+Third-party licence and notice texts for deepdive (generated 2026-12-06 by dev/licences/notices.py).
 Components without a bundled licence file are listed with their licence name; see THIRD_PARTY_NOTICES.md for sources.
 
 ====================================================================================================

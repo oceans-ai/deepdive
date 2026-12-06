@@ -10,7 +10,7 @@ named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; th
 
 Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
 
-## 1.0.1 (draft: dated and VERSION set when it is tagged)
+## 1.0.1 (2026-12-06)
 
 A patch: no data conversion; going back to 1.0.0 loses nothing.
 
