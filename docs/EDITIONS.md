@@ -128,7 +128,7 @@ work handlers (`work/runs.ts`), and the feature keys it holds.
   with it.
 - **Downloads:** Community's images are public. The official platform image is private, behind the gatekeeper
   (`registry/`, a Cloudflare Worker): Docker signs in with the installation id and its licence, the Worker checks
-  the signature, expiry (with grace), installation and block list. An evaluation is a licence Oceans.ai issues on
+  the signature, expiry (with grace), installation and block list, and records the download by day (licence, installation, image, version; no network address stored). An evaluation is a licence Oceans.ai issues on
   request. `./deepdive upgrade` (or `--from` an offline file) moves an installation to the official images.
 - **Licences:** the module only uses third-party packages under permissive licences;
   `dev/smoke/commercial_licences.js` fails on copyleft or an unclear licence. Third-party AGPL tools (OpenDroneMap,

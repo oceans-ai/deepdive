@@ -24,7 +24,7 @@ is valid (14 days' grace after expiry), only for the installation it names, and 
   - `/v2/…`: each pull, passed to the private registry with Oceans.ai's own credential (UPSTREAM_USER/TOKEN).
   - `/register`: "Keep me informed" from the setup wizard (opt-in: the installation id and an email).
   - `/support`: a support request from an Operator page (Community buys support, Professional asks for more),
-    emailed to `SUPPORT_TO` (sales@oceansai.tech) through Cloudflare Email Routing (`send_email` binding
+    emailed to `SUPPORT_TO` (support@oceansai.tech) through Cloudflare Email Routing (`send_email` binding
     `SUPPORT_MAIL`), Reply-To the operator; kept 180 days; 5 a day per installation, 20 per address.
   - `/`, `/bundle/<version|latest>` and `/sums/<version|latest>`: the installer, the install bundle and the release's
     `SHA256SUMS` (the bundle's and `get.sh`'s checksums), redirected to the GitHub release's files. When this service
@@ -41,7 +41,7 @@ is valid (14 days' grace after expiry), only for the installation it names, and 
    - `TOKEN_SECRET`: 32 random bytes (`openssl rand -base64 32`).
 4. **Email Routing** (support requests): on `deepdive-oceansai.tech`, a domain of its own (never on `oceansai.tech`,
    whose mail is Microsoft 365's: Email Routing there takes over its MX, and it can't be turned on for a subdomain
-   alone). `sales@oceansai.tech` added and verified as a destination address; `SUPPORT_FROM` is an address on that
+   alone). `support@oceansai.tech` added and verified as a destination address; `SUPPORT_FROM` is an address on that
    domain (`deepdive-support@deepdive-oceansai.tech`).
 5. `wrangler deploy` (the custom domains in `wrangler.toml` are made with it).
 6. **GitHub:** the release workflow's secret `MODULE_DEPLOY_KEY` (a read-only deploy key of `deepdive-commercial`);
@@ -59,7 +59,8 @@ The Worker holds no signing key: there are no self-serve trials (decided 2026-12
   stop at once (sign-in and each pull check it); the running installation follows its licence (the module checks it).
 - **A trial** (on request, Oceans.ai decides): an evaluation licence signed with the main key, `--kind evaluation`,
   naming the installation and expiring in 30 days (`dev/licensing/issue-licence.js`). It downloads like any licence.
-- **Support requests:** they arrive at sales@oceansai.tech; reply to answer the operator. Also in KV: `wrangler kv key list --binding DEEPDIVE --prefix support:`.
+- **Support requests:** they arrive at support@oceansai.tech; reply to answer the operator. Also in KV: `wrangler kv key list --binding DEEPDIVE --prefix support:`.
+- **Downloads of the official images** (Oceans.ai's privacy notice, version 2): `download:<day>:<licence id>:<installation>:<image>:<version>` → `{times, places}`, kept 12 months. `places` are one-way codes of the network addresses under a salt made for that day and dropped two days later: they count different places within a day and can't be traced back or matched across days. No address is stored. A licence downloading from many installations or places is the sign of a shared licence. List them: `wrangler kv key list --binding DEEPDIVE --prefix download:`.
 - **Who asked to be kept informed:** `wrangler kv key list --binding DEEPDIVE --prefix register:`.
 - **A release:** lock new migrations (`node dev/release/lock-migrations.js`), run the upgrade test from the previous release (`FROM=vA.B.C registry/test/version_upgrade.sh`), set `VERSION`, tag `vX.Y.Z`, push the tag. `.github/workflows/release.yml` builds and publishes the
   Community images, the official platform image (checks the module is in, minified, marked official), the install

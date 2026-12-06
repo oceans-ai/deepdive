@@ -96,7 +96,7 @@ try:
     print("Oceans.ai's own terms for operators")
     ct = requests.get(f"{API}/v1/legal/oceans/community", timeout=30).json(); pn = requests.get(f"{API}/v1/legal/oceans/privacy", timeout=30).json()
     check(f"the Community terms and Oceans.ai's privacy notice, readable before signing in ({ct.get('title')}; {pn.get('title')})",
-          ct.get("version") == 1 and "AGPL" in ct.get("text", "") and "Nothing in these terms takes away" in ct.get("text", "") and pn.get("version") == 1 and "Article 27" in pn.get("text", ""))
+          ct.get("version") == 1 and "AGPL" in ct.get("text", "") and "Nothing in these terms takes away" in ct.get("text", "") and pn.get("version", 0) >= 2 and "privacy@oceansai.tech" in pn.get("text", "") and "data protection officer" in pn.get("text", "") and "[" not in pn.get("text", ""))
     s0 = api("member", "POST", "/v1/operator/oceans-terms", {"which": "community", "acceptTerms": 1}).status_code
     s1 = api("op", "POST", "/v1/operator/oceans-terms", {"which": "community", "acceptTerms": 99}).status_code
     r = api("op", "POST", "/v1/operator/oceans-terms", {"which": "community", "acceptTerms": 1})

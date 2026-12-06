@@ -78,7 +78,10 @@ Fill in your own. By default, a self-hosted installation sends nothing outside i
 - **Oceans.ai, only when an operator sends something:** "Keep me informed" at setup (the installation id and an
   email), and a support request from Operator › Installation (what they write, their name, email and optional phone
   and organisation, with the installation id, version, edition and licence id; never organisations' data). The
-  operator sees exactly what is sent first (functions/src/api/support-requests.ts).
+  operator sees exactly what is sent first (functions/src/api/support-requests.ts). With a licence, downloads of the
+  official images pass through Oceans.ai's download service, which records the licence, the installation, the image
+  and version by day (12 months; the network address only as a daily one-way code, never stored: registry/README.md).
+  How Oceans.ai handles these: its privacy notice for deepdive (`profiles/legal/oceans-privacy-notice.md`).
 
 ## People's rights
 

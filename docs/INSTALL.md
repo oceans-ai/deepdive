@@ -351,10 +351,10 @@ The operator ticks what they need, writes a note and checks their contact detail
 shows exactly what goes: their request, name, email (and phone and organisation if given), and the installation's id,
 version, edition and licence id. Nothing from the organisations' data. **Send** passes it to Oceans.ai's download
 service (`POST https://get.oceansai.tech/support`, so the server needs outbound HTTPS to it), which emails it to
-sales@oceansai.tech with the operator as Reply-To. The request is kept on the installation (**Your requests**) and a
+support@oceansai.tech with the operator as Reply-To. The request is kept on the installation (**Your requests**) and a
 copy goes to the operator through the installation's own mail server. If the server can't reach Oceans.ai (no
-internet, a proxy), the request is kept as **Not sent** with **Email it to sales@oceansai.tech** (a ready email) and
-**Copy the request**: send it from any computer. `DEEPDIVE_SALES_EMAIL` changes the address shown there (not the one
+internet, a proxy), the request is kept as **Not sent** with **Email it to support@oceansai.tech** (a ready email) and
+**Copy the request**: send it from any computer. `DEEPDIVE_SUPPORT_EMAIL` changes the address shown there (not the one
 Oceans.ai receives at).
 
 In the app's help: *Running the installation* (the form, step by step), *Editions* (support by edition), *Help and

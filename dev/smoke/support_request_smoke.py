@@ -4,7 +4,7 @@ deepdive-gatekeeper on the dev network (dev/api.env.local DEEPDIVE_GET_URL), pub
 
   - Community: "Buy support", its services; Professional: "Request additional support", its own; Enterprise: no form
   - what is sent: the installation, version, edition, licence; the operator's contact; refused without a need or a name
-  - sent: emailed to sales@oceansai.tech with the operator's email as Reply-To; kept here; a copy to the operator
+  - sent: emailed to support@oceansai.tech with the operator's email as Reply-To; kept here; a copy to the operator
   - the service down: kept as not sent, with the text and a ready email; only operators
   - the form on Operator › Installation sends one
 
@@ -41,7 +41,7 @@ try:
     keys = [x["key"] for x in (c.get("offer") or {}).get("services", [])]
     check(f"Community: '{(c.get('offer') or {}).get('title')}', {keys}", (c.get("offer") or {}).get("title") == "Buy support from Oceans.ai" and "support-plan" in keys and "out-of-hours" not in keys)
     check(f"what is sent besides the form: the installation, version, edition ({c['draft'].get('installation', '')[:12]}…, {c['draft'].get('version')}, {c['draft'].get('edition')}); to {c.get('to')}",
-          str(c["draft"].get("installation", "")).startswith("inst-") and c["draft"].get("edition") == "community" and c.get("to") == "sales@oceansai.tech")
+          str(c["draft"].get("installation", "")).startswith("inst-") and c["draft"].get("edition") == "community" and c.get("to") == "support@oceansai.tech")
     api("op", "PUT", "/operator/edition", {"level": "professional"})
     p = api("op", "GET", "/operator/support").json()
     keys = [x["key"] for x in (p.get("offer") or {}).get("services", [])]
@@ -67,7 +67,7 @@ try:
     m = sent()[before:] if len(sent()) > before else []
     raw = m[-1]["raw"] if m else ""
     text = body_of(raw) if raw else ""
-    check(f"emailed to {m[-1]['to'] if m else '?'}, answered to the operator (Reply-To)", bool(m) and m[-1]["to"] == "sales@oceansai.tech" and "Reply-To: Made-up Operator <operator@example.com>" in raw)
+    check(f"emailed to {m[-1]['to'] if m else '?'}, answered to the operator (Reply-To)", bool(m) and m[-1]["to"] == "support@oceansai.tech" and "Reply-To: Made-up Operator <operator@example.com>" in raw)
     check("the email says what is asked, by whom, for which installation and edition, with the note",
           "On-site help" in text and "Extra support hours" in text and "A support plan" not in text and c["draft"]["installation"] in text and "Edition: professional" in text
           and "Nordwind farm" in text and "+00 000" in text)
@@ -82,7 +82,7 @@ try:
     r = api("op", "POST", "/operator/support", {"services": ["on-site"], "note": "Again", "name": "Made-up Operator", "email": "operator@example.com"})
     j = r.json()
     check(f"kept as not sent, with why ({j.get('state')}: {j.get('why')})", j.get("state") == "not-sent" and bool(j.get("why")))
-    check("with the request to copy and a ready email to Oceans.ai", "On-site help" in j.get("text", "") and j.get("mailto", "").startswith("mailto:sales@oceansai.tech?subject="))
+    check("with the request to copy and a ready email to Oceans.ai", "On-site help" in j.get("text", "") and j.get("mailto", "").startswith("mailto:support@oceansai.tech?subject="))
     requests.post(f"{GK}/__mail/ok", timeout=10)
     l = api("op", "GET", "/operator/support").json()["requests"]
     check(f"both listed, newest first ({[x['state'] for x in l[:2]]})", [x["state"] for x in l[:2]] == ["not-sent", "sent"])

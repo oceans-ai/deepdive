@@ -23,9 +23,15 @@
  *   IMAGES          platform            the official images (comma separated); nothing else can be pulled here
  *   GITHUB_REPO     oceans-ai/deepdive  (the installer and bundles: its releases)
  *   secrets: UPSTREAM_USER, UPSTREAM_TOKEN (read:packages), TOKEN_SECRET (signs Docker tokens)
- *   SUPPORT_TO      sales@oceansai.tech (where support requests go); SUPPORT_FROM  the sender, on deepdive-oceansai.tech's Email Routing
+ *   SUPPORT_TO      support@oceansai.tech (where support requests go); SUPPORT_FROM  the sender, on deepdive-oceansai.tech's Email Routing
  *   send_email SUPPORT_MAIL: Cloudflare Email Routing's binding (SUPPORT_TO a verified destination)
- *   KV DEEPDIVE: blocked:<licence id> (revoked), register:<installation>, support:<id>, support-n:<installation|ip>:<day>
+ *   KV DEEPDIVE: blocked:<licence id> (revoked), register:<installation>, support:<id>, support-n:<installation|ip>:<day>,
+ *                download:<day>:<licence id>:<installation>:<image>:<version> (12 months), salt:<day> (two days)
+ *
+ * Downloads of the official images are recorded (Oceans.ai's privacy notice, version 2, 2026-12-06): the licence, the
+ * installation, the image and its version, by day, with how many times and from how many different places. The network
+ * address is never stored: only a one-way code of it under a salt made for that day and dropped two days later, so a
+ * code can't be traced back to an address, nor matched across days.
  *
  * No self-serve trials: a trial is an evaluation licence Oceans.ai issues by hand, on request (2026-12-02).
  */
@@ -129,7 +135,7 @@ async function upstream(env, path, request) {
 }
 
 /** A pull: the token's, of an official image, passed through (a blob's redirect to the store goes back as it is). */
-async function pull(request, env, url) {
+async function pull(request, env, url, ctx) {
   const m = url.pathname.match(/^\/v2\/deepdive\/([a-z0-9._-]+)\/(manifests|blobs|tags)\/(.+)$/);
   const claims = await readToken(env, request.headers.get('authorization'));
   if (url.pathname === '/v2/' || url.pathname === '/v2') {
@@ -145,7 +151,28 @@ async function pull(request, env, url) {
     if (res.headers.get(h)) { out.set(h, res.headers.get(h)); }
   }
   out.set('docker-distribution-api-version', 'registry/2.0');
+  if (m[2] === 'manifests' && res.ok && !m[3].startsWith('sha256:')) {        // a version asked for (not a layer or a digest)
+    const rec = recordDownload(env, request, claims, m[1], m[3]).catch(() => { /* never stops a download */ });
+    if (ctx && ctx.waitUntil) { ctx.waitUntil(rec); } else { await rec; }
+  }
   return new Response(request.method === 'HEAD' ? null : res.body, { status: res.status, headers: out });
+}
+
+/** A download of an official image, by day (see the top): kept 12 months; the network address only as a one-way code
+ *  under the day's salt, to count different places. */
+async function recordDownload(env, request, claims, image, version) {
+  if (!env.DEEPDIVE) { return; }
+  const day = today();
+  let salt = await env.DEEPDIVE.get(`salt:${day}`);
+  if (!salt) { salt = b64(crypto.getRandomValues(new Uint8Array(16))); await env.DEEPDIVE.put(`salt:${day}`, salt, { expirationTtl: 2 * 86400 }); }
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  const code = [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(`${salt}|${ip}`)))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = `download:${day}:${claims.sub}:${claims.inst}:${image}:${String(version).slice(0, 60)}`;
+  let r = {};
+  try { r = JSON.parse(await env.DEEPDIVE.get(key) || '{}'); } catch { /* a new record */ }
+  const places = Array.isArray(r.places) ? r.places : [];
+  if (!places.includes(code) && places.length < 50) { places.push(code); }
+  await env.DEEPDIVE.put(key, JSON.stringify({ times: (r.times || 0) + 1, places }), { expirationTtl: 366 * 86400 });
 }
 
 /** "Keep me informed": an installation's email for news of updates (optional, the setup wizard asks). */
@@ -220,10 +247,10 @@ async function support(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      if (url.pathname.startsWith('/v2')) { return await pull(request, env, url); }
+      if (url.pathname.startsWith('/v2')) { return await pull(request, env, url, ctx); }
       if (url.pathname === '/token') { return await token(request, env); }
       if (url.pathname === '/register' && request.method === 'POST') { return await register(request, env); }
       if (url.pathname === '/support' && request.method === 'POST') { return await support(request, env); }

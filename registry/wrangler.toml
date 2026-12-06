@@ -16,12 +16,12 @@ GITHUB_REPO = "oceans-ai/deepdive"
 # support requests from Operator pages (POST /support): emailed to SUPPORT_TO, from an address on deepdive-oceansai.tech,
 # a domain of its own on Cloudflare Email Routing (oceansai.tech's mail is Microsoft 365's, and Email Routing can't be
 # turned on for a subdomain alone); SUPPORT_TO is a verified destination address there
-SUPPORT_TO = "sales@oceansai.tech"
+SUPPORT_TO = "support@oceansai.tech"
 SUPPORT_FROM = "deepdive-support@deepdive-oceansai.tech"
 
 [[send_email]]
 name = "SUPPORT_MAIL"
-destination_address = "sales@oceansai.tech"
+destination_address = "support@oceansai.tech"
 
 # the KV namespace: npx wrangler kv namespace create DEEPDIVE, then its id here
 [[kv_namespaces]]

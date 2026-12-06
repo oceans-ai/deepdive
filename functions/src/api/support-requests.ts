@@ -3,7 +3,7 @@
  * Professional operators ask for more; Enterprise has its own agreement and named contact, so no form there.
  *
  * The request goes through Oceans.ai's download service (registry/src/index.js POST /support), which emails it to
- * Oceans.ai (sales@oceansai.tech) with the operator's email as Reply-To. It works whether or not this installation has
+ * Oceans.ai (support@oceansai.tech) with the operator's email as Reply-To. It works whether or not this installation has
  * a mail server. The operator sees exactly what is sent before sending; each request is kept here (support_requests),
  * and a copy goes to the operator through this installation's own mail. When the service can't be reached, the
  * request is kept as not sent, with the text to copy and a ready email to Oceans.ai.
@@ -14,7 +14,8 @@
 import { AccessError } from '../access';
 import { Store } from './store';
 
-export const OCEANS_SALES = () => process.env.DEEPDIVE_SALES_EMAIL || 'sales@oceansai.tech';
+// DEEPDIVE_SALES_EMAIL: its name before 2026-12-06, still read
+export const OCEANS_SUPPORT = () => process.env.DEEPDIVE_SUPPORT_EMAIL || process.env.DEEPDIVE_SALES_EMAIL || 'support@oceansai.tech';
 const getUrl = () => (process.env.DEEPDIVE_GET_URL || 'https://get.oceansai.tech').replace(/\/$/, '');
 const bad = (m: string) => new AccessError(400, m);
 const K = 'support_requests';
@@ -50,7 +51,7 @@ export async function overview(store: Store, uid: string) {
   const rows = (await store.records.list(K).catch(() => [] as any[]))
     .sort((a: any, b: any) => String(b.at).localeCompare(String(a.at))).slice(0, 20);
   return {
-    tier: c.tier, to: OCEANS_SALES(),
+    tier: c.tier, to: OCEANS_SUPPORT(),
     offer: offer ? { title: offer.title, services: offer.services.map(k => ({ key: k, label: SERVICES[k] })) } : null,
     draft: { installation: c.installation, version: c.version, edition: c.edition, licence: c.licence,
              name: me.displayName || '', email: me.email || '', organisation: '' },
@@ -103,6 +104,6 @@ export async function send(store: Store, uid: string, body: any) {
     } }).catch(() => null);
   }
   const subject = `deepdive ${c.edition} support request: ${contact.organisation || contact.name}`;
-  return { id, state, ref, why, to: OCEANS_SALES(), text,
-           mailto: `mailto:${OCEANS_SALES()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` };
+  return { id, state, ref, why, to: OCEANS_SUPPORT(), text,
+           mailto: `mailto:${OCEANS_SUPPORT()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` };
 }

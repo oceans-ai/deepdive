@@ -10,6 +10,18 @@ named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; th
 
 Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
 
+## 1.0.1 (draft: dated and VERSION set when it is tagged)
+
+A patch: no data conversion; going back to 1.0.0 loses nothing.
+
+### All editions
+
+- **Support requests** go to support@oceansai.tech (was sales@oceansai.tech). `DEEPDIVE_SUPPORT_EMAIL` sets the
+  address shown when a request can't be sent from the server (`DEEPDIVE_SALES_EMAIL`, its old name, is still read).
+- **Oceans.ai's privacy notice for deepdive, version 2:** the company's address and its privacy contact and data
+  protection officer (privacy@oceansai.tech); how downloads of the official images are recorded (by day, no network
+  address stored); contributor agreement records; Microsoft 365 as the email service.
+
 ## 1.0.0 (2026-12-06)
 
 The first release. Every edition installs with `./deepdive install` (Linux, or Windows through WSL2) and runs on the

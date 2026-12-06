@@ -47,6 +47,13 @@ echo "Pulling"
 login "$INST" "$GOOD"; check "the installation's own licence signs in" $?
 docker pull -q localhost:8099/deepdive/platform:test >/dev/null 2>&1; check "the official image pulls through the gatekeeper" $?
 docker pull -q localhost:8099/deepdive/other:test >/dev/null 2>&1; check "nothing but the official images" $([ $? -ne 0 ] && echo 0 || echo 1)
+T=$(curl -s -u "$INST:$GOOD" "localhost:8099/token?scope=repository:deepdive/platform:pull" | sed -E 's/.*"token":"([^"]+)".*/\1/')
+for ip in 203.0.113.7 203.0.113.7 198.51.100.9; do curl -s -o /dev/null -H "authorization: Bearer $T" -H "cf-connecting-ip: $ip" localhost:8099/v2/deepdive/platform/manifests/test; done
+KV=$(curl -s "localhost:8099/__kv?prefix=download:"); REC=$(echo "$KV" | grep -o "download:[^\"]*:lic-good:$INST:platform:test")
+check "the download recorded: licence, installation, image, version by day ($REC)" $([ -n "$REC" ] && echo 0 || echo 1)
+TP=$(echo "$KV" | python3 -c "import json,sys; r=json.loads([v for k,v in json.load(sys.stdin) if k.endswith(':platform:test')][0]); print(r['times'], len(r['places']))")
+check "with how many times and from how many different places (times, places: $TP; the pull, then 3 asks from 2 addresses)" $(set -- $TP; [ "${1:-0}" -ge 4 ] && [ "${2:-0}" -ge 3 ] && echo 0 || echo 1)
+check "no network address kept anywhere" $(curl -s "localhost:8099/__kv" | grep -q -E "203\.0\.113\.7|198\.51\.100\.9" && echo 1 || echo 0)
 code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT localhost:8099/v2/deepdive/platform/manifests/test); check "pull only: a push refused ($code)" $([ "$code" != 200 ] && [ "$code" != 201 ] && echo 0 || echo 1)
 code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8099/v2/deepdive/platform/manifests/test); check "without signing in: asked to ($code)" $([ "$code" = 401 ] && echo 0 || echo 1)
 curl -s -X POST localhost:8099/__block/lic-good >/dev/null; docker rmi -f localhost:8099/deepdive/platform:test >/dev/null 2>&1
