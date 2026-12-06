@@ -1,0 +1,116 @@
+// Angular Material on the deepdive look (settings/_tokens.scss: scheme C · Control Room): the logo's violet as the
+// primary colour, the status red for warnings, a light theme and a dark one (chosen as the tokens are: data-theme on
+// <html>, else the system's setting).
+@use '@angular/material' as mat;
+
+$dive-typography: mat.m2-define-typography-config(
+  $font-family: "'Barlow', 'Helvetica Neue', Arial, sans-serif",
+  $body-2: mat.m2-define-typography-level(15px, 22px, normal),
+  $body-1: mat.m2-define-typography-level(15px, 22px, normal),
+  // buttons without the newer components' wide letter spacing
+  $button: mat.m2-define-typography-level(14px, 36px, 600, $letter-spacing: normal)
+);
+
+// component typography, and the hierarchy classes (.mat-headline-1, ...)
+@include mat.all-component-typographies($dive-typography);
+@include mat.elevation-classes();
+@include mat.app-background();
+
+$light-text: #ffffff;
+$dark-text: #18181D;
+
+// violet, the logo's own (#4F20F9 → #8C5FF6): deep enough for text and buttons on light surfaces
+$dd-violet-light: (
+  main: #4F20F9, lighter: #ECE7FE, darker: #4318C8, 200: #A68BFF,
+  contrast: (main: $light-text, lighter: $dark-text, darker: $light-text, 200: $dark-text)
+);
+// on dark surfaces a lighter violet, with dark text on it
+$dd-violet-dark: (
+  main: #A68BFF, lighter: #262040, darker: #BBA6FF, 200: #A68BFF,
+  contrast: (main: #121216, lighter: #E8E8EC, darker: #121216, 200: #121216)
+);
+$dd-red-light: (
+  main: #B3261E, lighter: #F7E0DE, darker: #8F1E18, 200: #B3261E,
+  contrast: (main: $light-text, lighter: $dark-text, darker: $light-text, 200: $light-text)
+);
+$dd-red-dark: (
+  main: #F2675E, lighter: #3D1A18, darker: #F58A83, 200: #F2675E,
+  contrast: (main: #121216, lighter: #E8E8EC, darker: #121216, 200: #121216)
+);
+
+$dive-theme: mat.m2-define-light-theme((
+  color: (
+    primary: mat.m2-define-palette($dd-violet-light, main, lighter, darker),
+    accent: mat.m2-define-palette($dd-violet-light, main, lighter, darker),
+    warn: mat.m2-define-palette($dd-red-light, main, lighter, darker),
+  ),
+));
+$dive-dark-theme: mat.m2-define-dark-theme((
+  color: (
+    primary: mat.m2-define-palette($dd-violet-dark, main, lighter, darker),
+    accent: mat.m2-define-palette($dd-violet-dark, main, lighter, darker),
+    warn: mat.m2-define-palette($dd-red-dark, main, lighter, darker),
+  ),
+));
+
+@include mat.all-component-themes($dive-theme);
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include mat.all-component-colors($dive-dark-theme); }
+}
+:root[data-theme="dark"] { @include mat.all-component-colors($dive-dark-theme); }
+
+// Material's surfaces follow the page's own (cards, dialogs, menus, selects) in both modes. The selector outranks the
+// dark theme's (:root:not([data-theme="light"]) and :root[data-theme="dark"]) so these win in either.
+:root:root:root {
+  --mat-card-outlined-container-color: var(--dd-surface);
+  --mat-card-outlined-outline-color: var(--dd-line);
+  --mat-card-elevated-container-color: var(--dd-surface);
+  --mat-card-filled-container-color: var(--dd-surface);
+  --mat-dialog-container-color: var(--dd-surface);
+  --mat-menu-container-color: var(--dd-surface);
+  --mat-select-panel-background-color: var(--dd-surface);
+  --mat-autocomplete-background-color: var(--dd-surface);
+  --mat-expansion-container-background-color: var(--dd-surface);
+  --mat-table-background-color: var(--dd-surface);
+  --mat-paginator-container-background-color: var(--dd-surface);
+  --mat-bottom-sheet-container-background-color: var(--dd-surface);
+  --mat-sidenav-content-background-color: var(--dd-bg);
+  --mat-sidenav-container-background-color: var(--dd-surface);
+  --mat-tab-header-divider-color: var(--dd-line);
+  --mat-tab-divider-color: var(--dd-line);
+  --mat-tooltip-container-color: #2A2B37;
+  --mat-tooltip-supporting-text-color: #E8E8EC;
+  --mat-app-background-color: var(--dd-bg);
+  --mat-app-text-color: var(--dd-ink);
+  // filled buttons are the action: violet, as in both themes; raised ones too
+  --mat-button-filled-container-color: var(--dd-primary);
+  --mat-button-filled-label-text-color: var(--dd-on-primary);
+  --mat-button-protected-container-color: var(--dd-primary);
+  --mat-button-protected-label-text-color: var(--dd-on-primary);
+  --mat-button-filled-container-shape: var(--dd-radius-sm);
+  --mat-button-protected-container-shape: var(--dd-radius-sm);
+  --mat-button-outlined-container-shape: var(--dd-radius-sm);
+  --mat-button-text-container-shape: var(--dd-radius-sm);
+  --mat-button-outlined-outline-color: var(--dd-line-strong);
+  // button toggles (view switches): squared, the chosen one in the soft violet
+  --mat-button-toggle-shape: var(--dd-radius);
+  --mat-button-toggle-height: 34px;
+  --mat-button-toggle-background-color: var(--dd-surface);
+  --mat-button-toggle-text-color: var(--dd-ink-2);
+  --mat-button-toggle-divider-color: var(--dd-line);
+  --mat-button-toggle-selected-state-background-color: var(--dd-primary-soft);
+  --mat-button-toggle-selected-state-text-color: var(--dd-primary);
+  --mat-button-toggle-state-layer-color: var(--dd-ink);
+  --mat-button-toggle-label-text-font: var(--dd-font);
+  --mat-button-toggle-label-text-size: 13.5px;
+  --mat-button-toggle-label-text-weight: 500;
+  --mat-button-toggle-label-text-tracking: normal;
+  --mat-button-toggle-label-text-line-height: 34px;
+}
+
+// compact form fields, as the app's forms were laid out for (Material's default is 56px high)
+@include mat.form-field-density(-4);
+
+// a tooltip of several lines (the Review data sets' capture conditions)
+.dd-tip-lines .mdc-tooltip__surface { white-space: pre-line; text-align: left; max-width: 420px; }

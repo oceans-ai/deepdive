@@ -1,0 +1,22 @@
+$spaces: (
+  0: 0,
+  1: 0.25rem,
+  2: 0.5rem,
+  3: 1rem,
+  35: 1.5rem,
+  4: 2.375rem,
+  5: 3.5rem
+);
+
+@include trumps-maker($spaces, "m", "margin");
+
+@include trumps-maker($spaces, "mr", "margin-right");
+@include trumps-maker($spaces, "mx", "margin-left", "margin-right");
+
+@include trumps-maker($spaces, "mt", "margin-top");
+@include trumps-maker($spaces, "mb", "margin-bottom");
+@include trumps-maker($spaces, "my", "margin-top", "margin-bottom");
+
+@include trumps-maker($spaces, "p", "padding");
+@include trumps-maker($spaces, "pr", "padding-right");
+@include trumps-maker($spaces, "py", "padding-top", "padding-bottom");

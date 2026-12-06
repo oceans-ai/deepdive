@@ -1,0 +1,4 @@
+# kept out of the image: local Python caches
+__pycache__/
+**/__pycache__/
+*.pyc

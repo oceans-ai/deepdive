@@ -1,0 +1,333 @@
+{
+  "key": "subsea-cable",
+  "title": "Subsea cable",
+  "industry": "Offshore wind and oil and gas",
+  "assetClasses": [
+    "subsea-cable"
+  ],
+  "summary": "An array, export or power cable from its hang-off or J-tube to its far end or landfall: its route, burial, crossings, protection and joints.",
+  "components": [
+    {
+      "key": "cable-route",
+      "name": "Cable route",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "burial-and-cover",
+      "name": "Burial and cover",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "crossings",
+      "name": "Crossings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "cable-protection-system",
+      "name": "Cable protection system",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "j-tube-and-entry",
+      "name": "J-tube and entry",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "hang-off",
+      "name": "Hang-off",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "bend-stiffener-or-restrictor",
+      "name": "Bend stiffener or restrictor",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "joints",
+      "name": "Joints",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "rock-or-mattress-protection",
+      "name": "Rock or mattress protection",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "landfall",
+      "name": "Landfall",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "exposure",
+      "name": "Exposure or loss of burial",
+      "description": "A buried length found exposed, or with less cover than designed.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0359",
+        "DNV-RP-0360"
+      ]
+    },
+    {
+      "key": "free-span",
+      "name": "Free span",
+      "description": "The cable unsupported over a length of seabed.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0360"
+      ]
+    },
+    {
+      "key": "cps-damage",
+      "name": "Cable protection system damage",
+      "description": "A cable protection system damaged, displaced or out of its entry.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0360"
+      ]
+    },
+    {
+      "key": "sheath-damage",
+      "name": "Sheath or armour damage",
+      "description": "Damage to the outer sheath or armour wires.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0359"
+      ]
+    },
+    {
+      "key": "bend-restrictor",
+      "name": "Bend stiffener or restrictor damage",
+      "description": "Cracks, deformation or displacement at the cable's entry.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0360"
+      ]
+    },
+    {
+      "key": "crossing-damage",
+      "name": "Crossing damage",
+      "description": "Damage to or displacement of a crossing's protection.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "protection-displaced",
+      "name": "Rock or mattress protection displaced",
+      "description": "Protection displaced, damaged or missing.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "scour",
+      "name": "Scour",
+      "description": "Seabed scoured near the cable or its entry.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "debris",
+      "name": "Debris",
+      "description": "Debris on or near the cable (fishing gear, anchors, dropped objects).",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Marine growth on the cable, its protection or entry.",
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "DNV-ST-0359",
+      "title": "Subsea power cables for wind power plants"
+    },
+    {
+      "code": "DNV-RP-0360",
+      "title": "Subsea power cables in shallow water"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "rov-cable",
+      "title": "ROV cable survey",
+      "summary": "An ROV survey along the route: video with its KP and dive log, stills of anything found.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "video",
+        "rgb"
+      ]
+    },
+    {
+      "key": "cable-entry",
+      "title": "Cable entry inspection",
+      "summary": "The hang-off, J-tube and cable protection system at the structure.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb",
+        "video"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "rov-cable",
+      "title": "Cable route survey (ROV)",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by DNV-RP-0360 (subsea power cables): burial and exposure surveyed on a risk basis, often after storms.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-cable"
+      ]
+    },
+    {
+      "key": "cable-entry",
+      "title": "Cable entry and protection",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by DNV-ST-0359 and DNV-RP-0360: J-tubes, bend restrictors and protection systems.",
+      "draft": true,
+      "inspectionTypes": [
+        "cable-entry"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "key": "burialDepth",
+      "limit": 0.6,
+      "warn": 1.0,
+      "basis": "Set to the route's target burial from its burial assessment (informed by DNV-RP-0360 and DNV-RP-F116); 0.6 m (warn at 1.0 m) is a placeholder.",
+      "draft": true
+    }
+  ]
+}

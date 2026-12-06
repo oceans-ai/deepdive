@@ -1,0 +1,380 @@
+{
+  "key": "onshore-pipeline",
+  "title": "Onshore pipeline",
+  "industry": "Oil and gas and process",
+  "assetClasses": [
+    "pipeline"
+  ],
+  "summary": "A buried or above-ground transmission or gathering pipeline: its route, crossings, valve stations, launchers and receivers, and cathodic protection.",
+  "components": [
+    {
+      "key": "route",
+      "name": "Route and right of way",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "above-ground",
+      "name": "Above-ground sections",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "crossings",
+      "name": "Road, rail and river crossings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "valve-stations",
+      "name": "Valve stations",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "launchers",
+      "name": "Pig launchers and receivers",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "cp",
+      "name": "Cathodic protection (test posts, rectifiers)",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "casings",
+      "name": "Casings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "supports",
+      "name": "Supports",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "external-corrosion",
+      "name": "External corrosion",
+      "description": "Metal loss on the outside (from in-line inspection, digs or above ground).",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "ASME B31.8S / API 1160: external corrosion threat"
+    },
+    {
+      "key": "internal-corrosion",
+      "name": "Internal corrosion",
+      "description": "Metal loss inside (water drop-out, CO₂, H₂S, MIC).",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "ASME B31.8S / API 1160: internal corrosion threat; API 571"
+    },
+    {
+      "key": "coating-damage",
+      "name": "Coating damage",
+      "description": "Disbonded or holed coating (e.g. found by DCVG or ACVG).",
+      "methods": [
+        "visual"
+      ],
+      "reference": "AMPP SP0502 (ECDA); ISO 21809"
+    },
+    {
+      "key": "cp-deficiency",
+      "name": "Cathodic protection deficiency",
+      "description": "Potentials outside the protection criterion, failed rectifier or test post.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 15589-1; AMPP SP0169",
+      "components": [
+        "cp"
+      ]
+    },
+    {
+      "key": "scc",
+      "name": "Stress corrosion cracking",
+      "description": "Colonies of cracks under disbonded coating (near-neutral or high pH).",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ASME B31.8S: stress corrosion cracking threat"
+    },
+    {
+      "key": "dent",
+      "name": "Dent",
+      "description": "A dent, with or without a gouge or metal loss.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ASME B31.8S: third-party and mechanical damage; API 579-1"
+    },
+    {
+      "key": "mechanical-damage",
+      "name": "Gouge or mechanical damage",
+      "description": "Gouges and scrapes from excavators or other works.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ASME B31.8S / API 1160: third-party damage"
+    },
+    {
+      "key": "ground-movement",
+      "name": "Ground movement or exposure",
+      "description": "Washout, landslip, subsidence or loss of cover exposing the pipe.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ASME B31.8S: weather and outside force threat",
+      "components": [
+        "route",
+        "crossings"
+      ]
+    },
+    {
+      "key": "encroachment",
+      "name": "Right-of-way encroachment",
+      "description": "Unauthorised works, buildings or excavation near the pipeline.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 1160; ASME B31.8S: third-party damage",
+      "components": [
+        "route"
+      ]
+    },
+    {
+      "key": "crossing-defect",
+      "name": "Crossing defect",
+      "description": "Damaged casing, shorted casing or exposed river crossing.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ASME B31.4 / B31.8: crossings",
+      "components": [
+        "crossings",
+        "casings"
+      ]
+    },
+    {
+      "key": "valve-station-defect",
+      "name": "Valve station defect",
+      "description": "Leaking, corroded or unreadable valves, fences and signs.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ASME B31.4 / B31.8: valves",
+      "components": [
+        "valve-stations",
+        "launchers"
+      ]
+    },
+    {
+      "key": "support-defect",
+      "name": "Support defect",
+      "description": "Corroded or settled supports of above-ground sections.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 570 / API 574: supports",
+      "components": [
+        "supports",
+        "above-ground"
+      ]
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Loss of containment, dead vegetation or product at the surface.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 1160; ASME B31.8S"
+    }
+  ],
+  "references": [
+    {
+      "code": "ASME B31.4",
+      "title": "Pipeline transportation systems for liquids and slurries"
+    },
+    {
+      "code": "ASME B31.8",
+      "title": "Gas transmission and distribution piping systems"
+    },
+    {
+      "code": "ASME B31.8S",
+      "title": "Managing system integrity of gas pipelines"
+    },
+    {
+      "code": "API 1160",
+      "title": "Managing system integrity for hazardous liquid pipelines"
+    },
+    {
+      "code": "EN 1594",
+      "title": "Gas infrastructure: pipelines for maximum operating pressure over 16 bar"
+    },
+    {
+      "code": "AMPP SP0502",
+      "title": "Pipeline external corrosion direct assessment"
+    },
+    {
+      "code": "ISO 15589-1",
+      "title": "Cathodic protection of pipeline systems: on-land pipelines"
+    },
+    {
+      "code": "API 1163",
+      "title": "In-line inspection systems qualification"
+    },
+    {
+      "code": "API 571",
+      "title": "Damage mechanisms affecting fixed equipment in the refining industry"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 40,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them. Each defect class names the damage mechanism and the standard it is drawn from (its reference); the clauses, acceptance criteria and intervals are to be confirmed against licensed copies of the editions your contracts and regulators require.",
+  "inspectionTypes": [
+    {
+      "key": "row-survey",
+      "title": "Right-of-way survey",
+      "summary": "The route walked or flown (drone): exposure, encroachment, crossings and valve stations.",
+      "methods": [
+        "visual",
+        "thermal"
+      ],
+      "data": [
+        "rgb",
+        "thermal"
+      ]
+    },
+    {
+      "key": "cp-survey",
+      "title": "Cathodic protection survey",
+      "summary": "Test post and rectifier readings along the route.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "row-survey",
+      "title": "Right-of-way survey",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice; informed by ASME B31.8S and API 1160 (patrol frequency by location class).",
+      "draft": true,
+      "inspectionTypes": [
+        "row-survey"
+      ]
+    },
+    {
+      "key": "cp-survey",
+      "title": "Cathodic protection survey",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice: a yearly CP survey; informed by ISO 15589-1.",
+      "draft": true,
+      "inspectionTypes": [
+        "cp-survey"
+      ]
+    }
+  ]
+}

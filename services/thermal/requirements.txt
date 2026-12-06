@@ -1,0 +1,9 @@
+gunicorn==23.0.0
+Flask==3.1.3
+requests==2.34.2
+numpy==2.2.6
+pillow==13.0.0
+opencv-python-headless==5.1.0.95   # the scans are tuned on OpenCV 5: 4.x misses the visual scan's defects
+flyr==3.3.1
+pyproj==3.7.2
+boto3==1.35.57

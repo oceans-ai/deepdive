@@ -1,0 +1,1128 @@
+{
+  "key": "floating-wind-turbine",
+  "title": "Floating offshore wind turbine",
+  "industry": "Renewables",
+  "assetClasses": [
+    "wind-turbine"
+  ],
+  "summary": "Rotor, nacelle and tower of a floating offshore wind turbine, with its floater, mooring system and dynamic cable.",
+  "components": [
+    {
+      "key": "rotor",
+      "name": "Rotor",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "blade-a",
+      "name": "Blade A",
+      "parent": "rotor",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Blade repair"
+        }
+      ]
+    },
+    {
+      "key": "blade-b",
+      "name": "Blade B",
+      "parent": "rotor",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Blade repair"
+        }
+      ]
+    },
+    {
+      "key": "blade-c",
+      "name": "Blade C",
+      "parent": "rotor",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Blade repair"
+        }
+      ]
+    },
+    {
+      "key": "hub",
+      "name": "Hub and pitch system",
+      "parent": "rotor",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "spinner",
+      "name": "Spinner",
+      "parent": "rotor",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "nacelle",
+      "name": "Nacelle",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "nacelle-cover",
+      "name": "Nacelle cover",
+      "parent": "nacelle",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "drivetrain",
+      "name": "Drivetrain (main bearing, gearbox)",
+      "parent": "nacelle",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Vibration",
+          "unit": "mm/s"
+        },
+        {
+          "type": "timeseries",
+          "name": "Oil temperature",
+          "unit": "°C"
+        },
+        {
+          "type": "events",
+          "name": "Oil change"
+        }
+      ]
+    },
+    {
+      "key": "generator",
+      "name": "Generator",
+      "parent": "nacelle",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Winding temperature",
+          "unit": "°C"
+        }
+      ]
+    },
+    {
+      "key": "yaw",
+      "name": "Yaw system",
+      "parent": "nacelle",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "tower",
+      "name": "Tower",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "tower-sections",
+      "name": "Tower sections",
+      "parent": "tower",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "flanges",
+      "name": "Flanges and bolts",
+      "parent": "tower",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Bolt tensioning"
+        }
+      ]
+    },
+    {
+      "key": "tower-internals",
+      "name": "Door, ladders and platforms",
+      "parent": "tower",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "floater",
+      "name": "Floater",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "columns",
+      "name": "Columns",
+      "parent": "floater",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "pontoons",
+      "name": "Pontoons",
+      "parent": "floater",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "heave-plates",
+      "name": "Heave plates",
+      "parent": "floater",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "tower-floater-connection",
+      "name": "Tower-floater connection",
+      "parent": "floater",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "ballast-compartments",
+      "name": "Ballast compartments",
+      "parent": "floater",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "mooring",
+      "name": "Mooring system",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "mooring-lines-(chain)",
+      "name": "Mooring lines (chain)",
+      "parent": "mooring",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "mooring-lines-(wire-or-synthetic)",
+      "name": "Mooring lines (wire or synthetic)",
+      "parent": "mooring",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "fairleads",
+      "name": "Fairleads",
+      "parent": "mooring",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "anchors",
+      "name": "Anchors",
+      "parent": "mooring",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "dynamic-cable",
+      "name": "Dynamic cable",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "cable-hang-off",
+      "name": "Cable hang-off",
+      "parent": "dynamic-cable",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "bend-stiffener",
+      "name": "Bend stiffener",
+      "parent": "dynamic-cable",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "buoyancy-modules",
+      "name": "Buoyancy modules",
+      "parent": "dynamic-cable",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "touchdown",
+      "name": "Touchdown",
+      "parent": "dynamic-cable",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "boat-landing-and-access",
+      "name": "Boat landing and access",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "splash-zone",
+      "name": "Splash zone",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Damage category (1-5)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Cat 1: Cosmetic",
+        "description": "Surface marks with no effect on function.",
+        "action": "No action; record.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Cat 2: Minor",
+        "description": "Damage to coating or surface layer only.",
+        "action": "Monitor at routine inspections.",
+        "condition": "minor"
+      },
+      {
+        "level": 3,
+        "label": "Cat 3: Moderate",
+        "description": "Damage into the laminate or structure, not yet critical.",
+        "action": "Repair at the next planned maintenance.",
+        "condition": "moderate"
+      },
+      {
+        "level": 4,
+        "label": "Cat 4: Serious",
+        "description": "Structural damage that will grow.",
+        "action": "Repair soon (within months); consider restrictions.",
+        "condition": "severe"
+      },
+      {
+        "level": 5,
+        "label": "Cat 5: Critical",
+        "description": "Integrity at risk.",
+        "action": "Stop or restrict the turbine; repair immediately.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "leading-edge-erosion",
+      "name": "Leading edge erosion",
+      "description": "Loss of coating or laminate at the leading edge.",
+      "components": [
+        "blade-a",
+        "blade-b",
+        "blade-c"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0376"
+      ]
+    },
+    {
+      "key": "crack",
+      "name": "Crack",
+      "description": "Cracks in laminate, adhesive joints, welds or concrete.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "delamination",
+      "name": "Delamination",
+      "description": "Separation of laminate layers or debonding.",
+      "components": [
+        "blade-a",
+        "blade-b",
+        "blade-c",
+        "spinner",
+        "nacelle-cover"
+      ],
+      "methods": [
+        "visual",
+        "thermal"
+      ]
+    },
+    {
+      "key": "lightning-damage",
+      "name": "Lightning damage",
+      "description": "Burns, receptor damage or split tip from a lightning strike.",
+      "components": [
+        "blade-a",
+        "blade-b",
+        "blade-c"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0376"
+      ]
+    },
+    {
+      "key": "lightning-receptor-defect",
+      "name": "Lightning receptor defect",
+      "description": "Receptor covered by top coat or paint, worn, loose or missing: it may not take a strike as designed.",
+      "components": [
+        "blade-a",
+        "blade-b",
+        "blade-c"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "trailing-edge-damage",
+      "name": "Trailing edge damage",
+      "description": "Splits or open bond lines at the trailing edge.",
+      "components": [
+        "blade-a",
+        "blade-b",
+        "blade-c"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0376"
+      ]
+    },
+    {
+      "key": "surface-damage",
+      "name": "Surface damage",
+      "description": "Gelcoat chips, pinholes, scratches.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating degradation; rate rusting, blistering, cracking and flaking with ISO 4628 grades in the notes.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0416",
+        "ISO 12944",
+        "ISO 4628"
+      ]
+    },
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Metal loss or rust on steel parts.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0416",
+        "ISO 12944"
+      ]
+    },
+    {
+      "key": "bolt-defect",
+      "name": "Bolt or connection defect",
+      "description": "Missing, loose, corroded or cracked bolts and connections.",
+      "components": [
+        "flanges",
+        "hub"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "oil-leak",
+      "name": "Oil or grease leak",
+      "description": "Leaks from gearbox, hydraulics, bearings.",
+      "components": [
+        "drivetrain",
+        "hub",
+        "yaw",
+        "nacelle-cover"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Fouling on submerged or splash-zone steel.",
+      "components": [
+        "floater",
+        "mooring",
+        "dynamic-cable"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0119"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "deformation",
+      "name": "Deformation",
+      "description": "Dents, buckling or impact damage.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "mooring-wear",
+      "name": "Mooring wear or corrosion",
+      "description": "Wear, corrosion or damage to chain, wire or synthetic rope.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-OS-E301"
+      ],
+      "components": [
+        "mooring"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "fairlead-wear",
+      "name": "Fairlead wear",
+      "description": "Wear or damage at a fairlead.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-OS-E301"
+      ],
+      "components": [
+        "mooring"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "anchor-displacement",
+      "name": "Anchor displacement",
+      "description": "An anchor moved, exposed or dragged.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-OS-E301"
+      ],
+      "components": [
+        "mooring"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "cable-sheath",
+      "name": "Cable sheath damage",
+      "description": "Damage to a dynamic cable's outer sheath.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0360"
+      ],
+      "components": [
+        "dynamic-cable"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "cable-ancillary",
+      "name": "Cable bend stiffener or buoyancy damage",
+      "description": "A bend stiffener or buoyancy module damaged, shifted or lost.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-0360"
+      ],
+      "components": [
+        "dynamic-cable"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "hull-corrosion",
+      "name": "Hull corrosion",
+      "description": "Metal loss on the floater's hull.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0119",
+        "DNV-RP-0416"
+      ],
+      "components": [
+        "floater"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    },
+    {
+      "key": "ballast-leak",
+      "name": "Ballast or hull leak",
+      "description": "Water where it shouldn't be in a compartment, or signs of a leak.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-0119"
+      ],
+      "components": [
+        "floater"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Acceptable",
+          "description": "Within limits; no deterioration of concern.",
+          "action": "Re-inspect at the normal interval.",
+          "condition": "minor"
+        },
+        {
+          "level": 2,
+          "label": "Monitor",
+          "description": "Deterioration present but within acceptance criteria.",
+          "action": "Monitor; consider a shorter interval.",
+          "condition": "moderate"
+        },
+        {
+          "level": 3,
+          "label": "Assess or repair",
+          "description": "Deterioration approaching or beyond acceptance criteria.",
+          "action": "Fitness-for-service assessment or repair before the next interval.",
+          "condition": "severe"
+        },
+        {
+          "level": 4,
+          "label": "Unacceptable",
+          "description": "Loss of integrity or imminent risk.",
+          "action": "Immediate action: isolate, derate or repair.",
+          "condition": "severe"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "IEC 61400-1",
+      "title": "Wind energy generation systems: design requirements"
+    },
+    {
+      "code": "DNV-ST-0376",
+      "title": "Rotor blades for wind turbines"
+    },
+    {
+      "code": "DNV-RP-0416",
+      "title": "Corrosion protection for wind turbines"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "RDS-PP",
+      "title": "Reference designation system for power plants (component codes can be added to tags)",
+      "byDefault": false
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology",
+      "byDefault": false
+    },
+    {
+      "code": "IEC 61400-3-2",
+      "title": "Design requirements for floating offshore wind turbines"
+    },
+    {
+      "code": "DNV-ST-0119",
+      "title": "Floating wind turbine structures"
+    },
+    {
+      "code": "DNV-OS-E301",
+      "title": "Position mooring"
+    },
+    {
+      "code": "DNV-RP-0360",
+      "title": "Subsea power cables in shallow water"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "drone-blade-inspection",
+      "title": "Drone blade inspection",
+      "summary": "Close-up drone photos of each blade's four sides, root to tip, for erosion, cracks, lightning and surface damage.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "rov-mooring",
+      "title": "ROV mooring and cable survey",
+      "summary": "An ROV survey of the mooring lines, anchors and dynamic cable: video and stills.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "video",
+        "rgb"
+      ]
+    },
+    {
+      "key": "floater-above-water",
+      "title": "Floater inspection above water",
+      "summary": "The floater above water and in the splash zone, by boat, rope access or drone.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "drone-blade-inspection",
+      "title": "Blade inspection",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by DNV-ST-0376 (rotor blades); yearly blade inspection is common practice.",
+      "draft": true,
+      "inspectionTypes": [
+        "drone-blade-inspection"
+      ]
+    },
+    {
+      "key": "floater-above-water",
+      "title": "Floater above water",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by DNV-ST-0119 (floating wind structures): periodic inspection of hull and topside.",
+      "draft": true,
+      "inspectionTypes": [
+        "floater-above-water"
+      ]
+    },
+    {
+      "key": "rov-mooring",
+      "title": "Mooring and below water (ROV)",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by DNV-ST-0119 and DNV-OS-E301 (position mooring): periodic mooring inspection; intervals are set by the in-service plan.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-mooring"
+      ]
+    },
+    {
+      "key": "scheduled-service",
+      "title": "Scheduled service",
+      "source": "maintenance",
+      "everyMonths": 12,
+      "basis": "The manufacturer's service schedule; yearly is common.",
+      "draft": true
+    }
+  ],
+  "limits": [
+    {
+      "key": "cpPotential",
+      "limit": -800,
+      "warn": -850,
+      "basis": "Informed by DNV-RP-B401 and ISO 15589-2: steel in seawater is protected at −800 mV vs Ag/AgCl or more negative; warn at −850 mV.",
+      "draft": true
+    },
+    {
+      "key": "wallThickness",
+      "limit": 80,
+      "warn": 90,
+      "basis": "Screening only: 80 % of nominal (warn at 90 %). Set each tag's minimum required thickness (informed by fitness-for-service assessment, API 579-1 / DNV-RP-F101).",
+      "draft": true,
+      "relativeTo": "nominal"
+    },
+    {
+      "key": "metalLoss",
+      "limit": 20,
+      "warn": 10,
+      "basis": "Screening only: 20 % metal loss (warn at 10 %); corroded pipe and members are assessed case by case (informed by DNV-RP-F101 and API 579-1).",
+      "draft": true
+    },
+    {
+      "key": "marineGrowth",
+      "limit": 100,
+      "warn": 75,
+      "basis": "Set to the structure's design marine growth allowance (informed by ISO 19901-9 and DNV-RP-C205); 100 mm is a placeholder.",
+      "draft": true
+    }
+  ]
+}

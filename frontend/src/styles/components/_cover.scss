@@ -1,0 +1,40 @@
+.cover {
+  height: 500px;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+  background: $dark-text url("../../assets/bg/landing-bg.jpg") no-repeat
+    center/cover;
+
+  @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    background-image: url("../../assets/bg/landing-bg@2x.jpg");
+  }
+
+  .cover__inner {
+    max-width: 415px;
+
+    @media (min-width: 1200px) {
+      margin: 0 140px;
+    }
+  }
+
+  .cover__title {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .cover__subtitle {
+    font-size: 24px;
+    font-weight: normal;
+    line-height: 1.91;
+  }
+
+  .cover__text {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}

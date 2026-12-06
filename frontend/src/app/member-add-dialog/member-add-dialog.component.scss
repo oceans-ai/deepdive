@@ -1,0 +1,30 @@
+
+
+.submit-button {
+  border-radius: 5px;
+}
+
+label {
+  font-size: 1rem;
+  color: var(--dd-ink-2);
+}
+
+.table-curved {
+  border-collapse: separate;
+}
+.table-curved {
+  border: none;
+  border-radius: 0px  !important;
+  border-left: 0px;
+  thead{
+    background:#5E5E5E  !important;
+
+  }
+}
+.table-curved td, .table-curved th {
+  border-left: none;
+  border-top: none;
+}
+.table-curved th {
+  border-radius: none;
+}

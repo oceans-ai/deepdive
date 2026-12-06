@@ -1,0 +1,93 @@
+# Every screen (and tab) of the app that context help explains: dev/help/build.py --check fails when one has no
+# article (an article lists it under screens:). Route paths as in app-routing.module.ts; a tab as #key.
+# Before sign-in
+/setup
+/terms
+/verify/:code
+/join/:token
+/help
+# Home, clients and sites
+/dashboard/home
+/dashboard/setup
+/dashboard/welcome
+/dashboard/clients/:clientId
+/dashboard/clients/new
+/dashboard/clients/:clientId/edit
+/dashboard/sites/:siteId
+/dashboard/sites/new
+/dashboard/sites/:siteId/edit
+/dashboard/weather-and-wear
+# An asset
+/dashboard/assets/new
+/dashboard/assets/:assetId/overview
+/dashboard/assets/:assetId/assess
+/dashboard/assets/:assetId/import-report
+/dashboard/assets/:assetId/activities
+/dashboard/assets/:assetId/timeline
+/dashboard/assets/:assetId/thickness
+/dashboard/assets/:assetId/models
+/dashboard/assets/:assetId/tags
+/dashboard/assets/:assetId/compare
+/dashboard/assets/:assetId/details
+/dashboard/assets/:assetId/inspections/new
+# An inspection
+/dashboard/projects/:projectId/review
+/dashboard/projects/:projectId/compare
+/dashboard/projects/:projectId/thickness
+/dashboard/projects/:projectId/classes
+/dashboard/projects/:projectId/reports
+/dashboard/projects/:projectId/team
+/dashboard/projects/:projectId/daily-reports
+/dashboard/projects/:projectId/activity
+/dashboard/projects/:projectId/plant-map
+/dashboard/projects/:projectId/details
+/dashboard/reports/:reportId
+/dashboard/daily-reports/:projectId/:reportId
+/dashboard/templates/:templateId/edit
+# Account
+/dashboard/user-profile
+# Admin
+/dashboard/admin/organisation#general
+/dashboard/admin/organisation#environment
+/dashboard/admin/people#access
+/dashboard/admin/people#accountability
+/dashboard/admin/people#handovers
+/dashboard/admin/people#qualifications
+/dashboard/admin/people#engagements
+/dashboard/admin/security#sso
+/dashboard/admin/security#security
+/dashboard/admin/security#service-accounts
+/dashboard/admin/security#networks
+/dashboard/admin/security#webhooks
+/dashboard/admin/security#data-export
+/dashboard/admin/security#audit
+/dashboard/admin/clients
+/dashboard/admin/packs
+/dashboard/admin/profiles
+/dashboard/admin/profiles/:key
+/dashboard/admin/standard-documents
+/dashboard/admin/standards-values
+/dashboard/admin/schedule
+/dashboard/admin/limits
+/dashboard/admin/sensor-feeds#intake
+/dashboard/admin/sensor-feeds#gateways
+/dashboard/admin/sensor-feeds#mqtt
+/dashboard/admin/sensor-feeds#templates
+/dashboard/admin/equipment
+/dashboard/admin/templates
+/dashboard/admin/blocks
+/dashboard/admin/brand-kits
+/dashboard/admin/ai#engines
+/dashboard/admin/ai#models
+/dashboard/admin/ai#rules
+/dashboard/admin/ai#sharing
+# The installation's operators
+/operator#installation
+/operator#email
+/operator#problems
+/operator#organisations
+/operator#processing
+/operator#llm
+/operator#environment
+/operator#api-limits
+/operator#published-standards

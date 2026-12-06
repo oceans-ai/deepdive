@@ -1,0 +1,539 @@
+{
+  "key": "atmospheric-storage-tank",
+  "title": "Atmospheric storage tank",
+  "industry": "Oil and gas and process",
+  "assetClasses": [
+    "storage-tank"
+  ],
+  "summary": "Shell, bottom, roof, foundation and containment of an above-ground flat-bottomed storage tank.",
+  "components": [
+    {
+      "key": "shell",
+      "name": "Shell courses",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "bottom",
+      "name": "Bottom and annular plate",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Plate thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "roof",
+      "name": "Roof (fixed or floating)",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "seals",
+      "name": "Roof seals",
+      "parent": "roof",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "nozzles",
+      "name": "Nozzles and manways",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "foundation",
+      "name": "Foundation and chime",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Settlement",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "bund",
+      "name": "Bund and secondary containment",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "lining",
+      "name": "Coating and internal lining",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "appurtenances",
+      "name": "Stairs, platforms and handrails",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "operating",
+      "name": "Operation",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "timeseries",
+          "name": "Level",
+          "unit": "%"
+        },
+        {
+          "type": "events",
+          "name": "Out-of-service inspection"
+        },
+        {
+          "type": "events",
+          "name": "Cleaning"
+        }
+      ]
+    },
+    {
+      "key": "floating-roof",
+      "name": "Floating roof (deck, pontoons, legs, drains)",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "wind-girders",
+      "name": "Wind girders and stiffeners",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "bottom-corrosion",
+      "name": "Bottom corrosion",
+      "description": "Product-side and soil-side metal loss of the bottom plates (MFL or UT).",
+      "components": [
+        "bottom"
+      ],
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 653; EEMUA 159: tank bottoms"
+    },
+    {
+      "key": "shell-corrosion",
+      "name": "Shell corrosion",
+      "description": "Metal loss of the shell courses; record thickness by course.",
+      "components": [
+        "shell"
+      ],
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 653; EEMUA 159: shell evaluation"
+    },
+    {
+      "key": "roof-corrosion",
+      "name": "Roof corrosion",
+      "description": "Metal loss or holes in the fixed roof or its structure.",
+      "components": [
+        "roof"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653; EEMUA 159: roofs"
+    },
+    {
+      "key": "mic",
+      "name": "Microbiologically influenced corrosion (MIC)",
+      "description": "Pitting under the water and sludge layer on the bottom.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: microbiologically influenced corrosion",
+      "components": [
+        "bottom"
+      ]
+    },
+    {
+      "key": "floating-roof-defect",
+      "name": "Floating roof defect",
+      "description": "Leaking pontoons, damaged legs, blocked or leaking roof drain, tilted deck.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653; EEMUA 159: floating roofs",
+      "components": [
+        "floating-roof"
+      ]
+    },
+    {
+      "key": "seal-damage",
+      "name": "Seal damage",
+      "description": "Torn, gapped or missing primary or secondary seal.",
+      "components": [
+        "seals"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653; EEMUA 159: floating roof seals"
+    },
+    {
+      "key": "settlement",
+      "name": "Settlement",
+      "description": "Uniform, planar tilt or differential settlement of the tank or its edge.",
+      "components": [
+        "foundation",
+        "bottom",
+        "shell"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653: settlement evaluation"
+    },
+    {
+      "key": "shell-distortion",
+      "name": "Shell distortion",
+      "description": "Out-of-roundness, peaking, banding, buckles or dents of the shell.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653: shell distortions",
+      "components": [
+        "shell",
+        "wind-girders"
+      ]
+    },
+    {
+      "key": "foundation-cracking",
+      "name": "Foundation or chime defect",
+      "description": "Cracked ring wall, washout under the edge, corroded chime (annular plate).",
+      "components": [
+        "foundation"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653; EEMUA 159: foundations"
+    },
+    {
+      "key": "weld-defect",
+      "name": "Weld defect",
+      "description": "A shell, bottom or nozzle weld flaw.",
+      "components": [
+        "shell",
+        "bottom",
+        "nozzles"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653; API 650 (welding)"
+    },
+    {
+      "key": "nozzle-defect",
+      "name": "Nozzle or appurtenance defect",
+      "description": "Corroded or damaged nozzles, manways, vents, gauging or stairways.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653: nozzles and appurtenances",
+      "components": [
+        "nozzles",
+        "appurtenances"
+      ]
+    },
+    {
+      "key": "lining-breakdown",
+      "name": "Lining breakdown",
+      "description": "Blistered, cracked or disbonded internal lining.",
+      "components": [
+        "lining",
+        "bottom",
+        "shell"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 652 (tank bottom linings)"
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "External coating failure, rated by degree of rusting and blistering.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 4628; ISO 12944"
+    },
+    {
+      "key": "bund-defect",
+      "name": "Bund defect",
+      "description": "Cracked or permeable bund wall or floor, open drain valve.",
+      "components": [
+        "bund"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "EEMUA 159: secondary containment"
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Product seen outside the tank, at the chime or through the bottom (leak detection).",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 653"
+    }
+  ],
+  "references": [
+    {
+      "code": "EEMUA 159",
+      "title": "Above ground flat bottomed storage tanks: inspection, maintenance and repair",
+      "subclasses": [
+        "Fixed roof (atmospheric)",
+        "External floating roof (atmospheric)",
+        "Internal floating roof (atmospheric)"
+      ]
+    },
+    {
+      "code": "EN 14015",
+      "title": "Site-built vertical cylindrical flat-bottomed tanks for storing liquids at ambient temperature and above",
+      "subclasses": [
+        "Fixed roof (atmospheric)",
+        "External floating roof (atmospheric)",
+        "Internal floating roof (atmospheric)"
+      ]
+    },
+    {
+      "code": "API 653",
+      "title": "Tank inspection, repair, alteration and reconstruction",
+      "subclasses": [
+        "Fixed roof (atmospheric)",
+        "External floating roof (atmospheric)",
+        "Internal floating roof (atmospheric)"
+      ]
+    },
+    {
+      "code": "API 510",
+      "title": "Pressure vessel inspection code (pressurised spheres and bullets)",
+      "subclasses": [
+        "Sphere (pressurised)",
+        "Bullet (pressurised)"
+      ]
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    },
+    {
+      "code": "API 571",
+      "title": "Damage mechanisms affecting fixed equipment in the refining industry",
+      "byDefault": false
+    },
+    {
+      "code": "API 652",
+      "title": "Linings of aboveground petroleum storage tank bottoms",
+      "byDefault": false
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 40,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them. Each defect class names the damage mechanism and the standard it is drawn from (its reference); the clauses, acceptance criteria and intervals are to be confirmed against licensed copies of the editions your contracts and regulators require.",
+  "inspectionTypes": [
+    {
+      "key": "routine-visual",
+      "title": "Routine in-service visual",
+      "summary": "The tank's outside walked round while it is in service: leaks, settlement, coating, appurtenances.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "formal-external",
+      "title": "Formal external inspection",
+      "summary": "A planned external inspection by a qualified inspector, with thickness readings where needed.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "internal-inspection",
+      "title": "Internal inspection",
+      "summary": "Out of service and cleaned: floor, shell and roof from inside, floor scanning, weld checks.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "thickness-survey",
+      "title": "Thickness survey",
+      "summary": "Ultrasonic thickness readings at the tank's condition monitoring locations (shell courses, annular and bottom plates); a UT campaign of its own.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "routine-visual",
+      "title": "Routine in-service visual",
+      "source": "inspection",
+      "everyMonths": 1,
+      "basis": "Informed by API 653 (routine in-service inspection by the owner, at least monthly).",
+      "draft": true,
+      "inspectionTypes": [
+        "routine-visual"
+      ]
+    },
+    {
+      "key": "formal-external",
+      "title": "Formal external inspection",
+      "source": "inspection",
+      "everyMonths": 60,
+      "basis": "Informed by API 653 and EEMUA 159: at least every 5 years, or a quarter of the remaining corrosion life.",
+      "draft": true,
+      "inspectionTypes": [
+        "formal-external"
+      ]
+    },
+    {
+      "key": "internal-inspection",
+      "title": "Internal inspection",
+      "source": "inspection",
+      "everyMonths": 120,
+      "basis": "Informed by API 653 and EEMUA 159: set by the floor's corrosion rate; at most about 10 years without risk-based inspection.",
+      "draft": true,
+      "inspectionTypes": [
+        "internal-inspection"
+      ]
+    }
+  ]
+}

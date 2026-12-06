@@ -1,0 +1,284 @@
+<div class="ws-page">
+  <div class="ws-bar">
+    <div><h1>Your profile</h1><div class="ws-bar__sub">{{ profileForm.controls['email'].value }}</div></div>
+    <div class="ws-bar__actions">
+      <button mat-flat-button (click)="close()"><mat-icon>arrow_back</mat-icon> Back</button>
+    </div>
+  </div>
+
+  <div class="ws-body profile-layout">
+    <!-- Summary, checklist and section list -->
+    <aside class="profile-aside">
+      <mat-card appearance="outlined" class="profile-summary">
+        <input type="file" (change)="fileChoosen($event)" accept="image/*" hidden id="fileInput">
+        <button type="button" class="avatar" (click)="updateProfilePic()" aria-label="Change profile photo">
+          @if (profileForm.controls['photoURL'].value) {
+            <img [src]="profileForm.controls['photoURL'].value" alt="">
+          } @else {
+            <span class="avatar__initials">{{ initials }}</span>
+          }
+          <ng-template #initialsTpl><span class="avatar__initials">{{ initials }}</span></ng-template>
+          <mat-icon class="avatar__camera">photo_camera</mat-icon>
+        </button>
+        <div class="profile-summary__name">{{ fullName || 'Add your name' }}</div>
+        @if (jobLine) {
+          <div class="profile-summary__meta">{{ jobLine }}</div>
+        }
+
+        @if (completion < checklist.length) {
+          <div class="checklist">
+            <div class="checklist__head">Profile {{ completion }} of {{ checklist.length }} complete</div>
+            <mat-progress-bar mode="determinate" [value]="completion / checklist.length * 100"></mat-progress-bar>
+            @for (item of checklist; track item) {
+              <button type="button" class="checklist__item" [class.done]="item.done()" (click)="goTo(item.section)">
+                <mat-icon>{{ item.done() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>{{ item.label }}
+              </button>
+            }
+          </div>
+        }
+      </mat-card>
+
+      <nav class="section-nav" aria-label="Profile sections">
+        @for (s of sections; track s) {
+          <button type="button" (click)="goTo(s.key)" [class.active]="activeSection === s.key">
+            <mat-icon>{{ s.icon }}</mat-icon>{{ s.label }}
+          </button>
+        }
+      </nav>
+    </aside>
+
+    <div class="profile-sections">
+      <!-- About you -->
+      <mat-card appearance="outlined" id="section-about" class="profile-card">
+        <h2>About you</h2>
+        <p class="profile-card__lead">How you appear to your team and on reports.</p>
+        <div class="row">
+          <div class="col-12 col-md-6">
+            <mat-label>First name</mat-label>
+            <mat-form-field appearance="fill">
+              <input matInput [formControl]="profileForm.controls['firstName']" autocomplete="given-name">
+              <mat-error>First name is required</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <mat-label>Last name</mat-label>
+            <mat-form-field appearance="fill">
+              <input matInput [formControl]="profileForm.controls['lastName']" autocomplete="family-name">
+              <mat-error>Last name is required</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <mat-label>Phone</mat-label>
+            <mat-form-field appearance="fill">
+              <input matInput type="tel" [formControl]="profileForm.controls['contact']" autocomplete="tel">
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <mat-label>Email</mat-label>
+            <mat-form-field appearance="fill">
+              <input matInput [value]="profileForm.controls['email'].value" disabled>
+            </mat-form-field>
+            <div class="field-note">Your sign-in email. It can't be changed here.</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <mat-label>Company</mat-label>
+            <mat-form-field appearance="fill">
+              <input matInput [formControl]="companyForm.controls['companyName']" autocomplete="organization">
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <mat-label>Job title</mat-label>
+            <mat-form-field appearance="fill">
+              <input matInput [formControl]="companyForm.controls['position']" autocomplete="organization-title">
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="profile-card__actions">
+          <button mat-button (click)="resetAbout()" [disabled]="!aboutDirty || saving.about">Discard changes</button>
+          <button mat-flat-button class="save-button" (click)="saveAbout()" [disabled]="!aboutDirty || saving.about">
+            {{ saving.about ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      </mat-card>
+
+      <!-- Industries -->
+      <mat-card appearance="outlined" id="section-industries" class="profile-card">
+        <h2>Industries</h2>
+        <p class="profile-card__lead">The industries you work in. You pick from these when you create an asset.</p>
+        <div class="industry-chips">
+          @for (industry of userIndustries; track industry) {
+            <span class="industry-chip">
+              {{ industry }}
+              <button type="button" (click)="openDeleteIndustryDialog(industry)" [attr.aria-label]="'Remove ' + industry">
+                <mat-icon>close</mat-icon>
+              </button>
+            </span>
+          }
+          @if (userIndustries.length == 0) {
+            <span class="empty-note">
+              <mat-icon>info</mat-icon>Add at least one industry before you create assets.
+            </span>
+          }
+        </div>
+        @if (availableIndustries.length) {
+          <div class="add-industry">
+            <mat-label>Add an industry</mat-label>
+            <mat-form-field appearance="fill">
+              <mat-select placeholder="Choose…" #industrySelect (selectionChange)="chooseIndustry($event.value); industrySelect.value = null">
+                @for (industry of availableIndustries; track industry) {
+                  <mat-option [value]="industry">{{ industry }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
+      </mat-card>
+
+      @if (userAssets.length) {
+        <mat-card appearance="outlined" id="section-assets" class="profile-card">
+          <h2>Assets you work on</h2>
+          <p class="profile-card__lead">You were invited to these. What you can do on each follows from your role there.</p>
+          <div class="industry-chips">
+            @for (a of userAssets; track a.id) {
+              <a class="industry-chip asset-chip" [routerLink]="['/dashboard/assets', a.id]">{{ a.assetName }}</a>
+            }
+          </div>
+        </mat-card>
+      }
+
+      <!-- Address -->
+      <mat-card appearance="outlined" id="section-address" class="profile-card">
+        <h2>Address</h2>
+        <p class="profile-card__lead">Used for invoices and correspondence.</p>
+        <ng-container *ngTemplateOutlet="addressFields; context: { form: contactForm }"></ng-container>
+        <mat-checkbox [color]="'primary'" [(ngModel)]="isSameAsContact" (change)="sameAsContact($event)">
+          Billing address is the same
+        </mat-checkbox>
+        @if (!isSameAsContact) {
+          <div class="billing">
+            <h3>Billing address</h3>
+            <ng-container *ngTemplateOutlet="addressFields; context: { form: billingForm }"></ng-container>
+          </div>
+        }
+        <div class="profile-card__actions">
+          <button mat-button (click)="resetAddress()" [disabled]="!addressDirty || saving.address">Discard changes</button>
+          <button mat-flat-button class="save-button" (click)="saveAddress()" [disabled]="!addressDirty || saving.address">
+            {{ saving.address ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      </mat-card>
+
+      <!-- Preferences -->
+      <mat-card appearance="outlined" id="section-preferences" class="profile-card">
+        <h2>Preferences</h2>
+        <p class="profile-card__lead">Changes save straight away.</p>
+        <div class="pref">
+          <div>
+            <div class="pref__label">Appearance</div>
+            <div class="pref__hint">Light or dark, or follow your device's setting.</div>
+          </div>
+          <mat-button-toggle-group id="pref-appearance" [value]="theme.appearance" (change)="saveAppearance($event.value)" aria-label="Appearance">
+            <mat-button-toggle value="system" [class.activeToggle]="theme.appearance === 'system'"><mat-icon>contrast</mat-icon> Device</mat-button-toggle>
+            <mat-button-toggle value="light" [class.activeToggle]="theme.appearance === 'light'"><mat-icon>light_mode</mat-icon> Light</mat-button-toggle>
+            <mat-button-toggle value="dark" [class.activeToggle]="theme.appearance === 'dark'"><mat-icon>dark_mode</mat-icon> Dark</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+        <div class="pref">
+          <div>
+            <div class="pref__label">Show an inspection's images on</div>
+            <div class="pref__hint">What you see first when you open an inspection.</div>
+          </div>
+          <mat-button-toggle-group [(ngModel)]="dashPanel" (change)="savePreferences()" aria-label="Show an inspection's images on">
+            <mat-button-toggle value="map" [class.activeToggle]="dashPanel === 'map'">Map</mat-button-toggle>
+            <mat-button-toggle value="panel" [class.activeToggle]="dashPanel === 'panel'">Panel</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+        <div class="pref">
+          <div>
+            <div class="pref__label">Group the side list by</div>
+            <div class="pref__hint">On screens that list assets down the side.</div>
+          </div>
+          <mat-button-toggle-group [(ngModel)]="defaultView" (change)="savePreferences()" aria-label="Group the side list by">
+            <mat-button-toggle value="assets" [class.activeToggle]="defaultView === 'assets'">Assets</mat-button-toggle>
+            <mat-button-toggle value="campaigns" [class.activeToggle]="defaultView === 'campaigns'">Campaigns</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      </mat-card>
+
+      <!-- Sign-in and security -->
+      <mat-card appearance="outlined" id="section-security" class="profile-card">
+        <h2>Sign-in and security</h2>
+        <app-account-security></app-account-security>
+          </mat-card>
+
+      <!-- Your data (security review G7) -->
+      <mat-card appearance="outlined" id="section-data" class="profile-card" data-part="my-data">
+        <h2>Your data</h2>
+        <p>Everything this installation holds about you, as a file: your profile, roles, notifications, comments, where your name is on your
+          organisations' work, and your entries in the security log. To have your account erased, or a mistake corrected, write to the
+          privacy contact in the <a routerLink="/privacy" target="_blank">privacy notice</a>.</p>
+        <button mat-stroked-button type="button" (click)="downloadMyData()" [disabled]="myDataBusy" data-action="download-my-data">Download my data</button>
+      </mat-card>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #addressFields let-form="form">
+      <div class="row">
+        <div class="col-12">
+          <mat-label>Street address</mat-label>
+          <mat-form-field appearance="fill">
+            <textarea matInput rows="2" [formControl]="form.controls['address']" autocomplete="street-address"></textarea>
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-4">
+          <mat-label>City or town</mat-label>
+          <mat-form-field appearance="fill">
+            <input matInput [formControl]="form.controls['city']" autocomplete="address-level2">
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-4">
+          <mat-label>State or region</mat-label>
+          <mat-form-field appearance="fill">
+            <input matInput [formControl]="form.controls['state']" autocomplete="address-level1">
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-4">
+          <mat-label>Postcode</mat-label>
+          <mat-form-field appearance="fill">
+            <input matInput [formControl]="form.controls['pincode']" autocomplete="postal-code">
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <mat-label>Country</mat-label>
+          <mat-form-field appearance="fill">
+            <input matInput [formControl]="form.controls['country']" autocomplete="country-name">
+          </mat-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <mat-label>Other phone</mat-label>
+          <mat-form-field appearance="fill">
+            <input matInput type="tel" [formControl]="form.controls['phone']">
+          </mat-form-field>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #deleteIndustryDialog let-data>
+      <div class="deleteIndustryDialog">
+        @if (data.industries.length == 0) {
+          <p>Remove <b>{{ data.industry }}</b> from your industries?</p>
+        }
+        @if (data.industries.length != 0) {
+          <p>
+            <b>{{ data.industries.length }}</b> of your inspections use <b>{{ data.industry }}</b>, so it can't be removed.
+          </p>
+        }
+        <div class="d-flex justify-content-end mt-3">
+          <button mat-button (click)="closeDeleteDialog()">{{ data.industries.length ? 'Close' : 'Cancel' }}</button>
+          @if (data.industries.length == 0) {
+            <button mat-flat-button color="warn" class="ml-2" (click)="deleteIndustry(data.industry)">Remove</button>
+          }
+        </div>
+      </div>
+    </ng-template>

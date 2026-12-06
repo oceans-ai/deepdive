@@ -1,0 +1,523 @@
+{
+  "key": "solar-pv-block",
+  "title": "Solar PV block",
+  "industry": "Renewables",
+  "assetClasses": [
+    "solar-block",
+    "inverter-station"
+  ],
+  "summary": "Modules, strings, mounting and balance of system of a ground-mounted PV block; thermal abnormalities in three classes.",
+  "components": [
+    {
+      "key": "modules",
+      "name": "PV modules",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Module temperature",
+          "unit": "°C"
+        }
+      ]
+    },
+    {
+      "key": "strings",
+      "name": "Strings",
+      "parent": "modules",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "String current",
+          "unit": "A"
+        },
+        {
+          "type": "timeseries",
+          "name": "String voltage",
+          "unit": "V"
+        }
+      ]
+    },
+    {
+      "key": "mounting",
+      "name": "Mounting structure and piles",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "combiner-boxes",
+      "name": "Combiner boxes",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "dc-cabling",
+      "name": "DC cabling and connectors",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "inverters",
+      "name": "Inverters",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "AC power",
+          "unit": "kW"
+        },
+        {
+          "type": "events",
+          "name": "Fault or trip"
+        }
+      ]
+    },
+    {
+      "key": "transformer",
+      "name": "Transformer station",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "site",
+      "name": "Site (fencing, drainage, vegetation)",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Cleaning"
+        },
+        {
+          "type": "events",
+          "name": "Vegetation control"
+        }
+      ]
+    },
+    {
+      "key": "weather-station",
+      "name": "Weather station",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "timeseries",
+          "name": "Irradiance",
+          "unit": "W/m²"
+        },
+        {
+          "type": "timeseries",
+          "name": "Ambient temperature",
+          "unit": "°C"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Abnormality class (3 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Monitor",
+        "description": "Visible or slight thermal deviation without expected effect on output or safety.",
+        "action": "Record; check at the next inspection.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Thermal abnormality",
+        "description": "Abnormality that reduces output or will worsen.",
+        "action": "Investigate and fix at the next service visit.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Safety-relevant abnormality",
+        "description": "Risk of fire, electric shock or rapid failure.",
+        "action": "Isolate and fix immediately.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "hot-spot",
+      "name": "Hot spot (cell)",
+      "description": "Single hot cell or cell group.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "bypass-diode",
+      "name": "Bypass diode fault",
+      "description": "Hot substring pattern from a failed or active bypass diode.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "module-offline",
+      "name": "Module or string offline",
+      "description": "Whole module or string warmer, not producing.",
+      "components": [
+        "modules",
+        "strings"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "junction-box",
+      "name": "Junction box overheating",
+      "description": "Heating at the module junction box.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "connector-overheating",
+      "name": "Connector overheating",
+      "description": "Heating at connectors or terminals.",
+      "components": [
+        "dc-cabling",
+        "combiner-boxes",
+        "strings"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "soiling",
+      "name": "Soiling",
+      "description": "Dirt, bird droppings or dust reducing output.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "shading",
+      "name": "Shading",
+      "description": "Shadows from vegetation, structures or other rows.",
+      "components": [
+        "modules",
+        "site"
+      ],
+      "methods": [
+        "visual",
+        "thermal"
+      ]
+    },
+    {
+      "key": "glass-breakage",
+      "name": "Glass breakage",
+      "description": "Broken or shattered front glass.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "delamination",
+      "name": "Delamination or backsheet damage",
+      "description": "Bubbles, browning, cracked backsheet.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "visual",
+        "thermal"
+      ]
+    },
+    {
+      "key": "pid",
+      "name": "Potential-induced degradation (PID)",
+      "description": "Pattern of weak modules towards one end of strings.",
+      "components": [
+        "modules",
+        "strings"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "microcracks",
+      "name": "Microcracks",
+      "description": "Cell cracks seen in electroluminescence imaging.",
+      "components": [
+        "modules"
+      ],
+      "methods": [
+        "visual",
+        "thermal"
+      ]
+    },
+    {
+      "key": "structure-corrosion",
+      "name": "Structure corrosion",
+      "description": "Corrosion of mounting structure or piles.",
+      "components": [
+        "mounting"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "vegetation",
+      "name": "Vegetation",
+      "description": "Growth affecting modules, cabling or access.",
+      "components": [
+        "site"
+      ],
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "IEC TS 62446-3",
+      "title": "PV systems: outdoor infrared thermography of modules and plants"
+    },
+    {
+      "code": "IEC 62446-1",
+      "title": "PV systems: testing, documentation and maintenance of grid-connected systems"
+    },
+    {
+      "code": "IEC TS 60904-13",
+      "title": "Electroluminescence of photovoltaic modules"
+    },
+    {
+      "code": "IEC 61215",
+      "title": "Terrestrial PV modules: design qualification and type approval"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 25,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "thermal": {
+    "pv": {
+      "method": "pv-iea-t13",
+      "source": "IEA-PVPS T13-10:2018, Review on Infrared and Electroluminescence Imaging for PV Field Applications, §2.2.2 and §2.3.4",
+      "minIrradiance": 600,
+      "nominalIrradiance": 1000,
+      "projectToNominal": true,
+      "assumedIrradiance": null,
+      "minDeltaT": 2.5,
+      "naturalGradient": 8,
+      "maxAbnormalShare": 0.1,
+      "maxWind": null,
+      "referenceJump": 3,
+      "rules": {
+        "cell": {
+          "class": "hot-spot",
+          "bands": [
+            {
+              "min": 10,
+              "action": "monitor",
+              "level": 1
+            },
+            {
+              "min": 20,
+              "action": "replace",
+              "level": 3
+            }
+          ]
+        },
+        "abnormality": {
+          "class": "hot-spot",
+          "bands": [
+            {
+              "min": 10,
+              "action": "monitor",
+              "level": 1
+            },
+            {
+              "min": 20,
+              "action": "replace",
+              "level": 3
+            }
+          ]
+        },
+        "substring": {
+          "class": "bypass-diode",
+          "bands": [
+            {
+              "min": 2.5,
+              "action": "replace-diode",
+              "level": 2
+            }
+          ]
+        },
+        "module": {
+          "class": "module-offline",
+          "bands": [
+            {
+              "min": 2.5,
+              "action": "check-wiring",
+              "level": 2
+            }
+          ]
+        },
+        "string": {
+          "class": "module-offline",
+          "bands": [
+            {
+              "min": 2.5,
+              "action": "check-wiring",
+              "level": 2
+            }
+          ]
+        }
+      },
+      "ruleSet": {
+        "key": "pv-iea-t13",
+        "version": 1,
+        "title": "IEA-PVPS T13-10:2018 guidance",
+        "source": "IEA-PVPS T13-10:2018, Review on Infrared and Electroluminescence Imaging for PV Field Applications, §2.2.2 and §2.3.4",
+        "licence": "Freely available report of the IEA PVPS programme; values used as published.",
+        "custom": false
+      }
+    }
+  },
+  "inspectionTypes": [
+    {
+      "key": "aerial-thermography",
+      "title": "Aerial thermography",
+      "summary": "A drone flight with a dual thermal and visual camera: thermal abnormalities found module by module, the visual twin showing their causes.",
+      "methods": [
+        "thermal",
+        "visual"
+      ],
+      "data": [
+        "thermal",
+        "rgb"
+      ],
+      "settings": {
+        "thermal": {
+          "monitorFrom": 5,
+          "abnormalFrom": 10,
+          "severeFrom": 20,
+          "maxTemp": 45
+        }
+      }
+    },
+    {
+      "key": "visual-inspection",
+      "title": "Visual inspection",
+      "summary": "Photos and video of modules, mounting and balance of system, on the ground or from a drone.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb",
+        "video"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "aerial-thermography",
+      "title": "Aerial thermography",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by IEC TS 62446-3 (periodic thermography of PV plants); yearly is common practice.",
+      "draft": true,
+      "inspectionTypes": [
+        "aerial-thermography"
+      ]
+    },
+    {
+      "key": "visual-inspection",
+      "title": "Visual inspection",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by IEC 62446-1 and IEC 62446-2 (maintenance of PV systems); yearly is common practice.",
+      "draft": true,
+      "inspectionTypes": [
+        "visual-inspection"
+      ]
+    },
+    {
+      "key": "preventive-maintenance",
+      "title": "Preventive maintenance",
+      "source": "maintenance",
+      "everyMonths": 12,
+      "basis": "Informed by IEC 62446-2: scheduled maintenance of modules, mounting and electrical parts.",
+      "draft": true
+    },
+    {
+      "key": "vegetation",
+      "title": "Vegetation management",
+      "source": "maintenance",
+      "everyMonths": 6,
+      "basis": "Common practice: shading by vegetation checked and cut each season.",
+      "draft": true
+    }
+  ]
+}

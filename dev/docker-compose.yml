@@ -1,0 +1,316 @@
+# Local development stack: made-up data and local passwords only.
+name: deepdive-dev
+
+# The platform: Postgres, the S3 store (SeaweedFS), Keycloak, the API (api-pg) and the job worker (jobs), and the
+# Python services. Those share one network (service-net below: network_mode: service:service-net), so "localhost"
+# inside them is the same for each; the API and the jobs reach them at service-net:<port>, and their ports are
+# published on service-net.
+# the S3 store's settings (the `files` service; made-up local keys, dev/seaweedfs/s3.json)
+x-s3-files: &s3-files
+  S3_ENDPOINT: http://files:8333
+  S3_PUBLIC_ENDPOINT: http://localhost:8333   # browsers reach the store here
+  S3_BUCKET: deepdive
+  S3_ACCESS_KEY: deepdive-local
+  S3_SECRET_KEY: local-dev-password-s3
+
+x-local-backend: &local-backend
+  network_mode: "service:service-net"
+  depends_on:
+    - service-net
+  environment: &local-env
+    # signs the platform API's calls to the services and tile passes (functions/src/api/services.ts); a made-up local
+    # value, the same as in api.env.local
+    SERVICE_SECRET: local-dev-service-secret-not-a-secret
+services:
+  service-net:               # holds the network the Python services share (and publishes their ports); does nothing else
+    image: alpine:3.20
+    init: true
+    command: ["sleep", "infinity"]
+    ports:
+      - "5001-5012:5001-5012"   # the services (reports 5001, thermal 5003, plant-layout 5006, model-tiler 5012, ...)
+
+  frontend:
+    image: node:22-bookworm
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    command: ["npm", "run", "start:local"]
+    environment:
+      HOME: /tmp
+      NG_CLI_ANALYTICS: "false"
+      NODE_OPTIONS: --max_old_space_size=4096
+    ports:
+      - "4200:4200"
+    volumes:
+      - ../frontend:/app
+
+  postgres:                  # the database the platform API moves to (functions/src/api/pg-store.ts); made-up local login
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: deepdive
+      POSTGRES_USER: deepdive
+      POSTGRES_PASSWORD: local-dev-password    # made up, local only
+    ports:
+      - "5434:5432"            # 5432 may be another project's
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+    mem_limit: 1g
+
+  files:                     # S3-compatible file store the platform moves to (SeaweedFS; functions/src/api/files.ts,
+    image: chrislusf/seaweedfs:3.80
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json", "-s3.allowedOrigins=*",
+              "-volume.max=0", "-master.volumeSizeLimitMB=1024"]
+    ports:
+      - "8333:8333"
+    volumes:
+      - ./files-data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro      # made-up local keys
+    mem_limit: 1536m          # 768m was OOM-killed by the migration rehearsal's parallel uploads into a new bucket
+
+  files-bucket:              # makes the bucket once the store is up (then exits)
+    image: chrislusf/seaweedfs:3.80
+    depends_on:
+      - files
+    entrypoint: ["/bin/sh", "-c", "until echo 's3.bucket.list' | weed shell -master=files:9333 2>/dev/null | grep -q deepdive; do echo 's3.bucket.create -name deepdive' | weed shell -master=files:9333 >/dev/null 2>&1; sleep 2; done; echo 'bucket deepdive ready'"]
+
+  keycloak:                  # sign-in (platform plan, step 3), http://localhost:8180; the realm in
+    build: ./keycloak            # Keycloak 26.8.2 with the invitation plugin and the sign-in theme
+    image: deepdive-dev-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: deepdive
+      KC_DB_PASSWORD: local-dev-password           # made up (the postgres service)
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-dev-admin # made up, local only
+      KC_HOSTNAME: http://localhost:8180           # the issuer browsers and the API agree on
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"      # services reach it at keycloak:8080 inside the network
+      KC_HTTP_PORT: "8080"
+      DD_INVITE_SECRET: local-dev-invite-ticket-secret   # gitleaks:allow (made up, local only; the API's INVITE_TICKET_SECRET)
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/deepdive-realm.json:/opt/keycloak/data/import/deepdive-realm.json:ro
+      - ./keycloak/themes/deepdive:/opt/keycloak/themes/deepdive:ro   # live edits (start-dev doesn't cache themes)
+    mem_limit: 1g
+    depends_on:
+      - postgres
+
+  mail:                      # catches the local stack's emails (Keycloak's password resets), http://localhost:8026
+    image: axllent/mailpit:v1.21.5
+    ports:
+      - "8026:8025"
+    mem_limit: 128m
+
+  customer-mqtt:             # a stand-in for a customer's MQTT broker (dev/mqtt): the jobs worker subscribes to it, as to a plant's
+    image: eclipse-mosquitto:2.0.20   # broker (functions/src/environment/mqtt-intake.ts); the checks publish to it on localhost:1884
+    ports:
+      - "1884:1883"
+    volumes:
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mqtt/passwords:/mosquitto/config/passwords:ro
+    mem_limit: 64m
+
+  jobs:                      # the job worker on Postgres (functions/src/jobs/worker.ts): handlers in place of Cloud Function triggers
+    build: ./jobs              # Node with ImageMagick, ffmpeg and Perl (the upload pipeline: functions/src/media/prepare.ts)
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /functions
+    command: ["node", "lib/jobs/worker.js"]
+    volumes:
+      - ../functions:/functions:ro
+      - ../profiles:/profiles:ro     # the library and the sample organisation's photos (sample/sample-org.ts builds it here)
+    env_file: ./api.env.local       # the local services' addresses (not the deployed defaults)
+    environment:
+      DATABASE_URL: postgres://deepdive:local-dev-password@postgres:5432/deepdive   # made up (the postgres service)
+      DEEPDIVE_DEV_EDITIONS: "1"   # development: the edition switch and test licences (functions/src/licence.ts); never on an installation
+      SMTP_HOST: mail          # the emails it sends (jobs/mail.ts) go to the local Mailpit, http://localhost:8026
+      SMTP_PORT: "1025"
+      MAIL_FROM: deepdive (local) <no-reply@deepdive.local>
+      # the services, as this container reaches them (the work queue runs long work here: functions/src/work; and the
+      # upload pipeline reads temperatures); the same as api-pg's
+      REPORT_SERVICE_URL: http://service-net:5001
+      THERMAL_MAP_URL: http://service-net:5003/temperature_map/
+      PLANT_LAYOUT_URL: http://service-net:5006/
+      DOCUMENTS_URL: http://service-net:5020/
+      MODEL_TILER_URL: http://service-net:5012
+      PHOTOGRAMMETRY_URL: http://service-net:5016   # photos to 3D models (functions/src/api/reconstructions.ts)
+      AI_DETECTOR_URL: http://service-net:5017      # the built-in open-vocabulary detector (functions/src/api/ai-detect.ts)
+      AI_TRAINER_URL: http://service-net:5018       # the built-in trainer (functions/src/api/ai-models.ts)
+      LLM_URL: ${LLM_URL:-http://service-net:5019/v1}                      # the self-hosted language model (service llm)
+      LLM_MODEL: ${LLM_MODEL:-}                     # empty: the model chosen on the Operator page (else Apertus 8B)
+      PLATFORM_API_URL: http://api-pg:5014
+      <<: *s3-files            # stored files on the S3 store (functions/src/api/files.ts)
+    depends_on:
+      - postgres
+      - files
+
+  api-pg:                    # the platform API (functions/src/api/server.ts) on Postgres, the S3 store and Keycloak, http://localhost:5014
+    image: node:22-bookworm-slim
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /functions
+    command: ["node", "lib/api/server.js"]
+    volumes:
+      - ../functions:/functions:ro
+      - ../profiles:/profiles:ro     # the library that comes with deepdive, published at start (library.ts ensureLibrary)
+      - ../VERSION:/VERSION:ro       # deepdive's version (functions/src/version.ts; /v1/version, the About page)
+    env_file: ./api.env.local
+    environment:
+      PORT: "5014"
+      DATABASE_URL: postgres://deepdive:local-dev-password@postgres:5432/deepdive   # made up (the postgres service)
+      DEEPDIVE_DEV_EDITIONS: "1"   # development: the edition switch and test licences (functions/src/licence.ts); never on an installation
+      # deepdive Edge gateways' address: mutual TLS with the installation's own CA (functions/src/gateway-pki.ts; docs/EDGE.md)
+      GATEWAY_MTLS_PORT: "5443"
+      GATEWAY_MTLS_URL: https://localhost:5443
+      GATEWAY_TLS_HOSTS: localhost,127.0.0.1,api-pg
+      # Keycloak's admin interface, for invitations (identity/keycloak-admin.ts): the realm's deepdive-api client
+      KEYCLOAK_ADMIN_URL: http://keycloak:8080
+      KEYCLOAK_REALM: deepdive
+      KEYCLOAK_ADMIN_CLIENT_ID: deepdive-api
+      KEYCLOAK_ADMIN_CLIENT_SECRET: local-dev-api-client-secret   # gitleaks:allow (made up, local only; dev/keycloak/deepdive-realm.json)
+      INVITE_TICKET_SECRET: local-dev-invite-ticket-secret   # gitleaks:allow (made up, local only; Keycloak's DD_INVITE_SECRET)
+      SETUP_CODE: local-dev-setup-code   # made up: the first run's code (/setup; functions/src/api/operator.ts)
+      # the installer's mail server (Mailpit), as the jobs worker's: the API sends the mail settings' test emails itself
+      # (functions/src/mail-settings.ts; set on the Operator page, it overrides these)
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      MAIL_FROM: deepdive (local) <no-reply@deepdive.local>
+      # the report service (in service-net) and how it calls this API back (functions/src/api/reportjobs.ts)
+      REPORT_SERVICE_URL: http://service-net:5001
+      # the services, as this container reaches them (api.env.local has their localhost addresses)
+      THERMAL_MAP_URL: http://service-net:5003/temperature_map/
+      PLANT_LAYOUT_URL: http://service-net:5006/
+      DOCUMENTS_URL: http://service-net:5020/
+      MODEL_TILER_URL: http://service-net:5012
+      PHOTOGRAMMETRY_URL: http://service-net:5016   # photos to 3D models (functions/src/api/reconstructions.ts)
+      AI_DETECTOR_URL: http://service-net:5017      # the built-in open-vocabulary detector (functions/src/api/ai-detect.ts)
+      AI_TRAINER_URL: http://service-net:5018       # the built-in trainer (functions/src/api/ai-models.ts)
+      LLM_URL: ${LLM_URL:-http://service-net:5019/v1}                      # the self-hosted language model (service llm)
+      LLM_MODEL: ${LLM_MODEL:-}                     # empty: the model chosen on the Operator page (else Apertus 8B)
+      PLATFORM_API_URL: http://api-pg:5014
+      <<: *s3-files
+    ports:
+      - "5014:5014"
+      - "5443:5443"
+    depends_on:
+      - postgres
+      - files
+
+  thermal-process:           # thermal palettes, temperatures, anomalies, http://localhost:5003
+    <<: *local-backend
+    build: ../services/thermal  # the DJI Thermal SDK is downloaded into the image (see its Dockerfile)
+    environment:
+      <<: [*local-env, *s3-files]   # files on the S3 store
+      PORT: "5003"
+
+  plant-layout:              # PV plant layouts from DXF (modules, rows, stations, naming, location), http://localhost:5006
+    <<: *local-backend
+    build: ../services/plant-layout
+    mem_limit: ${PLANT_LAYOUT_MEMORY:-5g}   # a large drawing takes a few GB while it is read
+    environment:
+      <<: [*local-env, *s3-files]   # files on the S3 store
+      PORT: "5006"
+
+  documents:                 # standards, procedures and specifications read into clauses (the standards assistant), http://localhost:5020
+    <<: *local-backend
+    build: ../services/documents
+    mem_limit: ${DOCUMENTS_MEMORY:-2g}
+    environment:
+      <<: [*local-env, *s3-files]
+      PORT: "5020"
+
+  reports:                   # HTML reports and daily reports to PDF (WeasyPrint), http://localhost:5001
+    <<: *local-backend
+    build: ../services/reports
+    environment:
+      <<: *local-env
+      PORT: "5001"
+
+  model-tiler:               # 3D model tiling (Obj2Tiles, mago, pre-tiled, external engines) and tile serving, http://localhost:5012
+    <<: *local-backend
+    build: ../services/model-tiler
+    mem_limit: ${MODEL_TILER_MEMORY:-4g}   # a job that needs more fails instead of exhausting the machine (WSL)
+    environment:
+      <<: [*local-env, *s3-files]   # files on the S3 store
+      PORT: "5012"
+      PUBLIC_URL: http://localhost:5012
+      DEFAULT_TILING_ENGINE: obj2tiles
+      ARCHIVE_CACHE_DIR: /cache/tilesets           # local copies of stored tilesets, read instead of ranged requests
+
+  photogrammetry:            # 3D models from photos (OpenDroneMap, unmodified, behind services/photogrammetry/engines.py)
+    <<: *local-backend         # reached by the API and the jobs worker at http://service-net:5016 (no port on this machine)
+    build: ../services/photogrammetry
+    mem_limit: ${PHOTOGRAMMETRY_MEMORY:-6g}   # a job that needs more fails instead of exhausting the machine (WSL)
+    cpus: ${PHOTOGRAMMETRY_CPUS:-8}
+    environment:
+      <<: [*local-env, *s3-files]
+      PORT: "5016"
+      WORK_ROOT: /work
+    volumes:
+      - photogrammetry-work:/work                # each job's working folder (removed when it ends)
+
+  ai-detector:               # the built-in open-vocabulary detector (the AI plan F4a; docs/AI.md), http://service-net:5017
+    <<: *local-backend
+    build: ../services/ai-detector
+    mem_limit: ${AI_DETECTOR_MEMORY:-4g}
+    cpus: ${AI_DETECTOR_CPUS:-6}
+    environment:
+      <<: *local-env
+      PORT: "5017"
+
+  ai-trainer:                # the built-in trainer: detectors fine-tuned on training sets (the AI plan F4a; docs/AI.md), http://service-net:5018
+    <<: *local-backend
+    build: ../services/ai-trainer
+    mem_limit: ${AI_TRAINER_MEMORY:-6g}
+    cpus: ${AI_TRAINER_CPUS:-6}
+    shm_size: 2g               # the data loader's workers share batches through it
+    environment:
+      <<: *local-env
+      PORT: "5018"
+
+  # The self-hosted language model (docs/AI.md, "The language model"): vLLM's OpenAI-compatible server at
+  # http://service-net:5019/v1, run by a launcher (services/llm) that serves the model the operator chose in Admin › AI ›
+  # Language model (functions/src/llm-catalogue.ts: Apertus, the default, or Mistral). Only the chosen model is
+  # downloaded, from its maker's own repository, into the llm-models volume. Not started by default (it wants a GPU):
+  #   docker compose -f dev/docker-compose.yml -f dev/docker-compose.gpu.yml --profile llm up -d llm
+  # LLM_GPU_SHARE and LLM_CONTEXT shrink its share for a small or shared GPU (this machine's 8 GB: 0.5 and 8192).
+  llm:
+    profiles: [llm]
+    build: ../services/llm
+    network_mode: "service:service-net"
+    depends_on: [service-net]
+    mem_limit: ${LLM_MEMORY:-12g}
+    shm_size: 2g
+    volumes:
+      - llm-models:/root/.cache/huggingface
+    environment: &llm-env
+      RUNTIME: vllm
+      PLATFORM_API_URL: http://api-pg:5014
+      SERVICE_SECRET: local-dev-service-secret-not-a-secret   # made up (the API's, api.env.local)
+      HF_TOKEN: ${HF_TOKEN:-}
+      LLM_CONTEXT: ${LLM_CONTEXT:-16384}
+      LLM_GPU_SHARE: ${LLM_GPU_SHARE:-0.85}
+      LLM_EXTRA_ARGS: ${LLM_EXTRA_ARGS:-}
+
+  # Apertus 1.5 (it reads images) runs on Swiss AI's own vLLM build until standard vLLM supports it: the same launcher on
+  # that image. Started only when an installation wants Apertus 1.5 (its download is gated: HF_TOKEN of an account that
+  # accepted its terms). It shares port 5019: only one of llm and llm-apertus15 serves at a time (the other stays idle).
+  #   docker compose -f dev/docker-compose.yml -f dev/docker-compose.gpu.yml --profile llm-apertus15 up -d llm-apertus15
+  llm-apertus15:
+    profiles: [llm-apertus15]
+    build:
+      context: ../services/llm
+      args:
+        VLLM_IMAGE: ghcr.io/swiss-ai/vllm_apertus_1.5_release:latest-amd64
+    network_mode: "service:service-net"
+    depends_on: [service-net]
+    mem_limit: ${LLM_MEMORY:-12g}
+    shm_size: 2g
+    volumes:
+      - llm-models:/root/.cache/huggingface
+    environment:
+      <<: *llm-env
+      RUNTIME: apertus-1.5
+
+volumes:
+  llm-models:
+  photogrammetry-work:

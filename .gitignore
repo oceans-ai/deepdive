@@ -1,0 +1,56 @@
+# Credentials: never commit these
+*.pem
+*-key.json
+*service-account*.json
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+._*
+~$*
+
+# Runtime scratch folders
+tmp/
+
+# Proprietary third-party binaries are kept outside the repo (see services/thermal/PLUGINS.md)
+services/thermal/plugins/
+
+# Model weights and large ML artefacts are stored outside git
+*.h5
+*.pth
+*.onnx
+
+# A developer's own frontend settings; environment.example.ts shows them
+frontend/src/environments/environment.ts
+frontend/src/environments/environment.prod.ts
+
+
+# Dependencies and build output
+node_modules/
+functions/lib/
+
+# built 3D viewer (viewer3d/: npm run build copies it here)
+frontend/src/assets/viewer3d/
+viewer3d/node_modules/
+viewer3d/dist/
+dev/postgres-data/
+dev/files-data/
+dev/.big-build
+
+# deepdive backups (./deepdive backup): data and secrets, never committed
+/backups/
+
+# the commercial module moved aside by dev/smoke/commercial_check.sh while it checks a build without it
+.commercial-aside/
+.commercial-dev-aside.ts
+
+# Cloudflare wrangler's local state
+.wrangler/

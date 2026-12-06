@@ -1,0 +1,66 @@
+.btn_active{
+  color: #fff !important;
+  font-weight: bold;
+  background: var(--dd-primary);
+  
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
+  .mat-button-toggle-standalone.mat-button-toggle-appearance-standard, .mat-button-toggle-group-appearance-standard {
+    border-radius: 0;
+} 
+/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
+.mat-button-toggle-button {
+  width: 150px;
+}
+
+  .link_name{
+    color: var(--dd-primary);
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    padding-left: 10px;
+    width: 95%;
+  }
+
+  .progressBar{
+    height: 5px;
+}
+.upload-btn{
+  border: none;
+  color: var(--dd-ink);
+  text-align: center;
+}
+
+.table-doc {
+    border-collapse: separate;
+    width: 100%;
+  }
+  .table-doc {
+    border: none;
+    border-radius: 0px  !important;
+    border-left: 0px;
+    thead{
+      background:#0F172A  !important;
+      color:#FFFFFF;
+      tr{
+        th{
+          padding-left: 10px;
+          width:40%;
+        }
+        th:last-child{
+          padding-left: 10px;
+          width:20%;
+        }
+      }
+    }
+  }
+
+  .model{
+    min-height: 300px;
+  }
+
+// inside the inspection's Details: a light tab strip instead of the dialog's dark header
+.popup-header.embedded-header { background: transparent; border-bottom: 1px solid var(--dd-line); margin-bottom: 8px; }
+/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
+.embedded-header .mat-button-toggle-group { border: none; }

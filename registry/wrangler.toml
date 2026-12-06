@@ -1,0 +1,31 @@
+# The deepdive download gatekeeper (src/index.js; README.md). Deploy: npx wrangler deploy
+name = "deepdive-gatekeeper"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+routes = [
+  { pattern = "get.oceansai.tech", custom_domain = true },
+  { pattern = "registry.oceansai.tech", custom_domain = true },
+]
+
+[vars]
+PUBLIC_URL = "https://registry.oceansai.tech"
+UPSTREAM = "https://ghcr.io"
+UPSTREAM_PREFIX = "oceans-ai/deepdive-official/"
+IMAGES = "platform"
+GITHUB_REPO = "oceans-ai/deepdive"
+# support requests from Operator pages (POST /support): emailed to SUPPORT_TO, from an address on deepdive-oceansai.tech,
+# a domain of its own on Cloudflare Email Routing (oceansai.tech's mail is Microsoft 365's, and Email Routing can't be
+# turned on for a subdomain alone); SUPPORT_TO is a verified destination address there
+SUPPORT_TO = "sales@oceansai.tech"
+SUPPORT_FROM = "deepdive-support@deepdive-oceansai.tech"
+
+[[send_email]]
+name = "SUPPORT_MAIL"
+destination_address = "sales@oceansai.tech"
+
+# the KV namespace: npx wrangler kv namespace create DEEPDIVE, then its id here
+[[kv_namespaces]]
+binding = "DEEPDIVE"
+id = "721e6f38b7744a20b87d91cbd9971e17"
+
+# secrets (npx wrangler secret put NAME): UPSTREAM_USER, UPSTREAM_TOKEN, TOKEN_SECRET

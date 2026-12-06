@@ -1,0 +1,52 @@
+# The photogrammetry service on the machine's NVIDIA GPU (OpenDroneMap's GPU build: faster feature finding and dense
+# point clouds). Use with the main file where Docker has the NVIDIA runtime:
+#   docker compose -f dev/docker-compose.yml -f dev/docker-compose.gpu.yml up -d --build photogrammetry
+services:
+  photogrammetry:
+    build:
+      args:
+        ODM_IMAGE: opendronemap/odm:3.6.2-gpu
+    environment:
+      ODM_VERSION_LABEL: 3.6.2 (GPU)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  # the open-vocabulary detector on the GPU too (the AI plan F4a)
+  ai-detector:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  # the trainer on the GPU (the AI plan F4a part 2b)
+  ai-trainer:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  # the self-hosted language model (--profile llm)
+  llm:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  llm-apertus15:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

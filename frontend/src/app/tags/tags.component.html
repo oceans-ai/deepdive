@@ -1,0 +1,155 @@
+<div class="d-flex h-100 w-100">
+  <!-- --------------left menu-------- -->
+  @if (backendService.currentUserData && !uiService.embeddedInWorkspace) {
+    <app-asset-sidebar>
+    </app-asset-sidebar>
+  }
+
+  <!-- --------------right menu-------- -->
+  <div class="w-100 bg">
+    <headings class="headings py-2">
+      <span class="mr-3 title">Defect classes</span>
+      @if (!uiService.embeddedInWorkspace) {
+        <mat-form-field class="header-project-select" appearance="fill">
+          <mat-select [(value)]="selected" (selectionChange)="changeProject($event.value)">
+            @for (project of projects$ | async; track project) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <!-- <div class="d-flex summary mx-auto">
+      <span>
+        <mat-icon class="loader" *ngIf="uiService.projectInfo.loading">
+          <mat-spinner [diameter]="20"></mat-spinner>
+        </mat-icon>
+        <button type="button" matTooltip="Findings"><img src="assets/icons/annotations.svg" class="mr-1">
+          <b>{{uiService.projectInfo.annotations}}</b></button>
+
+          <button type="button" matTooltip="Images"><img src="assets/icons/images.svg" class="mr-1">
+            <b>{{uiService.projectInfo.images}}</b></button>
+
+            <button type="button" matTooltip="Videos"><img src="assets/icons/video.svg" class="mr-1">
+              <b>{{uiService.projectInfo.videos}}</b></button>
+
+              <button type="button" matTooltip="Images with findings"><img src="assets/icons/annotated-images.svg"
+                class="mr-1"> <b>{{uiService.projectInfo.annotatedImages}}</b></button>
+
+                <button type="button" matTooltip="Images without findings"><img src="assets/icons/unannotated-images.svg"
+                  class="mr-1"><b>{{uiService.projectInfo.unAnnotatedImages}}</b></button>
+
+                </span>
+
+              </div> -->
+
+              <div class="d-flex side-right ml-auto">
+                <button (click)="searchToggle()" [class.isActive]="isSearch" mat-raised-button class="mr-2 search">
+                  <mat-icon>search</mat-icon>
+                </button>
+                <button mat-raised-button class="header-button mr-2" (click)="openDialog()" [disabled]="!selected || !canEdit || locked"
+                  [matTooltip]="locked ? 'Locked by your standards reviewers' : ''">
+                  <mat-icon class="mr-2" svgIcon="tags"></mat-icon>
+                  <span class="text-uppercase">Add defect class</span>
+                </button>
+              </div>
+            </headings>
+
+            <div class="flex flex-wrap justify-content-center" [style.flexGrow]="!(loading$ | async) ? '1' : '0'">
+              @if (tags && (projects$ | async)?.length) {
+                <div class="w-100 tag-scroll mt-3 ml-5 mr-5">
+                  @if (profile) {
+                    <p class="profile-banner">
+                      @if (!locked) {
+                        These classes come from <b>{{ profileText }}</b>. Classes you add or change apply here straight away
+                        and go to your standards reviewers as proposals for the standard{{ policy === 'open' ? ', unless you keep a new class to this inspection' : '' }}.
+                      }
+                      @if (locked) {
+                        <b>{{ profileText }}</b> is locked by your standards reviewers: classes can't be added or changed in its inspections.
+                      }
+                    </p>
+                  }
+                  @if (isSearch) {
+                    <input (keyup)="getSearch($event)" type="text" class="form-control table-form-control"
+                      placeholder="Filter by tag name prefix">
+                  }
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="text-uppercase">Defect class</th>
+                        <th scope="col" class="text-uppercase">Applies to</th>
+                        <th scope="col" class="text-uppercase">Findings</th>
+                        <th scope="col" class="text-uppercase text-center">Severity</th>
+                        <th scope="col" class="text-uppercase text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (tag of filterTags; track tag) {
+                        <tr>
+                          <td [matTooltip]="tag.description">{{ tag.tag }}
+                            @if (tag.aiTag) {
+                              <span style="color:var(--dd-primary);font-weight: normal;"> (AI)</span>
+                            }
+                            @if (standing(tag); as st) {
+                              <span class="standing standing--{{ st.kind }}" [matTooltip]="st.tip">{{ st.text }}</span>
+                            }
+                          </td>
+                          <td>@for (m of methodsOf(tag); track m) {
+                            <span class="method"><mat-icon>{{ m.icon }}</mat-icon>{{ m.label }}</span>
+                          }</td>
+                          <td class="text-capitalize">
+                            <!-- <mat-form-field appearance="fill" class="mb-0 w-100 panel-small">
+                            <mat-select [value]="tag.status" [disabled]="!canEdit"
+                              (selectionChange)="updateTagStatus(tag, $event)">
+                              <mat-option *ngFor="let status of statuses" [value]="status">
+                                {{status | uppercase}}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field> -->
+                          {{getFindingCount(tag)}}
+                        </td>
+                        <td class="text-center">
+                          @if (!tag.sensitivity) {
+                            <div>
+                              N/A
+                              @if (profile && !tag.profileClassKey) {
+                                <button mat-button [disabled]="!canEdit || locked" (click)="editTag(tag)">
+                                  <mat-icon matTooltip="Edit">edit</mat-icon>
+                                </button>
+                              }
+                            </div>
+                          }
+                          @if (tag.sensitivity) {
+                            <div class="d-flex levels">
+                              @for (level of tag.levels; track level) {
+                                <span [matTooltip]="getToolTip(level)" class="sensitivity-labels" [style.background]="level.color">
+                                </span>
+                              }
+                              <button mat-button [disabled]="!canEdit || locked" (click)="editTag(tag)">
+                                <mat-icon matTooltip="Edit">edit
+                                </mat-icon>
+                              </button>
+                            </div>
+                          }
+                        </td>
+                        <td class="text-center">
+                          <button mat-button [disabled]="!canEdit" (click)="removeTag(tag)"
+                            style="line-height: 1!important;">
+                            <mat-icon style="cursor: pointer" svgIcon="trash" class="icon-display">
+                            </mat-icon>
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+
+          <ng-template #loading>
+            <div class="mt-5 h-100 w-100 flex align-center align-middle">
+              <mat-spinner [diameter]="50"></mat-spinner>
+            </div>
+          </ng-template>
+        </div>
+      </div>

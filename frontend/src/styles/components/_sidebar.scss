@@ -1,0 +1,101 @@
+.sidebar {
+  position: absolute;
+  top: 0px;
+  left: 265px;
+  width: auto;   /* was 100vh (the window height), which covered the profile icon in narrower windows */
+  display: flex;
+  flex-direction: row;
+  top:8px;
+}
+
+.sidebar__item {
+  width: auto;
+  font-size: 14px;
+  text-align: center;
+  padding: 7px 20px;
+  transition: all 0.3s;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--dd-ink-2);
+  outline: 0;
+  //line-height: 2;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .active-menu-item-border {
+    display: none;
+    position: absolute;
+    background-color: var(--dd-primary);
+  }
+
+  &.is-active,
+  &:hover {
+    color: #b8bcbd;
+  }
+
+  &.is-active {
+    color:  var(--dd-primary);
+    font-weight :bold;
+  }
+
+  > span {
+    display: block;
+    padding-left: 10px;
+    font-size: 14px;
+  }
+
+
+  &.-bottom {
+    margin-top: auto;
+  }
+}
+.sidebar__item:first-child {
+  padding-left: 0;
+}
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: var(--dd-ink);
+    height: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    padding-top: 74px;
+  }
+
+  .sidebar__item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    &.is-active {
+      border-bottom-color: var(--dd-primary);
+      border-right: none;
+      background-color: rgba(white, 10%);
+      .active-menu-item-border {
+        display: block;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+      }
+    }
+    mat-icon {
+      margin-right: 5px;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .sidebar__item.active-menu-item-border {
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 4px;
+  }
+}

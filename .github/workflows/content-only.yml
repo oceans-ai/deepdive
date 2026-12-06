@@ -1,0 +1,32 @@
+# Outside contributors may change content only (CONTRIBUTING.md): profiles/library/ and help/articles/.
+# A pull request from outside that changes anything else gets a note and is closed.
+# pull_request_target runs this repository's copy of the workflow; it never checks out the pull request's code.
+name: content-only pull requests
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  paths:
+    if: ${{ !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const allowed = ['profiles/library/', 'help/articles/'];
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(github.rest.pulls.listFiles,
+              {owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, per_page: 100});
+            const outside = files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
+              .filter(p => !allowed.some(a => p.startsWith(a)));
+            if (!outside.length) return;
+            const list = [...new Set(outside)].slice(0, 20).map(p => '- `' + p + '`').join('\n');
+            await github.rest.issues.createComment({owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number,
+              body: 'Thank you! For now deepdive takes pull requests that change content only (`profiles/library/` and ' +
+                    '`help/articles/`). This one also changes:\n\n' + list + '\n\nPlease open an issue with the "Suggestion" ' +
+                    'form instead and describe the change there; we read every one. See CONTRIBUTING.md.'});
+            await github.rest.pulls.update({owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, state: 'closed'});
+            core.setFailed('changes outside the content folders');

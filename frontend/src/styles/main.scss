@@ -1,0 +1,582 @@
+@import "settings/tokens";
+@import "settings/variables";
+
+@import "tools/mixins";
+
+@import "generic/normalize";
+@import "generic/grid";
+@import "generic/material";
+
+@import "base/body";
+@import "base/a";
+@import "base/headings";
+
+@import "objects/scroller";
+@import "objects/button";
+@import "objects/toasts";
+
+@import "components/headings";
+@import "components/header";
+@import "components/sidebar";
+@import "components/cover";
+@import "components/card";
+@import "components/dialog";
+@import "components/section";
+@import "components/footer";
+@import "components/input";
+@import "components/page";
+@import "components/block";
+@import "components/tree";
+@import "components/carousel";
+@import "components/workspace";
+
+@import "trumps/space";
+@import "trumps/text";
+@import "trumps/dimensions";
+@import "trumps/flex";
+
+/* Importing Bootstrap SCSS file. */
+@import 'bootstrap/scss/bootstrap';
+
+@import '@ali-hm/angular-tree-component/css/angular-tree-component.css';
+
+@import 'ngx-drag-to-select/ngx-drag-to-select.css';
+
+// the deepdive look's base, after Bootstrap so its reboot doesn't win
+@import "theme/base";
+
+
+body{font-family: var(--dd-font); font-weight: normal;
+  font-style: normal; font-size: 16px;line-height: 24px;}
+
+.close-dialog-button {
+  position: absolute;
+  right: -5px;
+  top: -15px;
+  cursor: pointer;
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
+.mat-form-field-wrapper {
+  padding-top: 0!important;
+}
+
+
+
+.page-link {
+  min-width: 32px;
+  padding: 0.325rem 0.75rem;
+}
+
+.page-item {
+  background: none!important;
+  border: none!important;
+  margin: 0 4px;
+
+  &:first-child {
+    margin-left: 0;
+  }
+
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.page-item a {
+  background: none!important;
+  // border: none!important;
+  border-radius: 8px !important;
+  border: 1px solid var(--dd-line);
+  color: var(--dd-ink-3);
+}
+
+.page-item.active {
+  background: none!important;
+  border: none!important;
+}
+
+.page-item.active a {
+  border: none;
+  background: none!important;
+  color: var(--dd-primary)!important;;
+}
+
+.table {
+  border-spacing: 0;
+  box-shadow: 3px 3px 6px rgba(56, 46, 70, 0.1);
+  border-radius: 8px;
+  padding: 0;
+
+  td, th {
+    padding: 0.5rem 0.75rem;
+  }
+
+  td {
+    color: var(--dd-ink);
+    font-size: 0.8125rem;
+  }
+
+  th {
+    border: none;
+    font-size: 0.75rem;
+   // color: var(--dd-ink);
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  thead {
+    background: var(--dd-raised);
+    color: var(--dd-ink-2) !important;
+    th { color: var(--dd-ink-2); letter-spacing: .06em; font-family: var(--dd-font-display); font-weight: 600; }
+  }
+
+  tbody {
+    background: var(--dd-surface) !important;
+
+    tr:not(:last-child) td {
+      border-bottom: 1px solid var(--dd-line) !important;
+    }
+  }
+}
+
+ul.pagination li:first-child{
+  border: 1px solid var(--dd-line);
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+ul.pagination li:last-child{
+  border: 1px solid var(--dd-line);
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version. */
+.mat-form-field-appearance-fill .mat-select-arrow-wrapper {
+  transform: none!important;
+}
+
+button {
+  outline: none!important;
+}
+
+.project mat-checkbox {
+  /* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
+  .mat-checkbox-background {
+    border: 1.3px solid #6FCF97;
+    border-radius: 50%;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
+  .mat-checkbox-frame {
+    border: none;
+  }
+}
+
+.project mat-checkbox.mat-mdc-checkbox-checked .mat-checkbox-background {
+  background-color: #27AE60!important;
+}
+
+
+.table-form-control {
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 8px 8px 0 0;
+  padding-left: 40px;
+  background: var(--dd-surface) url('../assets/icons/filter.svg') no-repeat left 10px center;
+  background-size: 20px 14px;
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &::placeholder {
+    color: var(--dd-ink-2);
+  }
+
+  ~ .table {
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+  }
+}
+.mat-body, .mat-body-2, .mat-typography {
+  font-family: var(--dd-font);
+  font-weight: normal;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 2;
+  background: var(--dd-bg);
+}
+.input-error {
+  color: red;
+  font-size: 12px;
+}
+
+::-webkit-scrollbar {
+  width: 7px!important;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: var(--dd-raised)!important;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #92929D!important;
+  border-radius: 0!important;
+}
+
+.cdk-overlay-pane {
+  max-width: none!important;
+}
+
+.grabbing {
+  cursor: move;
+}
+
+tree-viewport {
+  height: auto!important;
+}
+
+.no-border-radius-dialog .mat-mdc-dialog-container {
+  border-radius: 0;
+}
+
+img, embed, object, video {
+  max-width: 100%;
+};
+
+.all-nodes-toggle {
+  background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle/%3E%3Cg%3E%3Ctitle%3Ebackground%3C/title%3E%3Crect fill='none' id='canvas_background' height='402' width='582' y='-1' x='-1'/%3E%3C/g%3E%3Cg%3E%3Ctitle%3ELayer 1%3C/title%3E%3Cpath fill='%2346b3e6' id='Shape' d='m13,8l-10,8l0,-16l10,8l0,0zm0,0'/%3E%3C/g%3E%3C/svg%3E");
+  width: 10px;
+  height: 10px;
+  transform: rotate(0);
+  background-size: contain;
+  display: inline-block;
+  position: relative;
+  top: 1px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.all-nodes-toggle.active {
+  transform: rotate(90deg);
+}
+
+.folder-button {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  color: var(--dd-ink);
+  background-color: var(--dd-raised);
+  border-radius: 6px;
+  padding: 0.875rem 0.75rem;
+
+  &.active {
+    color: #fff;
+    background-color: #5F6769;
+  }
+}
+
+.folders-item {
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+
+.folder-item {
+  display: block;
+  width: 100%;
+  padding: 5px 15px;
+  color: var(--dd-ink-2);
+  background: transparent;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: left;
+  border-radius: 0;
+  border: 0;
+
+  &:not(:first-child) {
+    margin-top: 4px;
+  }
+
+  &:hover,
+  &:focus,
+  &.active {
+    color: var(--dd-ink-2);
+    background: var(--dd-raised);
+  }
+}
+
+.modal-two-side-layout {
+  display: flex;
+  margin-left: -40px;
+  margin-right: -40px;
+  padding: 0 25px;
+  border-top: 1px solid var(--dd-line-strong);
+  flex: 1;
+  height: 100%;
+
+  .modal-two-side-layout-folders {
+    padding-top: 10px;
+    padding-right: 10px;
+    width: 200px;
+  }
+
+  .modal-two-side-layout-images {
+    border-left: 1px solid var(--dd-line);
+    padding: 20px;
+    flex: 1;
+  }
+}
+
+.CountryNumberInput {
+  border: none !important;
+  width: 100% !important;;
+}
+
+.myPanelClass{
+  margin: 25px 0px !important;
+}
+
+.mySelectClass {
+  padding-top: 12px;
+}
+
+
+#annotationsPanel {
+  position: absolute;
+  background: var(--dd-raised);
+  color: white;
+  font-family: var(--dd-font-mono);
+  height: calc(100vh - 165px);
+  overflow-y: scroll;
+  z-index: 9999;
+  top: 0;
+}
+
+#annotationsPanel ul {
+    padding: 0;
+    list-style-type: none;
+    background: #797979;
+}
+
+.annotationLabel {
+    color: #ffffff;
+    font-family: var(--dd-font-mono);
+    pointer-events: none;
+    font-size: 17px;
+}
+
+.annotationDescription {
+    color: #ffffff;
+    font-family: var(--dd-font-mono);
+    pointer-events: none;
+    font-size: 14px;
+    position: absolute;
+    left: 25px;
+    padding: 1em;
+    width: 200px;
+    background: rgba(0, 0, 0, 0.66);
+    border-radius: 0.5em;
+    transition: opacity 0.5s;
+    display: none;
+}
+
+.annotationButton {
+    width: 200px;  
+    font-family: var(--dd-font-mono);
+    background-color: #797979;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    padding: 15px 45px 15px 10px;
+    margin: 0;
+    border: 0;
+    border-bottom: solid 1px #525252;
+      display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+}
+
+
+
+
+
+  .video-dialog{
+    .mat-mdc-dialog-container {
+      padding: 0px!important;
+    }
+}
+
+
+.top-mr-dialog{
+  .mat-mdc-dialog-container {
+    margin-top: 110px;
+    border-radius: 0px;
+    padding: 0px!important;
+    height: calc(100% - 110px);
+  }
+}
+.dive{
+  border-radius: var(--dd-radius-sm) !important;
+  background-color: var(--dd-primary) !important;
+  color: var(--dd-on-primary);
+}
+.help-tip {
+	color: var(--dd-ink);
+	cursor: pointer;
+	position: relative;
+}
+.p-10{
+  padding:10px;
+}
+.report-panel .mat-mdc-dialog-container{
+  overflow-x: hidden;
+  border-radius: 0;
+}
+.model-panel .mat-mdc-dialog-container{
+ min-height: 500px;
+ width:100%;
+ min-width: 100vh;
+ overflow-x: hidden;
+ border-radius: 0;
+}
+// button toggles: Material's own layout, on the tokens (generic/_material.scss); icon-only toggles stay tight
+.mat-button-toggle-appearance-standard .mat-button-toggle-label-content { padding: 0 12px; }
+.toggle-btn .mat-button-toggle-button { display: flex; align-items: center; justify-content: center; }
+.mat-button-toggle-disabled { cursor: default; color: var(--dd-ink-3); opacity: 0.6; }
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
+.mat-form-field-infix{width:auto !important;}
+
+.mat-mdc-dialog-container {
+  padding: 0px!important;
+  overflow-y: auto  !important;
+  overflow-x: hidden !important;
+}
+
+.bg-dialog{
+  /* TODO(mdc-migration): The following rule targets internal classes of dialog that may no longer apply for the MDC version. */
+  mat-dialog-container{
+    background-color: var(--dd-surface);
+  }
+}
+.delete-icon{
+  display: flex;
+  .mat-mdc-icon-button{width: auto;
+  height: auto;}
+
+}
+.btn:focus, .btn.focus {
+  outline: 0;
+  box-shadow: none;
+}
+.headings .mat-mdc-button.isActive{
+  background: var(--dd-surface) ;
+  color: var(--dd-primary);
+}
+.headings .mat-mdc-button.isActive path
+{
+  fill: var(--dd-primary);
+}
+ .loader{
+	.mat-mdc-progress-spinner circle, .mat-mdc-progress-spinner circle {
+	 stroke: #FFF !important;
+ }
+ }
+ .search{ 
+  border-radius: var(--dd-radius) !important;
+}
+
+.gui-wrap{
+  margin: 10px;
+  position: absolute;
+  top: 0;
+}
+
+.gui-cust-btn{
+ background:transparent;
+ color:white;
+ width: 50px;
+}
+.compare-gui{
+  margin-left: 0.5rem !important;
+  position: absolute;
+  top: 2.3rem;
+}
+
+.dg ul {
+  background: black  !important;
+}
+.dg .cr.function {
+  border-bottom: 1px solid var(--dd-surface);
+  text-align: center;
+}
+
+.measurementLabel {
+  font-family: var(--dd-font-mono);
+  background-color: black;
+  color: white;
+}
+.pr-10{
+  padding-right:10px; 
+}
+.mapMarkerSeverity{
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}  
+
+.selectBox {
+  border: 1px solid #55aaff;
+  background-color: rgba(75, 160, 255, 0.3);
+  position: fixed;
+}
+
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: normal !important;
+}
+
+.note-modal {
+  backdrop-filter: none; /* Disable blur */
+}
+.modal-backdrop.show {
+  z-index: 1;
+}
+.note-dropdown-menu{
+  height:400px;
+  overflow-y:scroll;
+}
+
+.custom-tooltip {
+  white-space: pre-line;
+  max-width: 300px; /* Optional: Adjust the width for better readability */
+}
+
+.note-editable{
+  height: 100%  !important;
+}
+
+.close-btn{
+  position: relative;
+  right: 0px;
+cursor: pointer;
+}
+/* help articles (frontend/src/app/help): the panel's and the help centre's */
+.help-md {
+  h2 { margin: 18px 0 6px; } h3 { margin: 14px 0 4px; }
+  table { border-collapse: collapse; margin: 8px 0; font-size: 0.88em; } th, td { border: 1px solid var(--dd-line, #ddd); padding: 4px 8px; text-align: left; vertical-align: top; }
+  code { font-size: 0.9em; background: rgba(127, 127, 127, 0.12); border-radius: 3px; padding: 0 3px; }
+  pre { background: rgba(127, 127, 127, 0.1); padding: 8px 10px; border-radius: 6px; overflow: auto; }
+  blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--dd-primary, #6d4cc2); color: var(--dd-ink-2); }
+  .hb { border: 1px solid var(--dd-line, #ddd); border-left: 4px solid var(--dd-primary, #6d4cc2); border-radius: 6px; padding: 6px 12px; margin: 8px 0; }
+  .hb.hb-ed { border-left-color: #6d4cc2; } .hb.off { opacity: 0.6; }
+  .hb-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dd-primary, #6d4cc2); margin-bottom: 2px; }
+  .hb p:first-of-type { margin-top: 2px; }
+  details.hb-other { margin: 8px 0; } details.hb-other > summary { cursor: pointer; color: var(--dd-ink-2); font-size: 0.86em; }
+  li.needs.off { color: var(--dd-ink-2); } .hb-who { font-size: 0.82em; font-style: italic; }
+  li.sub { margin-left: 18px; }
+}
+.hp__md.help-md { h2 { font-size: 1rem; } h3 { font-size: 0.92rem; } }

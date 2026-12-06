@@ -1,0 +1,231 @@
+{
+  "key": "general-asset",
+  "title": "General asset",
+  "industry": "Any industry",
+  "assetClasses": [
+    "generic-asset",
+    "bridge",
+    "building",
+    "telecom-tower",
+    "vessel"
+  ],
+  "summary": "A neutral starting profile for any structure or asset: its main parts and the defects a visual inspection finds anywhere, in three levels.",
+  "components": [
+    {
+      "key": "structure",
+      "name": "Structure",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "surface",
+      "name": "Surfaces and coatings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "connections",
+      "name": "Connections and fixings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "equipment",
+      "name": "Equipment and fittings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Condition (3 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Minor",
+        "description": "Little or no effect on the asset; cosmetic or early-stage.",
+        "action": "Note; re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Moderate",
+        "description": "Deterioration that will worsen if left.",
+        "action": "Plan a repair; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Severe",
+        "description": "Affects function or safety.",
+        "action": "Act promptly: repair, restrict or make safe.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Coating breakdown, rust or metal loss.",
+      "components": [
+        "structure",
+        "surface",
+        "connections"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "crack",
+      "name": "Crack",
+      "description": "Linear surface or through-thickness crack.",
+      "components": [
+        "structure",
+        "connections"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "deformation",
+      "name": "Deformation",
+      "description": "Dent, bend or buckling of a member.",
+      "components": [
+        "structure"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "coating-damage",
+      "name": "Coating damage",
+      "description": "Paint or protective coating missing, blistered or peeling.",
+      "components": [
+        "surface"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "leakage",
+      "name": "Leakage",
+      "description": "Fluid stains, drips or wet patches.",
+      "components": [
+        "equipment",
+        "connections"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "loose-fixing",
+      "name": "Loose or missing fixing",
+      "description": "Missing, loose or rotated bolt, nut or fixing.",
+      "components": [
+        "connections",
+        "equipment"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "hot-spot",
+      "name": "Hot spot",
+      "description": "An unexpected temperature difference on equipment or connections.",
+      "components": [
+        "equipment",
+        "connections"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "other",
+      "name": "Other damage",
+      "description": "Damage not covered above: describe it in the note.",
+      "methods": [
+        "visual",
+        "thermal"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "ISO 55001",
+      "title": "Asset management systems"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 20,
+  "version": 1,
+  "note": "A neutral starting template informed by the standards listed. It does not reproduce them: adjust components, classes and levels to your assets and contracts.",
+  "inspectionTypes": [
+    {
+      "key": "general-visual",
+      "title": "General visual inspection",
+      "summary": "The asset looked over for damage, corrosion, wear and defects.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "general-visual",
+      "title": "General visual inspection",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice; set it to the asset's own regulations.",
+      "draft": true,
+      "inspectionTypes": [
+        "general-visual"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+    "supported_cameraModels": {
+        "FLIR": [
+            "FLIR ThermaCAM P660 West",
+            "FLIR T640",
+            "FLIR E8 Wifi",
+            "FLIR Vue Pro"
+        ],
+        "DJI": [
+            "DJI Zenmuse H20T",
+            "DJI Zenmuse XT S",
+            "DJI MAVIC2-ENTERPRISE-ADVANCED",
+            "DJI Zenmuse H20N",
+            "DJI Zenmuse H30T",
+            "DJI Matrice 30T",
+            "DJI Mavic 3T",
+            "DJI Matrice 3TD",
+            "DJI Matrice 4T",
+            "DJI Matrice 4TD"
+        ]
+    },
+    "sensor_dimension": {
+        "FLIR": {
+            "FLIR ThermaCAM P660 West": {},
+            "FLIR T640": {},
+            "FLIR E8 Wifi": {},
+            "FLIR Vue Pro": {}
+        },
+        "DJI": {
+            "DJI Zenmuse H20T": {
+                "thermal": {
+                    "w": 7.68,
+                    "h": 6.144
+                },
+                "visual": {
+                    "WideCamera": {
+                        "w": 6.29,
+                        "h": 4.71
+                    },
+                    "ZoomCamera": {
+                        "w": 7.41,
+                        "h": 5.56
+                    }
+                }
+            },
+            "DJI Zenmuse XT S": {
+                "thermal": {
+                    "w": 10.88,
+                    "h": 8.704
+                },
+                "visual": {}
+            },
+            "DJI MAVIC2-ENTERPRISE-ADVANCED": {
+                "thermal": {
+                    "w": 7.68,
+                    "h": 5.76
+                },
+                "visual": {
+                    "w": 6.4,
+                    "h": 5.76
+                }
+            }
+        }
+    }
+}

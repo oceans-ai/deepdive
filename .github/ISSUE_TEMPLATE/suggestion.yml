@@ -1,0 +1,28 @@
+name: Suggestion
+description: A change or a new feature, including code changes and translations.
+labels: [suggestion]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would it help with
+      description: The job you are trying to do and what gets in the way today.
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your suggestion
+      description: How it could work. Code snippets are welcome here; we decide whether and how to build it.
+    validations: {required: true}
+  - type: dropdown
+    id: industry
+    attributes:
+      label: Industry
+      options: [All, Solar, Wind, Offshore, Oil and gas / process, Other]
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: Oceans.ai may use what I post here under the terms of the [Contributor Licence Agreement](../blob/main/CLA.md).
+          required: true

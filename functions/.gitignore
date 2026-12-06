@@ -1,0 +1,10 @@
+## Compiled JavaScript files
+**/*.js
+**/*.js.map
+
+# Typescript v1 declaration files
+typings/
+
+node_modules/
+# the commercial module: its own private repository (oceans-ai/deepdive-commercial), checked out here for official builds
+src/commercial/

@@ -1,0 +1,40 @@
+// trumps-maker: scss-mixin-trump-maker 1.0.2 (ISC, Saad Shahd), copied in
+@mixin trumps-maker($variations, $class, $props...) {
+  @each $key, $value in $variations {
+    .#{$class}-#{$key} {
+      @each $prop in $props {
+        #{$prop}: #{$value or $key} !important;
+      }
+    }
+  }
+}
+
+// scroller: scss-mixin-object-scroller 1.0.3 (ISC), copied in
+@mixin scroller($size: 6px, $bg: #eee, $fg: #333, $radius: $size) {
+  .scroller {
+    overflow: auto;
+
+    &::-webkit-scrollbar {
+      width: $size;
+      height: $size;
+    }
+
+    &::-webkit-scrollbar-track-piece {
+      background-color: $bg;
+    }
+
+    &::-webkit-scrollbar-thumb:horizontal,
+    &::-webkit-scrollbar-thumb:vertical {
+      border-radius: $radius;
+      background-color: $fg;
+    }
+  }
+}
+
+// placeholder text in inputs (Material's old global import provided this; its module system keeps it private)
+@mixin input-placeholder {
+  &::placeholder { @content; }
+  &::-moz-placeholder { @content; }
+  &::-webkit-input-placeholder { @content; }
+  &:-ms-input-placeholder { @content; }
+}

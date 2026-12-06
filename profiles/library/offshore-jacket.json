@@ -1,0 +1,328 @@
+{
+  "key": "offshore-jacket",
+  "title": "Offshore jacket",
+  "industry": "Offshore oil and gas",
+  "assetClasses": [
+    "jacket"
+  ],
+  "summary": "Steel jacket substructure, above and below water: members, nodes, appurtenances and cathodic protection.",
+  "components": [
+    {
+      "key": "splash-zone",
+      "name": "Splash zone",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "legs",
+      "name": "Legs",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "braces",
+      "name": "Braces",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "nodes",
+      "name": "Nodes and welds",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "conductors",
+      "name": "Conductors and guides",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "risers",
+      "name": "Risers and J-tubes",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "caissons",
+      "name": "Caissons",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "anodes",
+      "name": "Anodes",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "CP potential",
+          "unit": "mV"
+        }
+      ]
+    },
+    {
+      "key": "seabed",
+      "name": "Seabed and scour",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Metal loss on members, nodes or appurtenances.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating degradation in the splash zone and above.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Hard or soft growth; record its thickness where measured.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "anode-depletion",
+      "name": "Anode depletion",
+      "description": "Anode consumed; estimate the remaining share.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "crack",
+      "name": "Crack",
+      "description": "A crack-like indication at a weld or node, for close inspection.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "dent-deformation",
+      "name": "Dent or deformation",
+      "description": "Impact damage, dents, bows or buckling of members.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "missing-damaged-item",
+      "name": "Missing or damaged item",
+      "description": "Clamps, guides, supports or fittings missing or damaged.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "debris",
+      "name": "Debris",
+      "description": "Dropped objects or debris on or around the structure.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "scour",
+      "name": "Scour",
+      "description": "Seabed erosion around legs, piles or mudmats.",
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "ISO 19901-9",
+      "title": "Structural integrity management of offshore structures"
+    },
+    {
+      "code": "API RP 2SIM",
+      "title": "Structural integrity management of fixed offshore structures"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "rov-visual",
+      "title": "ROV visual inspection",
+      "summary": "An ROV survey of the jacket below water: video with its dive log, and still images of anything found.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "video",
+        "rgb"
+      ]
+    },
+    {
+      "key": "above-water-visual",
+      "title": "Above-water visual",
+      "summary": "Splash zone, topside legs and members above water: corrosion, coating, damage.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "rov-visual",
+      "title": "Underwater inspection (ROV)",
+      "source": "inspection",
+      "everyMonths": 36,
+      "basis": "Informed by ISO 19901-9 and API RP 2SIM (structural integrity management): risk-based, commonly 3 to 5 years.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-visual"
+      ]
+    },
+    {
+      "key": "above-water",
+      "title": "Above-water visual",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by ISO 19901-9: splash zone and above-water members inspected more often than below water.",
+      "draft": true,
+      "inspectionTypes": [
+        "above-water-visual"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "key": "cpPotential",
+      "limit": -800,
+      "warn": -850,
+      "basis": "Informed by DNV-RP-B401 and ISO 15589-2: steel in seawater is protected at −800 mV vs Ag/AgCl or more negative; warn at −850 mV.",
+      "draft": true
+    },
+    {
+      "key": "wallThickness",
+      "limit": 80,
+      "warn": 90,
+      "basis": "Screening only: 80 % of nominal (warn at 90 %). Set each tag's minimum required thickness (informed by fitness-for-service assessment, API 579-1 / DNV-RP-F101).",
+      "draft": true,
+      "relativeTo": "nominal"
+    },
+    {
+      "key": "metalLoss",
+      "limit": 20,
+      "warn": 10,
+      "basis": "Screening only: 20 % metal loss (warn at 10 %); corroded pipe and members are assessed case by case (informed by DNV-RP-F101 and API 579-1).",
+      "draft": true
+    },
+    {
+      "key": "marineGrowth",
+      "limit": 100,
+      "warn": 75,
+      "basis": "Set to the structure's design marine growth allowance (informed by ISO 19901-9 and DNV-RP-C205); 100 mm is a placeholder.",
+      "draft": true
+    }
+  ]
+}

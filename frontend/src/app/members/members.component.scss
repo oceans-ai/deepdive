@@ -1,0 +1,81 @@
+
+.table-curved {
+  border-collapse: separate;
+  margin-bottom: 0;
+}
+.table-curved {
+  border: none;
+  border-radius: 8px;
+}
+.table-curved td, .table-curved th {
+  border-left: none;
+  border-top: none;
+}
+.table-curved th {
+  border-top: none;
+}
+.table-curved th:first-child {
+  border-radius: 8px 0 0 0;
+}
+.table-curved th:last-child {
+  border-radius: 0 8px 0 0;
+}
+.table-curved th:only-child{
+  border-radius: 8px 8px 0 0;
+}
+.table-curved tr:last-child td:first-child {
+  border-radius: 0 0 0 8px;
+}
+.table-curved tr:last-child td:last-child {
+  border-radius: 0 0 8px 0;
+}
+
+// mat-panel styles
+::ng-deep .mat-mdc-menu-panel {
+  max-width: none !important;
+
+  .mat-mdc-menu-content:not(:empty) {
+    padding: 0px;
+    box-sizing: border-box;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of menu that may no longer apply for the MDC version.*/
+  .mat-menu-content-inner {
+    padding: 10px;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
+  button,
+  .mat-button-wrapper {
+    line-height: 2 !important;
+  }
+
+  button:hover {
+    color: #ffffff;
+  }
+}
+
+.side-arrow{
+    background: var(--dd-raised);
+    cursor: pointer;
+    position: absolute;
+    cursor: pointer;
+}
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.popup-body .mat-mdc-form-field {
+  width: 100%;
+}
+
+button.isActive{
+  background: var(--dd-primary)  !important;
+  color: #FFF;
+}
+.search{
+  padding: 5px 5px !important;
+  border-radius: 5px;
+  min-width: auto;
+  margin: 3px;
+  border: 1px solid var(--dd-surface);
+  height: 35px;
+}

@@ -1,0 +1,163 @@
+.project-sidebar {
+  overflow-x: auto;
+  border-right: 1px solid var(--dd-line-strong);
+  background: var(--dd-surface);
+
+  >.mat-mdc-form-field {
+    display: block;
+  }
+}
+
+.project-sidebar__title {
+  color: var(--dd-ink);
+  font-weight: normal;
+  font-size: 1.125rem;
+  padding-left: 1rem;
+  margin-bottom: 0;
+}
+
+.pl-40 {
+  padding-left: 40px;
+}
+
+.w-250 {
+  width: 250px;
+}
+
+.node-active {
+  background: var(--dd-raised);
+}
+
+.child-active {
+  font-weight: bold;
+  // background: var(--dd-raised);
+}
+
+.company-title {
+  margin: 0px;
+  cursor: pointer;
+  padding: 7px 10px;
+  width: 100%;
+  border-bottom: solid 1px var(--dd-line);
+
+  mat-icon {
+    position: relative;
+    top: 0;
+    right: 0px;
+    color: var(--dd-primary);
+    vertical-align: middle;
+  }
+}
+
+.mat-mdc-tab-group {
+  font-family: var(--dd-font);
+  font-size: 14px;
+}
+
+
+.asset-title {
+  cursor: pointer;
+  width: 100%;
+
+  p {
+    margin: 0px;
+    padding: 8px 0 8px 50px;
+    font-size: 14px;
+    border-bottom: solid 1px var(--dd-line);
+  }
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version.*/
+.mat-two-tabs .mat-tab-label {
+  opacity: 1;
+}
+
+p.asset-title:hover,
+p.company-title:hover {
+  background: var(--dd-primary-soft);
+}
+
+/* TODO(mdc-migration): The following rule targets internal classes of list that may no longer apply for the MDC version.*/
+::ng-deep .mat-list-option {
+  height: 28px;
+}
+
+::ng-deep {
+  .mat-two-tabs {
+    flex: 1;
+    /* TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version.*/
+    .mat-tab-label {
+      padding: 0px;
+      font-size: 13px;
+      min-width: 50%;
+      font-weight: 500;
+    }
+  }
+}
+
+.project-sidebar__title {
+  color: var(--dd-primary);
+  cursor: pointer;
+  transition: all .25s ease;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &_active {
+    .project-sidebar__title-text {
+      border-bottom: 2px solid var(--dd-primary);
+    }
+  }
+}
+
+.number {
+  color: var(--dd-primary);
+}
+
+.word-wrap {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.asset-close {
+  position: absolute;
+  background: var(--dd-surface) !important;
+  left: 250px;
+  width: 30px;
+  height: 30px;
+  top: 45vh;
+  cursor: pointer;
+}
+
+
+.campaign-node-title {
+  cursor: pointer;
+  width: 100%;
+  p{
+    margin: 0px;
+    padding: 3px 0 3px 10px;
+    font-size: 13px;
+    border-bottom: solid 1px var(--dd-line);
+  }
+  div{
+    p{
+      span{
+        padding-left: 25px;
+
+      }
+    }
+  }
+}
+.campaign-name{
+  line-height: 10px;
+  font-size: 12px;
+  color:var(--dd-primary);
+}
+.campaigns{
+  border-bottom:none !important;
+  p{
+    border-bottom: solid 1px var(--dd-line);
+  }
+}

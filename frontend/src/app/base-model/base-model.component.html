@@ -1,0 +1,535 @@
+<sub-headings class="sub-headings mx-auto py-2 w-100 border-bottom container-fluid">
+  <div class="row">
+    <div id="selection-tool"></div>
+    <div class="col-12 d-flex align-items-center">
+      <div class="title py-0 pr-3 pl-0">
+        <span *ngIf=" type != 'project'">
+          3D View For {{asset?.companyName}} - {{asset?.assetName}}
+        </span>
+        <span *ngIf=" type === 'project'">
+          3D View For {{asset?.companyName}} - {{asset?.assetName}} - {{this.uiService.project?.name}}
+        </span>
+        <span style="    display: block;font-size: 9px;"*ngIf=" type === 'project'">
+          <span>Inspection: {{uiService?.project?.inspectionDate}}</span>
+        </span>
+        <span style="display:block;font-size:10px" *ngIf="type ==='project' && !isProcessing &&  !model">
+          There is no base model for this asset.
+          <span (click)="markAsBaseline()" style="color:blue;text-decoration: underline;cursor:pointer"> Click here
+          </span> to mark as a base model after that you can create the location labels on asset Info panel and link the
+          images.</span>
+        <span style="display:block;font-size:10px" *ngIf="baseFile 
+        && annotations.length != 0 
+        && type ==='project' 
+        && isLabels
+        && !baselineModel 
+        && !uiService.project?.isAligned">
+          {{
+          uiService.project?.alignStatus ==='processing'
+          || uiService.project?.alignStatus ==='queued' ?
+          'Model algnment is in progress' :
+          uiService.project?.alignStatus ==='failed'?
+          'Model alignment is failed, contact to support.'
+          :
+          uiService.project?.alignStatus ==='success' ? '' :
+          'Model is not alignned yet,align your model first to view the location labels over
+          model.'
+
+          }}
+          <button matTooltip="{{isModelAlignBlocks() || 'Align / Sync your model'}}" [class.isDisabled]="getReadOnlyForCurrentUser() || 
+            uiService.project?.tileStatus != success" [hidden]="
+            uiService.project?.alignStatus ==='processing'
+            || uiService.project?.alignStatus ==='queued'
+           || type !='project'" class="mr-1" (click)="alignModel()" mat-raised-button>
+            Align the Model
+          </button>
+
+        </span>
+      </div>
+      <div class="ml-auto d-flex side-right justify-content-end align-items-center">
+        <button *ngIf="type ==='timeline'" [disabled]="!getSelectedLabels()" class="mr-1" (click)="filterImages()"
+          mat-raised-button>
+          Filter
+        </button>
+
+        <div class="d-flex align-items-center" *ngIf="baseFile">
+          <div *ngIf="(type ==='asset' && projectId) || type === 'project'" class="mr-2 controls">
+            <p class="text-tools">Reality Capture</p>
+            <mat-button-toggle-group [(ngModel)]="viewer.toolBox">
+              <button mat-raised-button class="toolbox" matTooltip="import reality capture CSV file"
+                (click)="importRCFile()">
+                <span class='material-icons-outlined'>file_upload</span>
+              </button>
+              <mat-button-toggle [disabled]="!rcData.length" class="toolbox"
+                matTooltip='select the  area on model (mouse + right click) to display reality capture linked images'
+                [class.btn_active]="viewer.toolBox === 'rcTool'" (change)="onValChange($event.value)" value="rcTool">
+                <span class="material-icons">
+                  rectangle
+                </span>
+              </mat-button-toggle>
+              <!-- <mat-button-toggle class="toolbox" matTooltip='polygon area' [class.btn_active]="toolBox === 'polygon'"
+                (change)="onValChange($event.value)" value="polygon">
+                <mat-icon svgIcon="polygon"></mat-icon>
+              </mat-button-toggle> -->
+            </mat-button-toggle-group>
+
+
+          </div>
+
+          <div *ngIf="!isCesiumViewer" class="mr-2 controls">
+            <p class="text-tools">Navigation</p>
+            <mat-button-toggle-group [(ngModel)]="controlView" class="assets-view">
+              <mat-button-toggle class="toolbox" matTooltip='Orbit View' (change)="onControlsValChange($event.value)"
+                [class.btn_active]="controlView === 'orbit'" value="orbit">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 974.49 989" width="24">
+                  <g id="Layer_2" data-name="Layer 2">
+                    <g id="Layer_5" data-name="Layer 5">
+                      <path
+                        d="M888.42,383.68c-53.62-33.68-128.48-60-216.74-76.33C657.3,218.53,632.91,143,601.05,88.71,567,30.67,526,0,482.6,0c-43,0-83.67,30.13-117.53,87.13C333.42,140.4,309,214.63,294.37,302c-84.54,13.39-156.45,36.64-208.23,67.36C30.7,402.29.92,442.4,0,485.39c-.91,43.58,27.89,85.41,83.3,121,51.84,33.27,124.5,59.63,210.35,76.34,14.44,88.56,38.84,163.83,70.67,217.93,34,57.81,74.91,88.37,118.26,88.37,42.68,0,83.06-29.69,116.77-85.85,31.47-52.44,55.89-125.62,70.73-211.9,87.15-12.84,161.48-36,215.19-67.09,57.42-33.23,88.26-74,89.18-117.77C975.4,462.05,945.64,419.62,888.42,383.68ZM686.08,501.5h57.58L666.82,379.88,590,501.5h54.81a1144.53,1144.53,0,0,1-10.74,152.37c-7.51.87-15.1,1.66-22.65,2.36l-6.22.57-.88,42,7.78-.69c4.89-.44,9.9-.92,15-1.45-8.66,46.37-20.22,88.45-34.41,125.21-15.34,39.73-33.7,72.16-53.1,93.78-18.86,21-38,31.67-57,31.67s-38.1-10.66-57-31.67c-19.4-21.62-37.76-54-53.1-93.78-14.88-38.54-26.84-82.81-35.6-131.73a1156.66,1156.66,0,0,0,139,12l-1.23,58.53,121.46-75.39L478,604.68l-1.17,55.74a1099.56,1099.56,0,0,1-146.62-13.63,1188.12,1188.12,0,0,1,.43-307.71,1098.21,1098.21,0,0,1,160.08-7.88,1110.78,1110.78,0,0,1,144.5,12.34c.94,7.16,1.82,14.38,2.62,21.55l.69,6.23h41.57l-.84-7.75c-.43-4.07-.91-8.25-1.42-12.49,50.05,10,95.13,23.47,134.13,40,38.8,16.4,70.34,35.71,91.21,55.84,20.34,19.61,30.44,39.34,30,58.63s-11.33,38.55-32.46,57.27c-21.7,19.21-54,37.15-93.46,51.86C769,628.93,725,640.14,676.58,648A1202.58,1202.58,0,0,0,686.08,501.5ZM372.54,167.15c15.34-39.73,33.7-72.16,53.1-93.77,18.86-21,38-31.68,57-31.68s38.1,10.66,57,31.68c19.4,21.61,37.76,54,53.1,93.77,15,38.93,27.08,83.7,35.86,133.2a1167.54,1167.54,0,0,0-136.95-10.84q-13.4-.3-26.67-.29a1135.35,1135.35,0,0,0-127.49,7C346.13,248.35,357.94,205,372.54,167.15ZM287.48,638.81c-46.39-9.82-88.38-22.62-124.93-38.06C123.75,584.34,92.21,565,71.34,544.9,51,525.29,40.9,505.56,41.3,486.28S52.63,447.72,73.76,429c21.7-19.21,54-37.15,93.46-51.86,35.65-13.29,76.25-23.94,120.84-31.7a1245.54,1245.54,0,0,0-.58,293.37Z" />
+                    </g>
+                  </g>
+                </svg>
+              </mat-button-toggle>
+              <mat-button-toggle class="toolbox" matTooltip='trackball: 360° all round'
+                [class.btn_active]="controlView === 'trackball'" (change)="onControlsValChange($event.value)"
+                value="trackball">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 889 900" width="24">
+                  <g id="Layer_2" data-name="Layer 2">
+                    <g id="Layer_5" data-name="Layer 5">
+                      <path
+                        d="M444.5,0C199.4,0,0,201.87,0,450S199.4,900,444.5,900,889,698.13,889,450,689.6,0,444.5,0ZM823.05,365.17c-20.58-32.44-52.91-62-95.76-86.83a445.55,445.55,0,0,0-68.53-31.91,467.4,467.4,0,0,0-36.17-82.72c-23.31-41.22-50.84-72.82-81-93.74C681.89,106.73,791.6,221.23,823.05,365.17ZM669.1,281.35a404.88,404.88,0,0,1,44.08,21.94c69.42,40.23,107.65,92.85,107.65,148.15S782.6,559.35,713.18,599.58a401.29,401.29,0,0,1-44.08,21.94c13.78-52.72,21.08-110.44,21.08-170.08S682.88,334.07,669.1,281.35Zm-7.32,170.09c0,64.87-8.91,127.21-25.69,182.64-57.83,19.63-124,30.14-193,30.14-61.62,0-120.9-8.39-174-24.14-18-56.92-27.61-121.41-27.61-188.64S251,319.72,269,262.79c53.15-15.74,112.43-24.13,174.05-24.13,69.05,0,135.18,10.5,193,30.13C652.87,324.22,661.78,386.57,661.78,451.44ZM451.6,69c54.63,0,106.59,38.71,146.34,109a422.34,422.34,0,0,1,26.62,57.07c-55.65-16.42-117.43-25.17-181.48-25.17-56.79,0-111.8,6.9-162.34,19.89A418.44,418.44,0,0,1,305.27,178C345,107.72,397,69,451.6,69Zm-82.43-4C336,85.7,305.85,119.08,280.62,163.71a462.45,462.45,0,0,0-33.9,76C215,250.06,185.39,263,158.87,278.34c-40,23.15-70.77,50.42-91.44,80.3C102.46,210.47,220.71,94.69,369.17,65ZM173,303.29a418.35,418.35,0,0,1,63.17-29.52C221,328.52,213,388.92,213,451.44s8,122.92,23.13,177.66A418.35,418.35,0,0,1,173,599.58C103.56,559.35,65.33,506.74,65.33,451.44S103.56,343.52,173,303.29ZM68.51,545.8c20.65,29.27,51.1,56,90.36,78.74,26.52,15.37,56.1,28.27,87.85,38.64a462.45,462.45,0,0,0,33.9,76c23.59,41.73,51.5,73.61,82.11,94.52C218.78,802.27,104.3,689.71,68.51,545.8ZM305.27,724.88a418.59,418.59,0,0,1-24.53-51.8c50.54,13,105.55,19.89,162.34,19.89,64.05,0,125.83-8.75,181.48-25.16a422.91,422.91,0,0,1-26.62,57.07c-39.75,70.28-91.72,109-146.34,109S345,795.16,305.27,724.88ZM548,828.27c27.66-20.84,53-50.83,74.6-89.11a467.29,467.29,0,0,0,36.17-82.71,447.44,447.44,0,0,0,68.53-31.91c42.17-24.44,74.17-53.46,94.79-85.3C789.88,678.91,683.8,790.15,548,828.27Z" />
+                      <path
+                        d="M346.7,464.63c8.4-8.66,12.51-16.66,12.51-24.32,0-9.71-3.76-17.57-11.18-23.35-6.94-5.4-15.62-8.14-25.79-8.14A52.79,52.79,0,0,0,292,417.91a51.87,51.87,0,0,0-19.49,25l-1.76,4.62,21.71,11.06,2.09-5a32.34,32.34,0,0,1,10.74-13.2,26.06,26.06,0,0,1,16.1-5.57c10.7,0,10.7,3.91,10.7,5.79,0,1.17-.8,5.74-11.11,15.34a132.52,132.52,0,0,1-23.93,17.26l-4.81,2.74,13.7,22.25,4.3-3.65c5.6-4.77,11.21-7.09,17.14-7.09a14.51,14.51,0,0,1,11.16,4.7,16.24,16.24,0,0,1,4.4,11.62c0,6.73-2.95,12.55-9,17.8a33,33,0,0,1-22.53,8.19,43.16,43.16,0,0,1-25.78-8.21l-4.4-3.13-12.87,23.37,3.42,2.86a55.75,55.75,0,0,0,36.77,13.09c18.22,0,33.24-4.94,44.66-14.68,11.75-10,17.71-23.44,17.71-39.86,0-10.76-3.1-20-9.23-27.4A39,39,0,0,0,346.7,464.63Z" />
+                      <path
+                        d="M432.14,457.76a49.45,49.45,0,0,0-9.49.87,86,86,0,0,1,11.58-10.77,92.09,92.09,0,0,1,32.53-16.63l4.29-1.16-2.95-24.45-5.19,1c-24.19,4.75-44.14,16-59.28,33.5s-23,38.27-23,61.36c0,16.75,4.86,30.45,14.44,40.72s21.87,15.52,36.52,15.52c13.35,0,24.51-4.91,33.16-14.6s12.93-21.61,12.93-35.67c0-13.89-4.41-25.76-13.11-35.28S444.9,457.76,432.14,457.76ZM445,524.13c-4,4.74-8.57,7-14,7a18.86,18.86,0,0,1-14.77-6.87A24.29,24.29,0,0,1,410,507.46c0-6.8,2-12.35,6.18-17a19.05,19.05,0,0,1,14.8-6.75c5.41,0,10,2.3,14,7.05a25.65,25.65,0,0,1,0,33.33Z" />
+                      <path
+                        d="M536.61,408.54c-16,0-28.7,7.68-37.63,22.83-8.47,14.36-12.76,31.82-12.76,51.9s4.29,37.55,12.76,51.91C507.9,550.33,520.56,558,536.61,558c16.6,0,29.55-7.68,38.48-22.83,8.46-14.36,12.75-31.82,12.75-51.91s-4.29-37.54-12.75-51.9C566.16,416.22,553.21,408.54,536.61,408.54Zm16.63,111.25c-3.74,8.16-8.94,12-16.35,12-7.22,0-12.32-3.8-16.06-12-4.21-9.18-6.35-21.47-6.35-36.52s2.14-27.33,6.35-36.51c3.74-8.16,8.93-12,16.35-12,7.21,0,12.32,3.8,16.06,12,4.21,9.18,6.34,21.47,6.34,36.51S557.45,510.61,553.24,519.79Z" />
+                      <path
+                        d="M599.57,339.3c-18.64,0-33.8,15.61-33.8,34.79s15.16,34.8,33.8,34.8,33.81-15.61,33.81-34.8S618.21,339.3,599.57,339.3Zm0,58.23c-12.55,0-22.77-10.52-22.77-23.44s10.22-23.43,22.77-23.43,22.77,10.51,22.77,23.43S612.13,397.53,599.57,397.53Z" />
+                    </g>
+                  </g>
+                </svg>
+              </mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          <div class="controls">
+            <p class="text-tools" *ngIf="type === 'project'">Measurement</p>
+            <mat-button-toggle-group *ngIf="type === 'project'" [(ngModel)]="viewer.toolBox">
+              <mat-button-toggle class="toolbox" matTooltip='Distance Measurement' (change)="onValChange($event.value)"
+                [class.btn_active]="viewer.toolBox === 'distance'" value="distance">
+                <span class="material-icons">6_ft_apart</span>
+              </mat-button-toggle>
+              <mat-button-toggle class="toolbox" matTooltip='Angle Measurement'
+                [class.btn_active]="viewer.toolBox === 'angle'" (change)="onValChange($event.value)" value="angle">
+                <span class="material-icons">rotate_90_degrees_ccw</span>
+              </mat-button-toggle>
+              <!-- <mat-button-toggle class="toolbox" matTooltip='Crop the model area'
+                [class.btn_active]="viewer.toolBox === 'crop'" (change)="onValChange($event.value)" value="crop">
+                <mat-icon svgIcon="cube"></mat-icon>
+              </mat-button-toggle>  -->
+            </mat-button-toggle-group>
+          </div>
+          <button style=" background: transparent;" *ngIf="type ==='asset'" class='material-icons-outlined'
+            mat-raised-button [disabled]="!isAssetOwner || !isLabels" (click)="deletePrompt()">
+            <mat-icon matTooltip="delete model">delete_outline</mat-icon>
+          </button>
+
+          <!-- Delete Project Model -->
+          <button style=" background: transparent;" *ngIf="type ==='project' && !baselineModel"
+            class='material-icons-outlined' mat-raised-button (click)="deleteProjectPrompt()">
+            <mat-icon matTooltip="delete model">delete_outline</mat-icon>
+          </button>
+          <span *ngIf="type === 'project' && !baselineModel" class="mr-2 align-span"
+            matTooltip="{{isModelAlignBlocks() || 'Align / Sync your model'}}" (click)="alignModel()"
+            [(ngModel)]="labelsShow" [color]="'primary'">Align the model
+          </span>
+          <mat-checkbox *ngIf="type === 'project'" class="mr-1 download" (change)="changeLabelView($event.checked)"
+            [(ngModel)]="labelsShow" [color]="'primary'">Location labels display
+          </mat-checkbox>
+          <button *ngIf="annotations.length &&
+          backendService.DOMAIN_CONTROL?.features?.qrCodeGeneration && type ==='asset'" (click)="exportQR()"
+            [disabled]="model.qrStatus=='processing' || !isAssetOwner" (click)="exportQR()" mat-raised-button
+            class="export dark">
+            <span class="material-icons mr-2">qr_code</span>
+            <span class="text-uppercase">{{!model.qrZip ? 'Export QR Locations' : 'Re-Export QR Locations'
+              }}</span>
+            <mat-spinner [diameter]="20" class="loading" *ngIf="model.qrStatus === 'processing'"></mat-spinner>
+          </button>
+          <button *ngIf="type ==='asset'"
+            [disabled]="!annotations.length || model.qrStatus === 'processing' || !model.qrZip" mat-raised-button
+            class="download">
+            <span class='material-icons-outlined'>file_download</span>
+            <a [class.disabled]="!annotations.length || model.qrStatus === 'processing' || !model.qrZip"
+              href="{{model?.qrZip}}" target="blank">
+              Download QR
+            </a>
+          </button>
+          <button *ngIf="type ==='asset' && model" mat-raised-button class="download" (click)="import()">
+            <span class='material-icons-outlined'>file_upload</span>
+            Import Locations
+          </button>
+        </div>
+
+        <button *ngIf="baseFile && type !='report' &&  type !='timeline'"
+          matTooltip="{{is3DPanelExpand ? 'collapse' : 'expand'}}" (click)="toggle3DPanelView()"
+          class="toggle-icon no-border-button">
+          <mat-icon>
+            <span *ngIf="!is3DPanelExpand" class="material-icons">view_sidebar
+            </span>
+            <span *ngIf="is3DPanelExpand" class="material-icons">view_array
+            </span>
+          </mat-icon>
+        </button>
+        <button *ngIf="!isCesiumViewer" class="no-border-button">
+          <mat-icon class="help-tip mr-2 ml-1" [matTooltip]="
+                'Mouse + left click: To choose an object position
+                Mouse + scroll: ZoomIn and ZoomOut of object area
+                Mouse + right click: To create a new location labels
+                Only Project Owners and Asset Creators can uplaod the 3D files and update the location labels.
+                '">help</mat-icon>
+        </button>
+        <button (click)="dialogRef.close();" *ngIf="type == 'report' || type == 'timeline' ||  type == 'project'"
+          class="no-border-button">
+          <mat-icon> close</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+</sub-headings>
+
+<div [hidden]="!baseFile" class="p-0 row bg-white">
+  <div class="col">
+    <mat-progress-bar class="progressBar" [hidden]="!isLoading" #progressBar mode="determinate"
+      [value]="$safeNavigationMigration(viewer?.progress)">
+    </mat-progress-bar>
+    <div class="ml-1" *ngIf="isLoading && model?.size > modelSize">
+      {{largeFile}}
+    </div>
+    <div class="w-100 model-up failed" *ngIf="errorMessage">
+      {{errorMessage}}
+    </div>
+    <div [hidden]="!baselineModel && !uiService.project?.isAligned">
+      <div (click)="toggleMenu()" [style.left]="!isLeftMenuCollpase ? type ==='timeline'? '240px':'210px' : '10px'"
+        *ngIf="!isLoading && annotations.length > 0  " class="left-menu">
+        <mat-icon>{{!isLeftMenuCollpase ? 'arrow_left' : 'arrow_right'}}</mat-icon>
+      </div>
+      <div [class.menu-height]="type === 'project'" *ngIf="
+    !isLoading && annotations.length > 0 && !isLeftMenuCollpase" id="annotationsPanel">
+        <ul class="ul-list d-flex" *ngFor="let annotation of annotations;let i = index">
+          <input *ngIf="type === 'timeline'" type="checkbox" class="left-checkbox" [(ngModel)]="annotation.checked" />
+          <button [style.background]="checkTopSeverity(annotation.id)" [class.active]="annotation.show"
+            (click)="gotoAnnotation(annotation,$event)" class="annotationButton">
+            {{i + 1 }}: {{annotation?.title}}
+          </button>
+          <button *ngIf="type ==='asset'" mat-icon-button [disabled]="!isAssetOwner" class="delete"
+            (click)="removeLabelPrompt(annotation)">
+            <mat-icon matTooltip="delete location label">delete_outline</mat-icon>
+          </button>
+          <button *ngIf="type === 'project'" mat-icon-button class="delete" [disabled]="getReadOnlyForCurrentUser()"
+            (click)="linkMedias(annotation)">
+            <mat-icon matTooltip="link medias">add_circle_outline</mat-icon>
+          </button>
+
+        </ul>
+      </div>
+    </div>
+
+    <div class="m-2" #modelPanel id="modelPanel"></div>
+    <div class="hint d-flex" *ngIf="isCesiumViewer && isHint">
+      Click on "Home" button(In Controls) when model is outside of frame
+      <mat-icon class="close-btn" (click)="closeHints()">close</mat-icon>
+
+    </div>
+
+
+  </div>
+
+  <!-- -------Measurement panel---------- -->
+  <div
+    *ngIf="viewer && viewer.toolBox && viewer.toolBox != 'rcTool' && viewer.toolBox != 'polygon' &&  viewer.toolBox !='crop'"
+    class="measurement-panel">
+
+    <mat-spinner-button *ngIf="viewer.toolBox !='area'" style="position: relative;
+    top: 5px;" [options]="createBtnOptions" (btnClick)="savePoints()"></mat-spinner-button>
+
+    <span (click)="createShape()" *ngIf="viewer.toolBox ==='area'" class="material-icons">format_shapes</span>
+    <ul class="ul-list d-flex" *ngFor="let box of viewer?.markers;let i = index">
+      <button class="annotationButton">
+        {{i + 1 }}: {{box?.title}}
+      </button>
+      <button mat-icon-button class="delete" (click)="deleteMarker(i)">
+        <mat-icon matTooltip="delete">delete_outline</mat-icon>
+      </button>
+
+    </ul>
+
+  </div>
+
+  <!-- -------Crop panel---------- -->
+  <div *ngIf="toolBox && viewer.toolBox === 'crop'" class="measurement-panel">
+
+    <!-- <mat-spinner-button *ngIf="toolBox !='area' && toolBox !='crop'" style="position: relative;
+    top: 5px;" [options]="createBtnOptions" (btnClick)="savePoints()"></mat-spinner-button> -->
+    <button (click)="viewer.initCube()" mat-button style="margin: 10px;
+    background: #222;" mat-stroked-button>
+      <span class="material-icons">format_shapes</span>
+      New shape
+    </button>
+
+    <button (click)="viewer.removeCubeShapes()" matTooltip="Delete the selected cube areas" mat-button style="margin: 10px;
+    background: #222;" mat-stroked-button>
+      <mat-icon matTooltip="delete">delete_outline</mat-icon>
+    </button>
+    <ul class="ul-list d-flex" *ngFor="let box of viewer?.cubePoints;let i = index">
+      <button class="annotationButton">
+        {{i + 1 }}
+        <mat-icon [style.color]="box?.color" svgIcon="polygon"></mat-icon>
+        <!-- TODO: The 'tickInterval' property no longer exists -->
+        <mat-slider style="position: absolute;left: 60px;top: 0px;" [min]="0.5" [max]="20" #ngSlider><input matSliderThumb [value]="box.size" (change)="viewer.changeCubeSize({source: ngSliderThumb, parent: ngSlider, value: ngSliderThumb.value}.value,box)" #ngSliderThumb="matSliderThumb" />
+        </mat-slider>
+      </button>
+
+      <button mat-icon-button class="delete" (click)="viewer.deleteCube(box)">
+        <mat-icon matTooltip="delete">delete_outline</mat-icon>
+      </button>
+
+    </ul>
+
+  </div>
+
+  <div *ngIf="!is3DPanelExpand && type !='report' && type !='timeline'" class="col scroll-img">
+    <!-- -------Reality Capture images---------- -->
+    <div class="col scroll-img">
+      <p class="col-sm-4 node" *ngFor="let child of rcImages">
+        <img (click)="openModal(child)" class="link-img" [src]="child.thumbFileUrl" />
+        <span [matTooltip]="getSeverityDetail(child)" [style.background]="imageSeverity(child)" class="label_severity_icon"></span>
+      </p>
+    </div>
+
+    <div *ngFor="let node of annotations;let i= index">
+      <div style="font-weight: 700; padding-top: 10px;" *ngIf="node.show">
+        <p class="circle">{{i + 1 }}</p>
+        <span>
+          {{node.title}}
+        </span>
+        <div>
+          <p class="col-sm-4 node" *ngFor="let child of linkImages[node.id]">
+            <img (click)="openModal(child,node)" class="link-img"
+              [src]="child.type=='videos'? child.posterImage : child.thumbFileUrl" />
+            <span *ngIf="child.type !='videos'"  [matTooltip]="getSeverityDetail(child)" [style.background]="imageSeverity(child)"
+              class="label_severity_icon"></span>
+            <mat-icon (click)="openModal(child,node)" *ngIf="child.type=='videos'" class="vid-icon">video_library
+            </mat-icon>
+            <mat-icon class="info" matTooltip="log info"
+              *ngIf="child.type !='videos' && uiService.project?.inspectionType ===  FORSSEA" (click)="logInfo(child)">
+              code</mat-icon>
+
+            <!-- <mat-icon class="edit" *ngIf="child.type !='videos'" (click)="preview(child)">edit</mat-icon> -->
+            <button class="unlink" mat-icon-button [disabled]="!isAssetOwner" (click)="remove(child,node)">
+              <mat-icon matTooltip="unlink" *ngIf="!child.loading">delete</mat-icon>
+              <mat-spinner [diameter]="20" *ngIf="child.loading"></mat-spinner>
+            </button>
+            <span class="file-name wrap-text">{{ child.fileName }}</span>
+
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div *ngIf="baseFile &&  type ==='report'" class="col scroll-img">
+    <button [disabled]="isImageUploading$.value" (click)="captureNew()" mat-raised-button class="mb-0 mt-2 mr-1 dark">
+      <span class="text-uppercase">Capture New screens</span>
+      <span style="display:inline-block" *ngIf="isImageUploading$ | async">
+        <mat-spinner [diameter]="20"></mat-spinner>
+      </span>
+    </button>
+
+    <button (click)="addToReport()" [disabled]="isChecked()" color="primary" mat-raised-button class="mb-0 mt-2 mr-1">
+      <span class="text-uppercase">Add</span>
+    </button>
+
+    <div style="font-weight: 700; padding-top: 10px;">
+      <div style="height: auto;" class="col-sm-4 node" *ngFor="let screen of model?.screens;let idx =index">
+        <div>
+          <img [src]="screen.fileUrl" />
+          <input type="checkbox" class="checkbox-grid" [(ngModel)]="screen.checked" />
+          <mat-icon class="screen-delete" (click)="deleteScreen(idx)">delete</mat-icon>
+          <mat-icon [ngStyle]="{ color: screen.title ?'var(--dd-primary)' : '#FFFFFF' }" (click)="edit(screen)" class="note-icon"
+            *ngIf="!screen.editing">note</mat-icon>
+          <!-- <mat-icon >edit</mat-icon> -->
+          <span class="edit-box" *ngIf="screen.editing">
+            <input [(ngModel)]="screen.title" placeholder='title' type="text" ng-model="user.last">
+            <mat-icon [disabled]="!screen.title" (click)="update()">check</mat-icon>
+          </span>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- ---------- Bottom footer------ -->
+
+  <div class="footer-help" *ngIf="baseFile &&  type ==='project'">
+    <span
+      *ngIf="(baselineModel && model.tilesUrl) || (!baselineModel && uiService.project?.ownModel && uiService.project?.tilesUrl)">
+      Provided by client and tiled By deepdive</span>
+    <span
+      *ngIf="(baselineModel && !model.tilesUrl) || (!baselineModel && uiService.project?.ownModel && !uiService.project?.tilesUrl)">
+      Provided by client</span>
+
+    <span *ngIf=" !baselineModel && !uiService.project?.ownModel">
+      {{uiService.project?.tilesUrl ? 'Generated  and tiled by deepdive' : 'Generated by deepdive'}}
+    
+
+      </span>
+  </div>
+
+  <ng-container *ngIf="!baseFile">
+    <div class="text-center justify-content-center w-100 align-items-center mt-5" *ngIf="isProcessing">
+      <mat-spinner style="left: 50%;" [diameter]="50"></mat-spinner>
+      Please wait... we are processing
+    </div>
+    <div *ngIf="!isProcessing" class="d-flex justify-content-center w-100 align-items-center flex-column mt-5">
+      <img src="../../assets/empty-project.svg" alt="ADD 3D">
+      <div class="d-flex justify-content-center w-100 align-items-center flex-column mt-2 mb-2">
+        <div style="border: 1px dashed var(--dd-line);font-size: 14px;padding: 15px;">
+          <!-- models are added on the asset's 3D models tab (signed uploads, then tiling) -->
+          <span class="d-block">No 3D model yet. Add one on the asset's <b>3D models</b> tab.</span>
+          <br>
+          <mat-progress-bar class="w-100" *ngIf="uiService.uploadModelPercentage" #uploadProgressBar mode="determinate"
+            [value]="uiService.uploadModelPercentage">
+          </mat-progress-bar>
+          <small style="font-weight: 800;" *ngIf="uiService.uploadModelPercentage">
+            {{uploadMessage}}
+          </small>
+          <div *ngIf="model?.tileStatus==='requestProcessing'">
+            <mat-spinner [diameter]="50"></mat-spinner>
+            Please wait... we are processing your request
+          </div>
+          <div class="model-up process" *ngIf="model?.tileStatus === tilesProcess || model?.tileStatus ===  tilesQueue
+       || model?.tileStatus === baselineModelStatus
+        ">
+            {{processMessage}}
+            <p *ngIf="model?.executionTime && model?.approxModelExecutionTime">
+              <span [innerHTML]="getExecutionTime()"> </span>
+
+            </p>
+
+          </div>
+
+          <small class="model-up failed" *ngIf="model?.tileStatus === tilesFailed">
+            {{failedMessage}}
+          </small>
+          <!-- <span *ngIf="isImageUploading$ | async">
+          <mat-spinner [diameter]="20"></mat-spinner>
+        </span> -->
+          <div *ngIf="uiService.uploadModelPercentage" class=" ml-2 mr-2 align-items-center justify-content-end mt-3">
+            <button color="warn" mat-button mat-stroked-button class="deleteDialog-button" (click)="cancelUpload()">
+              Cancel Upload
+            </button>
+          </div>
+
+          <ng-template #popContent>
+            Alias Wavefront Object (.obj)<br>
+            <!-- 3D-Studio File Format (.3ds)<br>
+          Stanford Polygon File Format (.ply)<br> -->
+            FBX Autodesk Interchange Format (.fbx)<br>
+            Collada File Format (.dae)<br>
+            <!-- X3D File Format – XML encoding (.x3d)<br>
+          STL File Format – STereoLithography (.stl)<br> -->
+            Graphics Language Transmission Format(.gltf)<br>
+            GL Transmission Format Binary file(.glb)<br>
+            <!--
+          Eisen Script (.es)<br> 
+          STL File Format (.stl)<br>
+          Quad Object (.qobj)<br>
+          Object File Format (.off)<br>
+          PTX File Format (.ptx)<br>
+          VCG Dump File Format (.vmi)<br> 
+          Breuckman File Format (.bre)<br> 
+          OpenCTM compressed format (.ctm)<br>
+          E57 (E57 point cloud) (.e57)<br>
+          Expe’s point set (binary)(.pts)<br>
+          Expe’s point set (ascuii)(.apts)<br>
+          XYZ Point cloud (with or without normal)(.xyz)<br>
+          GL Transmission Format 2.0 (glb)<br>
+          Protein Data Bank (.pdb)<br>
+          TRI (photogrammetric reconstructions)(.tri)<br>
+          ASC (ascii triplets of points)(.asc)<br>
+          TXT(Generic ASCII poinst list)(.txt)<br>
+           X3D File Format – VRML encoding (.x3dv)<br>
+          VRML 2.0 File Format (.wrl) -->
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <input type="file" (click)="$event.target.value = null" accept=".json" (change)="chooseJsonFormat($event)" hidden
+    id="import_file" />
+
+  <input type="file" (click)="$event.target.value = null" accept=".csv" (change)="chooseCSVFormat($event)" hidden
+    id="import_rc_file" />
+
+  <ng-template #deleteLabelDialog let-data>
+    <div class="popup-header w-100 d-flex">
+      <p class="w-100 d-flex">
+        <mat-icon style="color: var(--dd-watch);" class="mr-2">warning</mat-icon>
+        <span>Are you absolutely sure?</span>
+      </p>
+      <mat-icon class="close-btn" (click)="deleteLabelDialogRef.close()">close</mat-icon>
+    </div>
+    <mat-dialog-content>
+      <div>This action <b>cannot</b> be undone.<br />
+        <p> 1. This will permanently delete all your <b>linked images</b> across all
+          the projects of that asset.
+        </p>
+        <p> 2. You have to <b>re-captured the image screenshots again</b> for reporting.
+        </p>
+      </div>
+    </mat-dialog-content>
+    <div mat-dialog-actions>
+      <div class="w-100 ml-2 mr-2 align-items-center justify-content-end mt-3">
+        <button color="warn" mat-button mat-stroked-button class="deleteDialog-button w-100"
+          (click)="deleteLabel(data.label)">
+          Confirm
+        </button>
+
+      </div>
+    </div>
+
+  </ng-template>
+
+  <ng-template #createLabelDialog let-data>
+    <div class="popup-header w-100 d-flex">
+      <p class="w-100 d-flex">
+        <span>Create Label</span>
+      </p>
+      <mat-icon class="close-btn" (click)="createLabelDialogRef.close()">close</mat-icon>
+    </div>
+    <mat-dialog-content>
+      <p *ngIf="!data.orientationLocked">
+        You can't oriented your model after  location label creation.
+        <br>
+        So make sure your model is oriented correctly before location labels creation.
+      </p>
+    </mat-dialog-content>
+    <div mat-dialog-actions>
+      <div class="w-100 ml-2 mr-2 align-items-center justify-content-end mt-3">
+        <mat-form-field class="w-100 mb-2 deleteDialog-input" appearance="fill">
+          <input matInput cdkFocusInitial [(ngModel)]="data.label" placeholder="Enter your unique location label"
+            autocomplete="false" />
+        </mat-form-field>
+        <div class="input-error" *ngIf="!isNameValid(data.label)">Location label already exists</div>
+
+        <button [disabled]="!data.label || !isNameValid(data.label)" color="primary" class="btn w-100" mat-raised-button
+          (click)="saveLabels(data)">
+          Save
+        </button>
+
+      </div>
+    </div>
+  </ng-template>

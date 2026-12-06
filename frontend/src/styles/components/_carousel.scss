@@ -1,0 +1,68 @@
+.carousel {
+  position: relative;
+  min-height: 100px;
+  height: 100%;
+  margin: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel__main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  max-height: 500px;
+  outline: none;
+}
+
+.carousel__btn {
+  flex-grow: 0;
+  width: auto;
+  margin: 0 10px;
+
+  .mat-mdc-icon-button {
+    width: 50px;
+    height: 50px;
+  }
+
+  .mat-icon {
+    color: var(--dd-ink);
+    width: 34px;
+    height: 34px;
+    line-height: 1 !important;
+    font-size: 34px !important;
+  }
+}
+
+.carousel__items {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  align-self: baseline;
+  height: 100%;
+}
+
+.carousel__item {
+  width: 114px;
+  height: 70px;
+  min-height: 70px;
+  margin-bottom: 0.2rem;
+  border-radius: 4px;
+
+  > img {
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.circle {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  line-height: 0;
+  border-radius: 50%;
+  margin-right: 5px;
+}

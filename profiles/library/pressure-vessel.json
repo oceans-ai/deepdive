@@ -1,0 +1,559 @@
+{
+  "key": "pressure-vessel",
+  "title": "Pressure vessel",
+  "industry": "Oil and gas and process",
+  "assetClasses": [
+    "pressure-vessel"
+  ],
+  "summary": "Shell, heads, nozzles, supports and attachments of an unfired pressure vessel; integrity rated in four levels.",
+  "components": [
+    {
+      "key": "shell",
+      "name": "Shell",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "heads",
+      "name": "Heads",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "nozzles",
+      "name": "Nozzles and manways",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "welds",
+      "name": "Welds",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "supports",
+      "name": "Supports, saddles or skirt",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "insulation",
+      "name": "Insulation and cladding",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "internals",
+      "name": "Internals",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "relief",
+      "name": "Pressure relief devices",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Relief valve test"
+        }
+      ]
+    },
+    {
+      "key": "operating",
+      "name": "Operating conditions",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "timeseries",
+          "name": "Pressure",
+          "unit": "bar"
+        },
+        {
+          "type": "timeseries",
+          "name": "Temperature",
+          "unit": "°C"
+        },
+        {
+          "type": "events",
+          "name": "Excursion"
+        },
+        {
+          "type": "events",
+          "name": "Pressure test"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "general-corrosion",
+      "name": "General corrosion / wall loss",
+      "description": "Uniform metal loss inside (by the process fluid, e.g. CO₂, sour water, amine); record thickness at the CMLs.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 571: general (uniform) corrosion; API 510"
+    },
+    {
+      "key": "atmospheric-corrosion",
+      "name": "External (atmospheric) corrosion",
+      "description": "Rust and metal loss on the outside where the coating has failed.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: atmospheric corrosion; API 572",
+      "components": [
+        "shell",
+        "heads",
+        "nozzles",
+        "supports"
+      ]
+    },
+    {
+      "key": "pitting",
+      "name": "Pitting",
+      "description": "Localised metal loss; record pit depth and the remaining wall.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 571: pitting corrosion; API 579-1 (pitting)"
+    },
+    {
+      "key": "cui",
+      "name": "Corrosion under insulation (CUI)",
+      "description": "Corrosion of insulated steel kept wet under the cladding.",
+      "components": [
+        "shell",
+        "heads",
+        "nozzles",
+        "supports",
+        "insulation"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: corrosion under insulation; API 583"
+    },
+    {
+      "key": "wet-h2s",
+      "name": "Wet H₂S damage (blistering, HIC, SOHIC, SSC)",
+      "description": "Hydrogen blistering and cracking in sour (wet H₂S) service; found by wet fluorescent MT or advanced UT, recorded here.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: wet H₂S damage; NACE MR0175 / ISO 15156 (materials)",
+      "components": [
+        "shell",
+        "heads",
+        "welds",
+        "nozzles"
+      ]
+    },
+    {
+      "key": "scc-chloride",
+      "name": "Chloride stress corrosion cracking",
+      "description": "Branched cracking of austenitic stainless steel under chlorides and tensile stress.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: chloride stress corrosion cracking",
+      "components": [
+        "shell",
+        "heads",
+        "nozzles",
+        "welds"
+      ]
+    },
+    {
+      "key": "scc-amine-caustic",
+      "name": "Amine or caustic stress corrosion cracking",
+      "description": "Cracking at non-stress-relieved welds in amine or caustic service.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: amine and caustic stress corrosion cracking",
+      "components": [
+        "welds",
+        "nozzles"
+      ]
+    },
+    {
+      "key": "htha",
+      "name": "High temperature hydrogen attack (HTHA)",
+      "description": "Hydrogen damage of carbon and low-alloy steel in hot hydrogen service; found by advanced UT, recorded here.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: high temperature hydrogen attack; API RP 941",
+      "components": [
+        "shell",
+        "heads",
+        "welds"
+      ]
+    },
+    {
+      "key": "mic",
+      "name": "Microbiologically influenced corrosion (MIC)",
+      "description": "Pitting under deposits where water stagnates.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: microbiologically influenced corrosion",
+      "components": [
+        "shell",
+        "heads",
+        "internals"
+      ]
+    },
+    {
+      "key": "cracking",
+      "name": "Cracking (mechanism not yet identified)",
+      "description": "A crack whose cause is still to be found; assess before the next interval.",
+      "components": [
+        "shell",
+        "heads",
+        "nozzles",
+        "welds"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 579-1 / ASME FFS-1: crack-like flaws"
+    },
+    {
+      "key": "fatigue",
+      "name": "Mechanical or thermal fatigue",
+      "description": "Cracks at nozzles, attachments and welds from vibration or temperature cycling.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: mechanical fatigue, thermal fatigue",
+      "components": [
+        "nozzles",
+        "welds",
+        "supports"
+      ]
+    },
+    {
+      "key": "weld-defect",
+      "name": "Weld defect",
+      "description": "A fabrication or repair weld flaw (undercut, porosity, lack of fusion).",
+      "components": [
+        "welds",
+        "nozzles"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 577 (welding inspection); API 510"
+    },
+    {
+      "key": "erosion",
+      "name": "Erosion / erosion-corrosion",
+      "description": "Metal loss where the flow impinges.",
+      "components": [
+        "nozzles",
+        "internals",
+        "shell"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: erosion / erosion-corrosion"
+    },
+    {
+      "key": "deformation",
+      "name": "Deformation or bulging",
+      "description": "Dents, bulges or out-of-roundness of the shell or heads.",
+      "components": [
+        "shell",
+        "heads",
+        "supports"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 579-1 / ASME FFS-1: dents, gouges and shell distortion"
+    },
+    {
+      "key": "lining-damage",
+      "name": "Lining or refractory damage",
+      "description": "Cracked, spalled or disbonded internal lining or refractory.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 572: linings and refractory",
+      "components": [
+        "internals",
+        "shell"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating failure, rated by degree of rusting and blistering.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 4628; ISO 12944"
+    },
+    {
+      "key": "insulation-damage",
+      "name": "Insulation or cladding damage",
+      "description": "Damaged or open cladding letting water in.",
+      "components": [
+        "insulation"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 583"
+    },
+    {
+      "key": "support-degradation",
+      "name": "Support degradation",
+      "description": "Corroded or cracked skirt, saddles, legs or anchor bolts; fireproofing on the skirt.",
+      "components": [
+        "supports"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 572: supports, skirts and saddles"
+    },
+    {
+      "key": "relief-device",
+      "name": "Pressure relief device defect",
+      "description": "A relief valve or bursting disc missing its test, leaking or damaged.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 576",
+      "components": [
+        "relief"
+      ]
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Loss of containment, however small.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 510"
+    }
+  ],
+  "references": [
+    {
+      "code": "EN 13445",
+      "title": "Unfired pressure vessels"
+    },
+    {
+      "code": "API 510",
+      "title": "Pressure vessel inspection code"
+    },
+    {
+      "code": "PED 2014/68/EU",
+      "title": "Pressure Equipment Directive"
+    },
+    {
+      "code": "API 580 / API 581",
+      "title": "Risk-based inspection (widely used in European plants)"
+    },
+    {
+      "code": "API 579-1 / ASME FFS-1",
+      "title": "Fitness-for-service"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    },
+    {
+      "code": "API 571",
+      "title": "Damage mechanisms affecting fixed equipment in the refining industry",
+      "byDefault": false
+    },
+    {
+      "code": "API 572",
+      "title": "Inspection practices for pressure vessels",
+      "byDefault": false
+    },
+    {
+      "code": "API 576",
+      "title": "Inspection of pressure-relieving devices",
+      "byDefault": false
+    },
+    {
+      "code": "API 583",
+      "title": "Corrosion under insulation and fireproofing",
+      "byDefault": false
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 40,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them. Each defect class names the damage mechanism and the standard it is drawn from (its reference); the clauses, acceptance criteria and intervals are to be confirmed against licensed copies of the editions your contracts and regulators require.",
+  "inspectionTypes": [
+    {
+      "key": "external-inspection",
+      "title": "External inspection",
+      "summary": "The vessel's outside, supports, nozzles, insulation and coating, with thickness readings.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "internal-inspection",
+      "title": "Internal inspection",
+      "summary": "Opened and cleaned: walls, welds, internals and linings from inside.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "thickness-survey",
+      "title": "Thickness survey",
+      "summary": "Ultrasonic thickness readings at the vessel's condition monitoring locations (shell, heads, nozzles); a UT campaign of its own.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "external-inspection",
+      "title": "External inspection",
+      "source": "inspection",
+      "everyMonths": 60,
+      "basis": "Informed by API 510: the lesser of 5 years and the internal interval; national rules may ask for more.",
+      "draft": true,
+      "inspectionTypes": [
+        "external-inspection"
+      ]
+    },
+    {
+      "key": "internal-inspection",
+      "title": "Internal inspection",
+      "source": "inspection",
+      "everyMonths": 120,
+      "basis": "Informed by API 510: the lesser of 10 years and half the remaining life; or risk-based (API 580/581).",
+      "draft": true,
+      "inspectionTypes": [
+        "internal-inspection"
+      ]
+    }
+  ]
+}

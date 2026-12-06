@@ -1,0 +1,191 @@
+/* deepdive sign-in pages, scheme C · Control Room (as the app: frontend/src/styles/settings/_tokens.scss): neutral greys,
+   a dark brand panel, the logo's violet for the action and links; red only for errors, with an icon. Barlow / Barlow
+   Semi Condensed / JetBrains Mono, light and dark. */
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("../fonts/barlow-400.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("../fonts/barlow-500.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("../fonts/barlow-600.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url("../fonts/barlow-semi-condensed-600.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("../fonts/jetbrains-mono-500.woff2") format("woff2"); }
+
+:root {
+  --ui: "Barlow", system-ui, sans-serif;
+  --label: "Barlow Semi Condensed", "Barlow", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 4px;
+  /* light */
+  --bg: #EBEBEE; --graphite: #1C1D26; --graphite-ink: #E8E8EC; --graphite-muted: #A9AAB8;
+  --panel: #FAFAFB; --raise: #FFFFFF; --ink: #18181D; --muted: #55555F; --line: #CFCFD6;
+  --accent: #4F20F9; --accent-hover: #4318C8; --accent-ink: #FFFFFF; --sel: #ECE7FE;
+  --link: #4F20F9; --focus: #4F20F9;
+  --error: #B3261E; --error-bg: #F7E0DE; --ok: #2F7D4F; --ok-bg: #E3F1E8; --info-bg: #E2E2E6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121216; --graphite: #0B0B0E; --graphite-ink: #E8E8EC; --graphite-muted: #A0A0AA;
+    --panel: #1B1B21; --raise: #1B1B21; --ink: #E8E8EC; --muted: #A0A0AA; --line: #2E2E37;
+    --accent: #A68BFF; --accent-hover: #BBA6FF; --accent-ink: #121216; --sel: #262040;
+    --link: #A68BFF; --focus: #A68BFF;
+    --error: #F2675E; --error-bg: #3D1A18; --ok: #5CC08A; --ok-bg: #16301F; --info-bg: #232329;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+--bg: #121216; --graphite: #0B0B0E; --graphite-ink: #E8E8EC; --graphite-muted: #A0A0AA;
+  --panel: #1B1B21; --raise: #1B1B21; --ink: #E8E8EC; --muted: #A0A0AA; --line: #2E2E37;
+  --accent: #A68BFF; --accent-hover: #BBA6FF; --accent-ink: #121216; --sel: #262040;
+  --link: #A68BFF; --focus: #A68BFF;
+  --error: #F2675E; --error-bg: #3D1A18; --ok: #5CC08A; --ok-bg: #16301F; --info-bg: #232329;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body.dd-body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- frame: brand panel + the card ---------- */
+.dd-login { min-height: 100vh; display: grid; grid-template-columns: minmax(260px, 38%) minmax(0, 1fr); }
+.dd-brand { background: var(--graphite); color: var(--graphite-ink); display: flex; align-items: flex-end; padding: 48px;
+  border-right: 1px solid var(--line); position: relative; overflow: hidden; }
+.dd-brand::before { content: ""; position: absolute; left: 48px; top: 48px; width: 40px; height: 4px; background: linear-gradient(90deg, #4F20F9, #8C5FF6); }
+.dd-brand-inner { display: grid; gap: 6px; }
+.dd-wordmark { display: flex; align-items: center; gap: 14px; }
+.dd-word { height: 40px; width: auto; }
+.dd-tagline { font: 600 12px/1.4 var(--label); text-transform: uppercase; letter-spacing: .1em; color: var(--graphite-muted); max-width: 30ch; }
+.dd-by { font: 400 12px/1.4 var(--label); color: var(--graphite-muted); margin-top: 6px; }
+
+.dd-main { position: relative; display: grid; place-items: center; padding: 48px 16px; }
+.dd-card { width: 100%; max-width: 420px; background: var(--raise); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 32px; display: grid; gap: 20px; }
+.dd-card-header { display: grid; gap: 8px; }
+#kc-page-title { margin: 0; font: 600 26px/1.2 var(--ui); }
+.dd-required-note { margin: 0; font-size: 13px; color: var(--muted); }
+.required { color: var(--error); }
+
+.dd-mode { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--raise); color: var(--ink); }
+.dd-mode:hover { background: var(--panel); }
+
+@media (max-width: 760px) {
+  .dd-login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .dd-brand { padding: 14px 16px; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); }
+  .dd-brand::before { display: none; }
+  .dd-brand-inner { grid-auto-flow: column; align-items: baseline; gap: 14px; }
+  .dd-word { height: 26px; }
+  .dd-tagline { display: none; }
+  .dd-main { place-items: start center; padding: 24px 16px 40px; }
+  .dd-card { padding: 24px 20px; border: 0; background: transparent; }
+  .dd-mode { top: -46px; right: 16px; background: transparent; color: var(--graphite-ink); border-color: #3a3e42; }
+}
+
+/* ---------- the person being signed in (password page, reset) ---------- */
+.dd-username { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font: 500 14px/1.3 var(--mono); }
+.dd-username span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-username a { color: var(--muted); display: grid; place-items: center; }
+
+/* ---------- forms ---------- */
+#kc-content-wrapper { display: grid; gap: 18px; }
+form { display: grid; gap: 16px; margin: 0; }
+.dd-group { display: grid; gap: 6px; margin: 0; }
+.dd-row, .dd-input-wrap { display: grid; gap: 6px; }
+.dd-label-wrap { display: flex; gap: 4px; align-items: baseline; color: var(--error); }
+.dd-label, .dd-group > label, .dd-label-wrap label { font: 600 12px/1.2 var(--label); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.dd-input { width: 100%; height: 42px; padding: 0 12px; font: 400 15px var(--ui); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .15s ease, box-shadow .15s ease; }
+textarea.dd-input { height: auto; min-height: 84px; padding: 10px 12px; }
+select.dd-input { appearance: auto; }
+.dd-input:hover { border-color: var(--muted); }
+.dd-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--sel); }
+.dd-input[aria-invalid="true"] { border-color: var(--error); }
+.dd-input[readonly], .dd-input:disabled { color: var(--muted); background: var(--panel); }
+.dd-input-group { display: flex; }
+.dd-input-group .dd-input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dd-eye-btn { width: 44px; flex: none; display: grid; place-items: center; cursor: pointer; color: var(--muted); background: var(--bg);
+  border: 1px solid var(--line); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+.dd-eye-btn:hover { color: var(--ink); }
+.dd-field-error { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--error); }
+.dd-field-error::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 2px; background: currentColor;
+  -webkit-mask: var(--i-error) center / contain no-repeat; mask: var(--i-error) center / contain no-repeat; }
+.dd-help { font-size: 13px; color: var(--muted); }
+
+.dd-settings { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.checkbox label, .dd-check-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+/* ---------- buttons ---------- */
+.dd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 18px;
+  font: 600 15px var(--ui); border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+.dd-btn-primary { background: var(--accent); color: var(--accent-ink); }
+.dd-btn-primary:hover { background: var(--accent-hover); }
+.dd-btn-primary:disabled { opacity: .6; cursor: progress; }
+.dd-btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.dd-btn-ghost:hover { background: var(--panel); border-color: var(--muted); }
+.dd-btn-block { width: 100%; }
+.dd-buttons, #kc-form-buttons { display: grid; gap: 10px; }
+/* sign in: "Remember me" left, "Forgot password?" right */
+.dd-settings #kc-form-options { order: 0; }
+.dd-settings .dd-options-right { order: 1; margin-left: auto; }
+/* other forms: the submit full width, "Back to sign in" under it */
+.dd-group:not(.dd-settings):has(> #kc-form-options) { display: flex; flex-direction: column-reverse; gap: 14px; }
+#kc-form-options { font-size: 14px; text-align: center; }
+.dd-buttons input[type="submit"], .dd-buttons button[type="submit"], #kc-form-buttons input[type="submit"] { width: 100%; }
+/* what a page asks for, above its form (reset password) */
+#kc-content-wrapper:has(#kc-reset-password-form) > #kc-info { order: -1; border-top: 0; padding-top: 0; }
+
+/* ---------- messages ---------- */
+.dd-alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius); font-size: 14px;
+  border: 1px solid var(--line); background: var(--info-bg); }
+.dd-alert-error { border-color: var(--error); background: var(--error-bg); }
+.dd-alert-error .dd-icon { color: var(--error); }
+.dd-alert-success { border-color: var(--ok); background: var(--ok-bg); }
+.dd-alert-success .dd-icon { color: var(--ok); }
+.dd-alert-warning .dd-icon, .dd-alert-info .dd-icon { color: var(--ink); }
+.dd-alert .dd-icon { margin-top: 2px; }
+#instruction1, .instruction, #kc-info-message p { margin: 0; color: var(--muted); }
+#kc-info-message { display: grid; gap: 14px; }
+
+/* ---------- other ways in (Google, when the realm has it) ---------- */
+.dd-social { display: grid; gap: 12px; }
+.dd-social hr { display: none; }
+.dd-social h2 { margin: 0; display: flex; align-items: center; gap: 12px; font: 600 12px/1 var(--label); text-transform: uppercase;
+  letter-spacing: .1em; color: var(--muted); }
+.dd-social h2::before, .dd-social h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.dd-social-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dd-social-grid { grid-template-columns: 1fr 1fr; }
+.dd-idp-icon { display: none; }
+
+.dd-info { border-top: 1px solid var(--line); padding-top: 16px; font-size: 14px; color: var(--muted); }
+
+/* ---------- icons (drawn with masks so they follow the text colour) ---------- */
+:root {
+  --i-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --i-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2'/%3E%3C/svg%3E");
+  --i-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E");
+  --i-error: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 23 21H1z M11 9v6h2V9z M11 17v2h2v-2z' fill='%23000' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --i-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+  --i-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22z M11 10v8h2v-8z M11 6v2h2V6z' fill='%23000' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --i-mode: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 0 0-16z' fill='%23000' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+.dd-icon { display: inline-block; flex: none; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.dd-icon-eye { --i: var(--i-eye); }
+.dd-icon-eye-off { --i: var(--i-eye-off); }
+.dd-icon-back { --i: var(--i-back); width: 16px; height: 16px; }
+.dd-icon-error, .dd-icon-warning { --i: var(--i-error); }
+.dd-icon-ok { --i: var(--i-ok); }
+.dd-icon-info { --i: var(--i-info); }
+.dd-icon-mode { --i: var(--i-mode); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) { .dd-icon { background: CanvasText; } .dd-btn-primary { border-color: ButtonText; } }
+
+/* the terms step */
+.dd-terms p { margin: 0 0 10px; }
+.dd-actions { margin: 4px 0 18px; padding-left: 20px; color: var(--ink); }
+#kc-info-message .dd-btn { margin-top: 4px; }

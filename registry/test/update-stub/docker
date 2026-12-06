@@ -1,0 +1,14 @@
+#!/bin/bash
+# a stand-in for docker in the update/rollback checks: enough for backup and restore to make and read real files
+a="$*"
+case "$a" in
+  *string_agg*) echo "${FAKE_DONE:-0001-baseline}"; exit 0 ;;
+  *pg_database_size*) echo "${FAKE_DB_BYTES:-1000000}"; exit 0 ;;
+  *"pg_dump"*) echo "dump of ${a##* }"; exit 0 ;;
+  *"du -sk"*) echo "${FAKE_FILES_KB:-1000} /d"; exit 0 ;;
+esac
+if [[ "$a" == run* ]] && [[ "$a" == *"-czf /backup/"* ]]; then
+  for x in "$@"; do case "$x" in *:/backup) host="${x%:/backup}";; esac; done
+  f="${a##*-czf /backup/}"; f="${f%% *}"; echo "files" | gzip > "$host/$f"; exit 0
+fi
+exit 0

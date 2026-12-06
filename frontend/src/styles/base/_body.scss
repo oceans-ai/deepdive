@@ -1,0 +1,12 @@
+body {
+  overflow-x: hidden;   // colours and type: theme/_base.scss
+}
+
+dashboard {
+  height: 100vh;
+  display: block;
+
+  > main {
+    height: 100%;
+  }
+}

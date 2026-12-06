@@ -1,0 +1,82 @@
+{
+  "key": "pv-iea-t13",
+  "title": "IEA-PVPS T13-10:2018 guidance",
+  "method": "pv-iea-t13",
+  "template": false,
+  "source": "IEA-PVPS T13-10:2018, Review on Infrared and Electroluminescence Imaging for PV Field Applications, §2.2.2 and §2.3.4",
+  "licence": "Freely available report of the IEA PVPS programme; values used as published.",
+  "summary": "Starting values for PV thermography: real differences from 2.5 K, natural gradients up to 8 K, heated cells 10-20 K (monitor), hot spots above 20 K (replace), activated bypass diodes (replace), warm modules (check wiring).",
+  "settings": {
+    "minIrradiance": 600,
+    "nominalIrradiance": 1000,
+    "projectToNominal": true,
+    "assumedIrradiance": null,
+    "minDeltaT": 2.5,
+    "naturalGradient": 8,
+    "maxAbnormalShare": 0.1,
+    "maxWind": null,
+    "referenceJump": 3,
+    "rules": {
+      "cell": {
+        "class": "hot-spot",
+        "bands": [
+          {
+            "min": 10,
+            "action": "monitor",
+            "level": 1
+          },
+          {
+            "min": 20,
+            "action": "replace",
+            "level": 3
+          }
+        ]
+      },
+      "abnormality": {
+        "class": "hot-spot",
+        "bands": [
+          {
+            "min": 10,
+            "action": "monitor",
+            "level": 1
+          },
+          {
+            "min": 20,
+            "action": "replace",
+            "level": 3
+          }
+        ]
+      },
+      "substring": {
+        "class": "bypass-diode",
+        "bands": [
+          {
+            "min": 2.5,
+            "action": "replace-diode",
+            "level": 2
+          }
+        ]
+      },
+      "module": {
+        "class": "module-offline",
+        "bands": [
+          {
+            "min": 2.5,
+            "action": "check-wiring",
+            "level": 2
+          }
+        ]
+      },
+      "string": {
+        "class": "module-offline",
+        "bands": [
+          {
+            "min": 2.5,
+            "action": "check-wiring",
+            "level": 2
+          }
+        ]
+      }
+    }
+  }
+}

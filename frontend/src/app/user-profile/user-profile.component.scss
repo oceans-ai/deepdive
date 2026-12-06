@@ -1,0 +1,200 @@
+$primary: var(--dd-primary);
+$text: var(--dd-ink-2);
+$border: var(--dd-line);
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 1200px;
+}
+
+.profile-aside {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-summary {
+  text-align: center;
+  padding: 24px 20px;
+}
+
+.avatar {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 12px;
+  padding: 0;
+  border: 1px solid $border;
+  border-radius: 50%;
+  background: var(--dd-primary-soft);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  &:focus-visible { outline: 2px solid $primary; outline-offset: 2px; }
+}
+.avatar__initials { font-size: 2.2rem; font-weight: 600; color: $primary; }
+.avatar__camera {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  line-height: 34px;
+  border-radius: 50%;
+  background: $primary;
+  color: #fff;
+}
+
+.profile-summary__name { font-size: 1.1rem; font-weight: 600; color: var(--dd-ink); }
+.profile-summary__meta { font-size: 0.85rem; color: $text; margin-top: 2px; }
+
+.checklist {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid $border;
+  text-align: left;
+  /* TODO(mdc-migration): The following rule targets internal classes of progress-bar that may no longer apply for the MDC version. */
+  mat-progress-bar { margin: 8px 0 10px; border-radius: 4px; }
+}
+.checklist__head { font-size: 0.8rem; font-weight: 600; color: $text; }
+.checklist__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  font-size: 0.85rem;
+  color: var(--dd-ink);
+  cursor: pointer;
+  text-align: left;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--dd-ink-3); }
+  &.done { color: $text; text-decoration: line-through; mat-icon { color: var(--dd-ok); } }
+  &:hover:not(.done) { color: $primary; }
+}
+
+.section-nav {
+  display: flex;
+  flex-direction: column;
+  background: var(--dd-surface);
+  border: 1px solid $border;
+  border-radius: 6px;
+  overflow: hidden;
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: none;
+    font-size: 0.88rem;
+    color: $text;
+    text-align: left;
+    cursor: pointer;
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
+    &:hover { background: var(--dd-primary-soft); }
+    &.active { border-left-color: $primary; color: $primary; font-weight: 600; background: var(--dd-primary-soft); }
+  }
+}
+
+.profile-sections { display: flex; flex-direction: column; gap: 20px; }
+
+.profile-card {
+  padding: 24px 28px;
+  scroll-margin-top: 16px;
+  h2 { font-size: 1.05rem; font-weight: 600; margin: 0; color: var(--dd-ink); }
+  h3 { font-size: 0.9rem; font-weight: 600; margin: 16px 0 8px; color: var(--dd-ink); }
+  mat-label { font-size: 0.82rem; color: $text; }
+  .mat-mdc-form-field { width: 100%; }
+}
+.profile-card__lead { font-size: 0.85rem; color: $text; margin: 4px 0 18px; }
+.profile-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.save-button {
+  background: var(--dd-primary);
+  color: var(--dd-on-primary);
+  border-radius: var(--dd-radius-sm);
+  min-width: 96px;
+  &[disabled] { background: var(--dd-raised); color: var(--dd-ink-3); }
+}
+
+.industry-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.industry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-radius: var(--dd-radius);
+  background: var(--dd-primary-soft);
+  color: $primary;
+  font-size: 0.85rem;
+  font-weight: 500;
+  button {
+    display: flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: $primary;
+    cursor: pointer;
+    mat-icon { font-size: 16px; width: 16px; height: 16px; }
+    &:hover { background: color-mix(in srgb, var(--dd-primary) 15%, transparent); }
+  }
+}
+.empty-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--dd-critical);
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+.add-industry { max-width: 320px; }
+
+.billing { margin-top: 8px; }
+
+.pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  & + .pref { border-top: 1px solid $border; }
+}
+.pref__label { font-size: 0.9rem; color: var(--dd-ink); font-weight: 500; }
+.pref__hint { font-size: 0.8rem; color: $text; }
+
+.field-note { font-size: 0.75rem; color: $text; margin: 4px 0 8px; }
+.mismatch { color: var(--dd-critical); }
+
+/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version. */
+.mat-button-toggle-checked.activeToggle {
+  color: $primary;
+  font-weight: 600;
+}
+
+.deleteIndustryDialog p { font-size: 1rem; color: var(--dd-ink); }
+
+@media (max-width: 900px) {
+  .profile-layout { grid-template-columns: 1fr; }
+  .profile-aside { position: static; }
+  .section-nav { display: none; }
+  .profile-card { padding: 20px 16px; }
+}
+
+.asset-chip { text-decoration: none; padding: 4px 14px; }

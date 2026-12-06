@@ -1,0 +1,475 @@
+{
+  "key": "offshore-substation",
+  "title": "Offshore substation",
+  "industry": "Renewables",
+  "assetClasses": [
+    "offshore-substation"
+  ],
+  "summary": "Topside, jacket and electrical systems of an offshore substation platform.",
+  "components": [
+    {
+      "key": "topside",
+      "name": "Topside",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "decks",
+      "name": "Decks and gratings",
+      "parent": "topside",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "helideck",
+      "name": "Helideck",
+      "parent": "topside",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "cranes",
+      "name": "Cranes and lifting",
+      "parent": "topside",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Load test"
+        }
+      ]
+    },
+    {
+      "key": "electrical",
+      "name": "Electrical systems",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "transformers",
+      "name": "Transformers",
+      "parent": "electrical",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Oil temperature",
+          "unit": "°C"
+        },
+        {
+          "type": "timeseries",
+          "name": "Dissolved gas",
+          "unit": "ppm"
+        }
+      ]
+    },
+    {
+      "key": "switchgear",
+      "name": "Switchgear (HV/MV)",
+      "parent": "electrical",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Partial discharge",
+          "unit": "pC"
+        }
+      ]
+    },
+    {
+      "key": "cables",
+      "name": "Export and array cables, hang-offs",
+      "parent": "electrical",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "substructure",
+      "name": "Substructure",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "jacket",
+      "name": "Jacket legs and braces",
+      "parent": "substructure",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Cathodic protection potential",
+          "unit": "mV vs Ag/AgCl"
+        }
+      ]
+    },
+    {
+      "key": "nodes",
+      "name": "Welded nodes",
+      "parent": "substructure",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "splash-zone",
+      "name": "Splash zone",
+      "parent": "substructure",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "boat-landing",
+      "name": "Boat landing and access",
+      "parent": "substructure",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "j-tubes",
+      "name": "J-tubes",
+      "parent": "substructure",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "anodes",
+      "name": "Anodes",
+      "parent": "substructure",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Anode survey"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Metal loss or rust on structural or topside steel.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating degradation; rate rusting, blistering, cracking and flaking with ISO 4628 grades in the notes.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "crack",
+      "name": "Crack",
+      "description": "Cracks in welds, nodes or structural members.",
+      "components": [
+        "jacket",
+        "nodes",
+        "decks",
+        "cranes"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "anode-depletion",
+      "name": "Anode depletion",
+      "description": "Anodes consumed or detached.",
+      "components": [
+        "anodes",
+        "jacket"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Fouling thickness above design allowance.",
+      "components": [
+        "jacket",
+        "nodes",
+        "splash-zone",
+        "j-tubes",
+        "boat-landing"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "deformation",
+      "name": "Deformation or impact damage",
+      "description": "Dents, bent members, impact from vessels or dropped objects.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "oil-leak",
+      "name": "Oil leak",
+      "description": "Leaks from transformers, hydraulics or cranes.",
+      "components": [
+        "transformers",
+        "cranes"
+      ],
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "electrical-hotspot",
+      "name": "Electrical hot spot",
+      "description": "Abnormal heating found by thermography.",
+      "components": [
+        "transformers",
+        "switchgear",
+        "cables"
+      ],
+      "methods": [
+        "thermal"
+      ]
+    },
+    {
+      "key": "missing-damaged-item",
+      "name": "Missing or damaged item",
+      "description": "Missing gratings, handrails, fixings or signage.",
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "DNV-ST-0145",
+      "title": "Offshore substations"
+    },
+    {
+      "code": "DNV-RP-0416",
+      "title": "Corrosion protection for wind turbines"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "topside-visual",
+      "title": "Topside visual inspection",
+      "summary": "Decks, structure, coating, equipment and safety items above water.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "thermal-electrical",
+      "title": "Thermal survey of electrical equipment",
+      "summary": "Switchgear, transformers and cable terminations under load, with a thermal camera.",
+      "methods": [
+        "thermal",
+        "visual"
+      ],
+      "data": [
+        "thermal",
+        "rgb"
+      ]
+    },
+    {
+      "key": "rov-foundation",
+      "title": "ROV foundation inspection",
+      "summary": "Jacket or monopile below water, cathodic protection, scour and cable entries.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb",
+        "video"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "topside-visual",
+      "title": "Topside visual inspection",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by DNV-ST-0145 (offshore substations); yearly is common.",
+      "draft": true,
+      "inspectionTypes": [
+        "topside-visual"
+      ]
+    },
+    {
+      "key": "thermal-electrical",
+      "title": "Thermal survey of electrical equipment",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice for HV equipment under load; yearly.",
+      "draft": true,
+      "inspectionTypes": [
+        "thermal-electrical"
+      ]
+    },
+    {
+      "key": "rov-foundation",
+      "title": "Foundation below water (ROV)",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by DNV-RP-0416 (corrosion protection) and DNV-ST-0145: risk-based, commonly 1 to 5 years.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-foundation"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "key": "cpPotential",
+      "limit": -800,
+      "warn": -850,
+      "basis": "Informed by DNV-RP-B401 and ISO 15589-2: steel in seawater is protected at −800 mV vs Ag/AgCl or more negative; warn at −850 mV.",
+      "draft": true
+    },
+    {
+      "key": "wallThickness",
+      "limit": 80,
+      "warn": 90,
+      "basis": "Screening only: 80 % of nominal (warn at 90 %). Set each tag's minimum required thickness (informed by fitness-for-service assessment, API 579-1 / DNV-RP-F101).",
+      "draft": true,
+      "relativeTo": "nominal"
+    },
+    {
+      "key": "metalLoss",
+      "limit": 20,
+      "warn": 10,
+      "basis": "Screening only: 20 % metal loss (warn at 10 %); corroded pipe and members are assessed case by case (informed by DNV-RP-F101 and API 579-1).",
+      "draft": true
+    },
+    {
+      "key": "marineGrowth",
+      "limit": 100,
+      "warn": 75,
+      "basis": "Set to the structure's design marine growth allowance (informed by ISO 19901-9 and DNV-RP-C205); 100 mm is a placeholder.",
+      "draft": true
+    }
+  ]
+}

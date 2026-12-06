@@ -1,0 +1,103 @@
+
+.table-curved {
+  border-collapse: separate;
+  margin-bottom: 0;
+}
+.table-curved {
+  border: none;
+  border-radius: 8px;
+}
+.table-curved td, .table-curved th {
+  border-left: none;
+  border-top: none;
+}
+.table-curved th {
+  border-top: none;
+}
+.table-curved th:first-child {
+  border-radius: 8px 0 0 0;
+}
+.table-curved th:last-child {
+  border-radius: 0 8px 0 0;
+}
+.table-curved th:only-child{
+  border-radius: 8px 8px 0 0;
+}
+.table-curved tr:last-child td:first-child {
+  border-radius: 0 0 0 8px;
+}
+.table-curved tr:last-child td:last-child {
+  border-radius: 0 0 8px 0;
+}
+
+.tag-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.tag-header .title {
+  font-size: 1.45rem;
+  font-weight: normal;
+}
+
+//.mat-form-field-flex:has(> .panel-small) {
+//  padding: 5px;
+//}
+
+/*TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+::ng-deep .panel-small .mat-form-field-flex{
+  padding: 5px!important;
+  font-size: 1rem;
+}
+
+.icon-display {
+  transform: scale(0.75);
+}
+
+.side-arrow{
+  background: var(--dd-raised);
+  cursor: pointer;
+  position: absolute;
+  cursor: pointer;
+}
+.ml-10{
+  margin-left:10px;
+}
+.tag-scroll{
+	overflow-y: auto;max-height: calc(100vh - 220px); width: 100%;
+  }
+
+  button.isActive{
+    background: var(--dd-primary)  !important;
+    color: #FFF;
+  }
+  .search{
+    padding: 5px 5px !important;
+    border-radius: 5px;
+    min-width: auto;
+    margin: 3px;
+    border: 1px solid var(--dd-surface);
+    height: 35px;
+  }
+  .levels{
+    justify-content: center;
+  }
+  .sensitivity-labels {
+    height: 15px;
+    width: 15px;
+    border-radius: 50%;
+    margin-right: 3px;
+    margin-top: 10px;
+  }
+.profile-banner { font-size: 0.82rem; color: var(--dd-ink); background: var(--dd-primary-soft); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+.standing { display: inline-block; margin-left: 8px; font-size: 0.7rem; font-weight: 600; border-radius: 9px; padding: 1px 8px; vertical-align: middle; }
+.standing--standard { background: var(--dd-primary-soft); color: var(--dd-primary-hover); }
+.standing--open { background: var(--dd-watch-soft); color: var(--dd-watch); }
+.standing--accepted { background: var(--dd-ok-soft); color: var(--dd-ok); }
+.standing--merged { background: var(--dd-primary-soft); color: var(--dd-primary-hover); }
+.standing--rejected, .standing--local { background: var(--dd-raised); color: var(--dd-ink-2); }
+
+.method { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 0.82rem; color: var(--dd-primary-hover); white-space: nowrap; }
+.method mat-icon { font-size: 15px; width: 15px; height: 15px; }

@@ -1,0 +1,19 @@
+{
+  "name": "dd-model-viewer",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "deepdive 3D viewer web component: streams OGC 3D Tiles (1.0/1.1) and glTF/GLB with level of detail",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "3d-tiles-renderer": "0.5.3",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "vite": "8.3.4"
+  }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D bake-off bench</title>
+  <style>html, body { margin: 0; height: 100%; } dd-model-viewer { position: absolute; inset: 0; }</style>
+</head>
+<body>
+  <!-- Loads ?src=<tileset.json or .glb> into the viewer; bench.py drives it and reads window.bench -->
+  <dd-model-viewer id="v"></dd-model-viewer>
+  <script type="module">
+    import './viewer3d/dd-model-viewer.js';
+    const v = document.getElementById('v');
+    const params = new URLSearchParams(location.search);
+    window.bench = { loaded: false, error: null };
+    v.addEventListener('model-loaded', e => { window.bench.loaded = true; window.bench.bounds = e.detail.bounds; });
+    v.addEventListener('model-error', e => { window.bench.error = e.detail.message; });
+    if (params.get('quality')) { v.setAttribute('quality', params.get('quality')); }
+    if (params.get('token')) { v.setAttribute('token', params.get('token')); }
+    v.setAttribute('src', params.get('src'));
+    window.viewer = v;
+  </script>
+</body>
+</html>

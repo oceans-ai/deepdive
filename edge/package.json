@@ -1,0 +1,22 @@
+{
+  "name": "deepdive-edge",
+  "version": "0.2.0",
+  "description": "deepdive Edge: reads a plant's systems (read-only) and sends the readings out to deepdive, buffering while the link is down",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@peculiar/x509": "^1.14.3",
+    "mqtt": "^5.16.1",
+    "mssql": "^11.0.1",
+    "mysql2": "^3.11.5",
+    "node-opcua-certificate-manager": "^2.187.35",
+    "node-opcua-client": "^2.188.1",
+    "pg": "^8.13.1"
+  }
+}

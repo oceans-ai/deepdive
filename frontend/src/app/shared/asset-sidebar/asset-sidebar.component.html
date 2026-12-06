@@ -1,0 +1,176 @@
+@if (collapseMenu != 'hide') {
+  <div (click)="toggleMenu()" [style.left]="!isMenu ? '250px' : '0px'" class="collapse-menu"
+    >
+    <mat-icon>{{!isMenu ? 'arrow_left' : 'arrow_right'}}</mat-icon>
+  </div>
+}
+
+@if (collapseMenu == 'hide') {
+  <div matTooltip="Close asset panel" (click)="close()" class="asset-close">
+    <mat-icon>close</mat-icon>
+  </div>
+}
+
+<div [hidden]="isMenu" class="grid-contaner h-100  w-250">
+  <div style="position:fixed" class="grid-x h-100 w-250">
+    <div style="height: calc(100vh - 60px);" class="cell scroller">
+      <div [ngStyle]="{'background-color': bgColor }" class="h-100 project-sidebar scroller">
+        <mat-tab-group class="mat-two-tabs" [selectedIndex]="uiService.assetSelectedTabIndex"
+          (selectedTabChange)="selectTab($event)" (click)="cancelClickEvent($event);">
+
+          @if (uiService.defaultView =='campaigns') {
+            <mat-tab label="CAMPAIGNS">
+              <ng-template mat-tab-label>
+                <span>CAMPAIGNS <span class="number">({{uiService.campaigns.length}})</span></span> <mat-icon
+                style="font-size: 14px;" (click)="toggleCampaignView()" [matTooltip]="!uiService.campaignAssetView ? 'toggle client-asset view' : 'toggle client-company-asset view'">{{
+              uiService.campaignAssetView ? 'arrow_upward': 'arrow_downward'}}</mat-icon>
+            </ng-template>
+            <ng-container [ngTemplateOutlet]="campaignOuter"></ng-container>
+          </mat-tab>
+        }
+        @if (uiService.defaultView =='assets') {
+          <mat-tab label="ASSETS">
+            <ng-template mat-tab-label>
+              <span>ASSETS <span class="number">({{assets.length}})</span></span>
+            </ng-template>
+            <ng-container [ngTemplateOutlet]="assetsOuter"></ng-container>
+          </mat-tab>
+        }
+        <mat-tab label="PROJECTS">
+          <ng-template mat-tab-label>
+            <span>PROJECTS <span class="number">({{projects.length}})</span></span>
+          </ng-template>
+          <ng-container [ngTemplateOutlet]="projectOuter"></ng-container>
+        </mat-tab>
+
+      </mat-tab-group>
+      <!-- Template for Assets in left menu -->
+      <ng-template #assetsOuter>
+        @for (node of uiService.assetsNodes; track node) {
+          @if (node.children.length) {
+            <p [class.node-active]="node.id== uiService.selectedAssetNode.parent?.id"
+              class="company-title" (click)="toggleAssetNode(node)">
+              <mat-icon> {{node.expand ? 'arrow_drop_down' : 'arrow_right'}}</mat-icon>
+              <span [style.color]="node.id== uiService.selectedAssetNode.parent?.id ? 'var(--dd-primary)' : 'var(--dd-ink)'">
+                {{node.name}}
+              </span>
+            </p>
+          }
+          @if (node.expand) {
+            <div [class.node-active]="node.id == uiService.selectedAssetNode.parent?.id" class="asset-title"
+              >
+              @for (child of node.children; track child) {
+                <p class="word-wrap" matTooltip="{{child.name}}"
+                  [class.child-active]="child.id== uiService.selectedAssetNode.child?.id"
+                  (click)="handleAssetsClick(node,child);">
+                  {{child.name}}
+                </p>
+              }
+            </div>
+          }
+        }
+      </ng-template>
+
+      <!-- Template for Projects in left menu -->
+      <ng-template #projectOuter>
+        @for (node of uiService.projectNodes; track node) {
+          <p [class.node-active]="node.id== uiService.selectedProjectNode.parent?.id" class="company-title"
+            (click)="toggleNode(node)">
+            @if (node.id !='All') {
+              <mat-icon> {{node.expand ? 'arrow_drop_down' : 'arrow_right'}}</mat-icon>
+            }
+            <span [style.color]="node.id== uiService.selectedProjectNode.parent?.id ? 'var(--dd-primary)' : 'var(--dd-ink)'">
+              {{node.name}}
+            </span>
+          </p>
+          @if (node.expand) {
+            <div [class.node-active]="node.id== uiService.selectedProjectNode.parent?.id" class="asset-title"
+              >
+              @for (child of node.children; track child) {
+                <p [class.child-active]="node.id== uiService.selectedProjectNode.parent?.id && child.id== uiService.selectedProjectNode.child?.id"
+                  (click)="handleProjectClick(node,child);">
+                  {{child.name}}
+                </p>
+              }
+            </div>
+          }
+        }
+
+      </ng-template>
+
+      <ng-template #campaignOuter>
+        @if (uiService.campaignAssetView) {
+          <div>
+            @for (campaign of uiService.campaigns; track campaign) {
+              @if (campaign.assets.length) {
+                <p (click)="toggleCampaignNode(campaign)" class="company-title d-flex">
+                  <mat-icon> {{campaign.expand ? 'arrow_drop_down' :
+                  'arrow_right'}}</mat-icon>
+                <span style="flex-direction: column;" class="d-flex" matTooltip="{{getCompanyName(campaign) + ' ['+campaign.campaignName+'
+                ]'}}">
+                    <span> {{getCompanyName(campaign)}}
+                    </span>
+                    <span class="campaign-name"> ({{campaign.campaignName}})</span>
+                  </span>
+                </p>
+              }
+              @if (campaign.expand) {
+                <div class="asset-title"
+                  [class.node-active]="campaign.id == uiService.selectedCampaignNode.company?.id">
+                  @for (assetId of campaign.assets; track assetId) {
+                    <p class="word-wrap" (click)="handleCampaignClick(campaign,assetId);"
+                      [class.child-active]="campaign.id == uiService.selectedCampaignNode.company?.id && assetId == uiService.selectedCampaignNode.asset">
+                      {{getAssetName(assetId)}}
+                    </p>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+        @if (!uiService.campaignAssetView) {
+          <div>
+            @for (company of uiService.groupByCompanyView | keyvalue; track company) {
+              <div class="company-title campaigns">
+                <p (click)="toggleCampaignNode(company.value)">
+                  <mat-icon>{{company.value.expand ? 'arrow_drop_down' :
+                  'arrow_right' }}</mat-icon>
+                  <span>
+                    {{getCompanyName(company.value.companyId)}}
+                  </span>
+                </p>
+                @for (campaign of company.value.campaigns; track campaign) {
+                  <div class="campaign-node-title"
+                    [class.node-active]="campaign.campaignName == uiService.selectedCampaignCompany.campaign?.campaignName">
+                    @if (company.value.expand) {
+                      <p (click)="eventTarget($event,company,campaign,null)" class="word-wrap">
+                        <mat-icon id="icon"> {{campaign.expand ? 'arrow_drop_down' :
+                        'arrow_right'}}</mat-icon>
+                        <span class="campaign-name">
+                          {{campaign.campaignName}}
+                        </span>
+                      </p>
+                    }
+                    @if (campaign.expand && company.value.expand) {
+                      <div>
+                        @for (assetId of campaign.assets; track assetId) {
+                          <p  (click)="handleCompanyAssetClick(company.value,campaign,assetId)" class="word-wrap"
+                            [class.child-active]="campaign.campaignName == uiService.selectedCampaignCompany.campaign?.campaignName  && assetId == uiService.selectedCampaignCompany.asset">
+                            <span>
+                            {{getAssetName(assetId)}}</span>
+                          </p>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </ng-template>
+
+    </div>
+  </div>
+</div>
+</div>

@@ -1,0 +1,121 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+.project-name {
+  font-weight: bold;
+}
+.text-added {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  font-size: 14px;
+  color: #ffffff;
+  padding: 0 5px;
+  background-color: rgba(0, 0, 0, .5);
+}
+
+.img-placeholder.embed-responsive-item{
+  border: 8px solid var(--dd-surface);
+  overflow: hidden;
+}
+.img-checkbox {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
+mat-checkbox.img-checkbox .mat-checkbox-background {
+  border: 2px solid var(--dd-surface);
+  border-radius: 50%;
+}
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
+mat-checkbox.img-checkbox.mat-checkbox-checked .mat-checkbox-background {
+  background-color: var(--dd-surface) !important;
+}
+/* TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version. */
+mat-checkbox.img-checkbox.mat-checkbox-checked .mat-checkbox-background svg{
+  fill: #000 !important;
+}
+.tag-option {
+  cursor: pointer;
+    text-align: left;
+    height: auto;
+    color: var(--dd-ink-2);
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 14px;
+    padding: 5px 15px;
+    border-bottom: solid 1px var(--dd-line);
+    border-radius: 0;
+}
+
+.tag-option.active, .tag-option:hover {
+  background: var(--dd-primary-soft);
+  border-radius: 0;
+  color: var(--dd-ink-2);
+}
+.help-title{
+  text-align: center;
+  font-weight: 400;
+  padding: 0px;
+  font-size: 14px;
+  margin: 0px;
+  width:100%
+}
+
+.tab{
+	border-bottom: solid 1px var(--dd-line-strong);
+    background: transparent;
+    padding: 10px;
+    font-weight: 500;
+    font-size: 13px;
+    color: rgba(0, 0, 0, 0.87);
+    text-transform: capitalize;
+    text-align: center;
+    width: 50%;
+    border-width: 0 0 1px;
+ }
+ .tab_active{
+  background: var(--dd-surface);  
+  border-bottom: solid 2px var(--dd-primary) !important;
+  color: var(--dd-primary);
+ }
+.two-coloumn-card{
+ padding: 0;
+ box-shadow: none;
+ border-right: 1px solid var(--dd-line);
+ border-radius: 0px  !important;
+ max-width: 240px;
+ width: 100%;
+}
+
+.folder-item:hover, .folder-item:focus, .folder-item.active {
+  color: var(--dd-ink-2);
+  background: var(--dd-primary-soft);
+}
+.folder-item {
+  padding: 11px 15px;
+  color: var(--dd-ink-2);
+  font-size: 14px;
+  font-weight: 400;
+  border-radius: 0;
+  border: 0;
+}
+.link-folder{
+  text-decoration: underline;
+  color: var(--dd-primary);
+  cursor: pointer;
+
+}
+.vid-icon{
+  position: absolute;
+    color: #e3e3e3;
+    top: 50%;
+    background-image: linear-gradient(to top, rgba(0, 0, 0, 0), rgba(0, 0, 0, .65));
+    font-size: 2rem;
+    left: 45%;
+}

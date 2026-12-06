@@ -1,0 +1,30 @@
+.mat-tree {
+  background: none;
+}
+
+.mat-tree-node.mat-tree-node {
+  min-height: 40px;
+  font-size: 1rem;
+  color: var(--dd-ink-2);
+  display: block;
+
+  .node-bg {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    white-space: nowrap;
+
+    &.is-active {
+      color: var(--dd-primary);
+      background: var(--dd-raised);
+      border-radius: 4px;
+    }
+  }
+
+  [mattreenodetoggle] {
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    margin-right: 5px;
+  }
+}

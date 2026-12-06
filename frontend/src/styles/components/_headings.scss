@@ -1,0 +1,257 @@
+.headings {
+	// the older screens' page band, in the look of the newer ones (.ws-bar): a surface with a hairline under it
+	color: var(--dd-ink);
+	background: var(--dd-surface);
+	border-bottom: 1px solid var(--dd-line);
+	display: flex;
+	align-items: center;
+	height:auto;
+	min-height: 56px;
+	.title {
+		font-family: var(--dd-font-display);
+		font-size: 1.3rem;
+		font-weight: 700;
+		color: var(--dd-ink);
+		width: auto;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: normal;
+		text-align: left;
+		padding-left: 15px;
+	}
+	.image {
+		height: 30px;
+		cursor: pointer;
+	
+}
+}
+
+
+.sub-headings{
+	color: var(--dd-ink);
+	background: var(--dd-raised);
+	border-bottom: 1px solid var(--dd-line);
+	display: flex;
+	align-items: center;
+	height:50px;
+	.title {
+		font-size: 14px;
+		font-weight: 700;
+		width: auto;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		text-align: left;
+		padding-left: 15px;
+	}
+
+}
+
+.header-spinner-button {
+		/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version. */
+		.mat-button-disabled{
+			pointer-events: none;
+			opacity: 0.5;
+			background: var(--dd-surface)  !important;
+		}
+		
+	  }
+
+.header-spinner-button {
+	button{
+	    height: 45px;
+		background: var(--dd-surface);
+		color: var(--dd-primary);
+		padding-left: 10px !important;
+		padding-right: 10px !important;
+		border-radius: 10px 10px !important;
+	}
+	}
+
+
+
+.header-button {
+	line-height: normal;
+	height: 36px;
+	background: var(--dd-surface);
+	color: var(--dd-primary);
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+	font-size: 12px;
+	box-shadow: none  !important;
+    border-radius: var(--dd-radius-sm) !important;
+		img {
+			height: 16px;
+		}
+	
+	}
+	.header-flat-button{
+		line-height: normal !important;
+		height: 40px;
+		background: transparent;
+		color: white;
+		border: 1px solid white !important;
+		border-radius: 5px
+			img {
+				height: 18px;
+			}
+			.mat-mdc-progress-spinner circle, .mat-mdc-progress-spinner circle {
+				stroke: #FFF !important;
+			}
+		
+	}
+	.header-flat-button:disabled,
+	.header-button[disabled] {
+		pointer-events: none;
+		background: var(--dd-raised)  !important;
+	  }
+
+	.header-button:disabled,
+	.header-button[disabled] {
+		pointer-events: none;
+		background: var(--dd-raised)  !important;
+	  }
+	.dark{
+		background-color:#0F172A !important;;
+		color:#FFFFFF !important;;
+	  }
+
+	  .dark:disabled,
+	  .dark[disabled] {
+		  pointer-events: none;
+		  opacity: 0.7;
+		  border: none;
+		  background: var(--dd-raised)  !important;
+		}
+	  .header-project-select{
+	    height: auto;
+       line-height: 1;
+		width: 200px;
+		border-radius: 5px;
+		background-color: var(--dd-surface);
+		height: 40px;
+	  }
+	  .header-project-select.mat-mdc-form-field.mat-form-field.mat-form-field:not(.default-styles) .mat-form-field-flex {
+		background: var(--dd-surface);
+		border: 0px none;
+		padding: 10px;
+		border-radius: 5px;
+		align-items: center;
+		height: 40px;
+	}
+	/* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version. */
+	.header-project-select .mat-select-value {
+		font-size: 14px;
+		line-height: 18px;;
+	}
+	  .side-right{
+		position: relative;
+		align-items: center;
+		right:0px;
+		color:#FFF
+	  }
+.summary{
+	flex-direction: column;
+	margin-left: 10px;
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+.v-line{
+border-left: 1px solid var(--dd-surface);
+ margin-left: 5px;
+}
+
+.no-border-button{
+	border: none  !important;
+	box-shadow: none !important;
+	  background: transparent !important;
+  }
+
+  .bg{
+	background-color: var(--dd-bg);
+  }
+
+  .popup-header{
+    background: #0F172A;
+    color: #FFF;
+    padding: 10px;
+	align-items: center;
+	p{
+		font-weight: 700;
+font-size: 16px;
+		margin:0;
+	}
+	button{
+		height: 40px;
+		line-height: 2!important;
+		box-shadow: none;
+	}
+    
+	.side-right{
+		position: absolute;
+		align-items: center;
+		right:0px;
+		color:#FFF
+	  }
+}
+.br-5{
+	border: 1px solid white;
+    padding: 6px;
+    border-radius: 5px;
+}
+.headings .mat-mdc-button {
+    padding: 0 10px;
+    border-radius: 5px;
+    min-width: auto;
+    margin: 0 5px;
+}
+.headings .mat-mdc-button svg {
+    width: 20px;
+}
+
+.headings .mat-mdc-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dd-primary) !important; /* Default: Blue background */
+    color: #fff !important; /* Default: White text */
+    transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+.headings .mat-mdc-button img {
+    filter: brightness(0) invert(1); /* Default: Makes black images white */
+    transition: filter 0.3s ease-in-out;
+}
+
+.headings .mat-mdc-button:hover {
+    background: var(--dd-surface) !important; /* Hover: White background */
+    color: var(--dd-primary) !important; /* Hover: Blue text */
+}
+
+.headings .mat-mdc-button:hover img {
+    filter: brightness(0) invert(32%) sepia(95%) saturate(2000%) hue-rotate(235deg);
+    /* tints the image violet (an <img> can't take the token) */
+}
+.headings .mat-mdc-button:hover path {
+    fill: var(--dd-primary);
+}
+
+::ng-deep .loader{
+	.mat-mdc-progress-spinner circle, .mat-mdc-progress-spinner circle {
+	 stroke: #FFF !important;
+ }
+ }
+ .header-spinner-button.btn-save .mat-mdc-button {
+    min-width: auto;
+    padding: 2px 30px !important;
+    width: auto;
+    border-radius: var(--dd-radius-sm) !important;
+    height: auto !important;
+}
+
+// buttons on the band: outlined, the band's main action filled (as on .ws-bar)
+.headings button.mat-mdc-button-base:not(.mat-mdc-icon-button), .headings a.mat-mdc-button-base:not(.mat-mdc-icon-button) {
+	background: var(--dd-surface) !important; color: var(--dd-primary) !important;
+	border: 1px solid var(--dd-line-strong) !important; border-radius: var(--dd-radius-sm) !important; font-weight: 600;
+}
+.headings .mat-icon { color: var(--dd-ink-2); }

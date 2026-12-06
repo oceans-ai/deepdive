@@ -1,0 +1,182 @@
+.mat-mdc-form-field.mat-form-field.mat-form-field.default-styles .mat-form-field-flex {
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
+
+.mat-mdc-form-field.mat-form-field.mat-form-field:not(.default-styles) {
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-wrapper.mat-form-field-wrapper {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-underline {
+    display: none;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-flex {
+    background: var(--dd-surface);
+   border :1px solid var(--dd-line-strong);
+   padding: 6px 15px;
+    border-radius: 3px;
+    align-items: center;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version.*/
+  .mat-select-value{padding: 4px 0px;    font-size: 14px;}
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-prefix,
+  .mat-form-field-suffix {
+    line-height: 0;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-infix {
+    padding: 0;
+    border: 0;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  input.mat-input-element,
+  .mat-form-field-label-wrapper,
+  .mat-form-field-label {
+    height: 26px;
+   // line-height: 26px;
+  }
+
+  .mat-mdc-input-element {
+    margin-top: 0;
+    font-size: 14px;
+
+    @include input-placeholder {
+      color: var(--dd-ink-3) !important;
+      -webkit-text-fill-color: #cad2d5 !important;
+    }
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-label-wrapper,
+  .mat-form-field-label {
+    padding-top: 0;
+    top: -20px !important;
+    left: -8px !important;
+    transform: none !important;
+    font-size: 1rem;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-label-wrapper {
+    overflow: visible;
+  }
+
+  .mat-mdc-form-field-error {
+    text-align: center;
+  }
+}
+
+.mat-mdc-form-field:not(.default-styles).mat-form-field-appearance-outline.mat-form-field-appearance-outline {
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-wrapper {
+    padding: 0;
+    margin: 0;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-outline {
+    top: 0;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-flex.mat-form-field-flex {
+    padding: 12px 0;
+    box-shadow: none;
+    background: var(--dd-raised);
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version.*/
+  .mat-select-arrow-wrapper {
+    transform: none;
+    padding-right: 10px;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version.*/
+  .mat-select-arrow {
+    color: var(--dd-primary);
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version.*/
+  .mat-select-value {
+    padding-left: 16px;
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-outline-thick {
+    color: var(--dd-ink);
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-outline-start,
+  .mat-form-field-outline-end,
+  .mat-form-field-outline-gap {
+    border-width: 1.3px;
+    border-color: var(--dd-primary);
+  }
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+  .mat-form-field-outline-thick {
+    /* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
+    .mat-form-field-outline-start,
+    .mat-form-field-outline-end,
+    .mat-form-field-outline-gap {
+      border-width: 1.3px;
+      border-color: var(--dd-primary-hover);
+    }
+  }
+}
+.was-validated .form-control:invalid:focus, .form-control.is-invalid:focus {
+  box-shadow: none !important;
+}
+.form-control:focus {
+  background-color: var(--dd-surface) !important;
+  border-color: var(--dd-line);
+  outline: 0;
+  box-shadow: none !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option {
+  font-size: 14px;
+  line-height: 2em !important;
+  border-bottom: solid 1px var(--dd-line-strong);
+}
+/* TODO(mdc-migration): The following rule targets internal classes of option that may no longer apply for the MDC version.*/
+.mat-option-text{font-size: 13px;}
+.mat-mdc-select-panel .mat-mdc-option.mat-selected:not(.mat-mdc-option-multiple) {
+  background: var(--dd-primary-soft);
+}
+/* TODO(mdc-migration): The following rule targets internal classes of option that may no longer apply for the MDC version.*/
+.mat-primary .mat-mdc-option.mat-selected:not(.mat-option-disabled) {
+  color: var(--dd-ink);
+}
+
+// ---- the same looks on Material's newer (MDC) form fields; the rules above target the older component's classes ----
+// fill fields (and fields without an appearance): a white box with a light grey border, no underline
+.mat-mdc-form-field.mat-form-field-appearance-fill:not(.default-styles) {
+  .mdc-text-field--filled,
+  .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+    background-color: var(--dd-surface);
+    border: 1px solid var(--dd-line-strong);
+    border-radius: 3px;
+  }
+  .mdc-text-field--filled.mdc-text-field--disabled { background-color: var(--dd-raised); }
+  .mdc-line-ripple, .mat-mdc-form-field-focus-overlay { display: none; }
+  .mat-mdc-form-field-infix { padding-top: 8px; padding-bottom: 8px; min-height: 0; }
+  .mat-mdc-input-element, .mat-mdc-select { font-size: 14px; }
+  .mat-mdc-input-element {
+    @include input-placeholder {
+      color: var(--dd-ink-3) !important;
+      -webkit-text-fill-color: #cad2d5 !important;
+    }
+  }
+}
+// outline fields: grey with the brand blue outline
+.mat-mdc-form-field.mat-form-field-appearance-outline:not(.default-styles) {
+  .mat-mdc-text-field-wrapper { background: var(--dd-raised); border-radius: 4px; }
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing { border-color: var(--dd-primary) !important; border-width: 1.3px !important; }
+  &.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing { border-color: var(--dd-primary-hover) !important; }
+  }
+  .mat-mdc-select-arrow { color: var(--dd-primary); }
+  .mat-mdc-input-element, .mat-mdc-select { font-size: 14px; }
+}

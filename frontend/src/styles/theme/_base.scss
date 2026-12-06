@@ -1,0 +1,81 @@
+// The deepdive look's base (after Bootstrap, so its reboot doesn't win): the bundled fonts (no font CDN, so it works on
+// customers' own servers), the page's colours from the tokens (settings/_tokens.scss), headings, links and focus.
+
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow/700.css';
+@import '@fontsource/barlow/400-italic.css';
+@import '@fontsource/barlow-semi-condensed/500.css';
+@import '@fontsource/barlow-semi-condensed/600.css';
+@import '@fontsource/barlow-semi-condensed/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+// Material's icon fonts, bundled too (filled and outlined, as the app uses)
+@import 'material-icons/iconfont/filled.css';
+@import 'material-icons/iconfont/outlined.css';
+
+html, body {
+  background: var(--dd-bg);
+  color: var(--dd-ink);
+  font-family: var(--dd-font);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+body { overflow-x: hidden; }
+
+h1, h2, h3, h4, h5, h6,
+.mat-mdc-dialog-title {
+  font-family: var(--dd-font-display);
+  color: var(--dd-ink);
+  letter-spacing: .005em;
+}
+
+a { color: var(--dd-primary); }
+a:hover { color: var(--dd-primary-hover); }
+
+code, kbd, pre, samp, .mono { font-family: var(--dd-font-mono); }
+code { color: var(--dd-ink); }   // Bootstrap gives it a pink of its own
+
+::selection { background: var(--dd-primary-soft); color: var(--dd-ink); }
+
+:focus-visible { outline: 2px solid var(--dd-primary); outline-offset: 2px; }
+
+hr { border-color: var(--dd-line); opacity: 1; }
+
+// Bootstrap's own surfaces and text follow the tokens
+.text-muted { color: var(--dd-ink-2) !important; }
+.border, .border-top, .border-bottom, .border-left, .border-right { border-color: var(--dd-line) !important; }
+.bg-white { background-color: var(--dd-surface) !important; }
+.bg-light { background-color: var(--dd-raised) !important; }
+.table { color: var(--dd-ink); }
+.table td, .table th { border-color: var(--dd-line); }
+.form-control {
+  background-color: var(--dd-surface);
+  color: var(--dd-ink);
+  border-color: var(--dd-line-strong);
+  &:focus { background-color: var(--dd-surface) !important; color: var(--dd-ink); border-color: var(--dd-primary); }
+  &::placeholder { color: var(--dd-ink-3); }
+}
+.dropdown-menu { background-color: var(--dd-surface); border-color: var(--dd-line); color: var(--dd-ink); }
+
+// scrollbars in the page's colours
+* { scrollbar-color: var(--dd-line-strong) transparent; }
+
+// status, for findings and readings (never the brand violet)
+.dd-status { font-family: var(--dd-font-display); font-weight: 700; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 2px; border: 1px solid currentColor; white-space: nowrap; }
+.dd-status--ok { color: var(--dd-ok); }
+.dd-status--watch { color: var(--dd-watch); }
+.dd-status--serious { color: var(--dd-serious); }
+.dd-status--critical { color: var(--dd-critical); background: var(--dd-critical-soft); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+// the logo for the ground it sits on: the gradient wordmark on light, the white one (violet "ai") on dark
+.dd-on-dark { display: none !important; }
+:root[data-theme="dark"] { .dd-on-light { display: none !important; } .dd-on-dark { display: revert !important; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { .dd-on-light { display: none !important; } .dd-on-dark { display: revert !important; } }
+}

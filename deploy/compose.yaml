@@ -1,0 +1,374 @@
+# deepdive on one machine (docs/INSTALL.md). Its settings and generated secrets are in .env beside this file
+# (deploy/make-env.sh writes it; `deepdive install` runs that). Everything is reached at one address (web: the
+# Caddyfile); only the web server's ports, and the deepdive Edge gateways' port, are open to the network. Operators'
+# own tools listen on the machine itself only: Keycloak's admin console (127.0.0.1:8180), the outbox (127.0.0.1:8026).
+#
+#   docker compose -f deploy/compose.yaml up -d --build
+#
+# Optional parts, by profile (COMPOSE_PROFILES in .env): outbox (emails kept on the machine when no mail server is
+# set), ai (the built-in detector and trainer), llm (the self-hosted language model), photogrammetry (3D models from
+# photos). With an NVIDIA GPU add compose.gpu.yaml.
+name: deepdive
+
+x-restart: &restart
+  restart: unless-stopped
+  # logs kept small and rotated (security review G12): at most 5 files of 10 MB a part
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-s3: &s3
+  S3_ENDPOINT: http://files:8333
+  S3_PUBLIC_ENDPOINT: ${PUBLIC_URL}            # browsers fetch files by signed links at the installation's address
+  S3_BUCKET: deepdive
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+  S3_SECRET_KEY: ${S3_SECRET_KEY}
+
+# where the services find the file store; each service's own key is set below (security review A9: not the platform's)
+x-s3-place: &s3-place
+  S3_ENDPOINT: http://files:8333
+  S3_PUBLIC_ENDPOINT: ${PUBLIC_URL}
+  S3_BUCKET: deepdive
+  S3_ACCESS_KEY: ""
+  S3_SECRET_KEY: ""
+
+x-service: &service
+  <<: *restart
+  # a processing service holds no privileges it doesn't need (security review A9): no Linux capabilities, no gaining any
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment: &service-env
+    SERVICE_SECRET: ${SERVICE_SECRET}          # the API signs its calls to the services with it (functions/src/api/services.ts)
+    <<: *s3-place
+
+x-platform-env: &platform-env
+  DEEPDIVE_VERSION: ${DEEPDIVE_VERSION:-local}  # what the About page and /v1/version say (functions/src/version.ts)
+  DEEPDIVE_SOURCE_URL: ${DEEPDIVE_SOURCE_URL:-}  # where this installation's source can be had (the About page)
+  DEEPDIVE_GPU_NAME: ${DEEPDIVE_GPU_NAME:-}      # the GPU the installer found, and its memory per GPU in MB (the language model's sizes)
+  DEEPDIVE_GPU_MB: ${DEEPDIVE_GPU_MB:-}
+  APP_URL: ${PUBLIC_URL}
+  API_PUBLIC_URL: ${PUBLIC_URL}
+  PUBLIC_API_URL: ${PUBLIC_URL}
+  DATABASE_URL: postgres://deepdive:${POSTGRES_PASSWORD}@postgres:5432/deepdive
+  # sign-in: tokens from the installation's Keycloak, checked against its keys inside the network
+  OIDC_ISSUER: ${PUBLIC_URL}/sign-in/realms/deepdive
+  OIDC_JWKS_URL: http://keycloak:8080/sign-in/realms/deepdive/protocol/openid-connect/certs
+  OIDC_AUDIENCE: deepdive-app
+  KEYCLOAK_ADMIN_URL: http://keycloak:8080/sign-in
+  KEYCLOAK_REALM: deepdive
+  KEYCLOAK_ADMIN_CLIENT_ID: deepdive-api
+  KEYCLOAK_ADMIN_CLIENT_SECRET: ${API_CLIENT_SECRET}
+  INVITE_TICKET_SECRET: ${INVITE_TICKET_SECRET}
+  SETUP_CODE: ${SETUP_CODE}                    # the first run's code (/setup)
+  SERVICE_SECRET: ${SERVICE_SECRET}
+  SECRETS_KEY: ${SECRETS_KEY}                  # seals stored keys (functions/src/secret-box.ts)
+  TRUST_PROXY: loopback,uniquelocal            # callers' addresses through the web server (rate limits, allowed networks)
+  # the bundled services, inside the network (no hosted fallbacks)
+  REPORT_SERVICE_URL: http://reports:5001
+  THERMAL_MAP_URL: http://thermal:5003/temperature_map/
+  PLANT_LAYOUT_URL: http://plant-layout:5006/
+  DOCUMENTS_URL: http://documents:5020/
+  MODEL_TILER_URL: http://model-tiler:5012
+  PHOTOGRAMMETRY_URL: http://photogrammetry:5016
+  AI_DETECTOR_URL: http://ai-detector:5017
+  AI_TRAINER_URL: http://ai-trainer:5018
+  LLM_URL: http://llm:5019/v1
+  PLATFORM_API_URL: http://api:5014           # how the services call the API back
+  # deepdive Edge gateways: mutual TLS with the installation's own CA (docs/EDGE.md)
+  GATEWAY_MTLS_PORT: "5443"
+  GATEWAY_MTLS_URL: https://${PUBLIC_HOST}:${GATEWAY_PORT:-5443}
+  GATEWAY_TLS_HOSTS: ${PUBLIC_HOST},api
+  # its emails (invitations, alerts, reports); Keycloak's too (keycloak-setup)
+  SMTP_HOST: ${SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_SECURE: ${SMTP_SECURE:-}
+  MAIL_FROM: ${MAIL_FROM}
+  <<: *s3
+
+services:
+  web:
+    <<: *restart
+    build:
+      context: ../frontend
+      dockerfile: ../deploy/web/Dockerfile
+      additional_contexts:
+        caddyfile: ./web
+        viewer3d: ../viewer3d
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/web:${DEEPDIVE_VERSION:-local}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]                # ports 80 and 443, nothing else
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DEEPDIVE_SITE: ${DEEPDIVE_SITE}
+      DEEPDIVE_TLS: ${DEEPDIVE_TLS:-}
+      DEEPDIVE_HSTS: ${DEEPDIVE_HSTS:-}              # https installs: browsers keep to https (make-env.sh)
+      PUBLIC_URL: ${PUBLIC_URL}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy-data:/data                       # certificates
+    depends_on: [api, keycloak]
+
+  postgres:
+    <<: *restart
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: deepdive
+      POSTGRES_USER: deepdive
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-keycloak.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deepdive -d deepdive"]
+      interval: 5s
+      retries: 30
+
+  files:
+    <<: *restart
+    image: chrislusf/seaweedfs:3.80
+    entrypoint: ["/bin/sh", "/start.sh"]
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_SECRET_THERMAL: ${S3_SECRET_THERMAL:-}
+      S3_SECRET_PLANT_LAYOUT: ${S3_SECRET_PLANT_LAYOUT:-}
+      S3_SECRET_DOCUMENTS: ${S3_SECRET_DOCUMENTS:-}
+      S3_SECRET_MODEL_TILER: ${S3_SECRET_MODEL_TILER:-}
+      S3_SECRET_PHOTOGRAMMETRY: ${S3_SECRET_PHOTOGRAMMETRY:-}
+    volumes:
+      - files-data:/data
+      - ./files/start.sh:/start.sh:ro
+
+  keycloak:
+    <<: *restart
+    build:
+      context: ../dev/keycloak
+      dockerfile: ../../deploy/keycloak/Dockerfile
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/keycloak:${DEEPDIVE_VERSION:-local}
+    environment:
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: deepdive
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: ${PUBLIC_URL}/sign-in             # the issuer browsers and the API agree on
+      KC_HOSTNAME_ADMIN: http://localhost:${KEYCLOAK_ADMIN_PORT:-8180}/sign-in
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"        # the API reaches it at keycloak:8080 inside the network
+      KC_HTTP_ENABLED: "true"                        # behind the web server, which holds the certificate
+      KC_PROXY_HEADERS: xforwarded
+      DD_INVITE_SECRET: ${INVITE_TICKET_SECRET}
+    ports:
+      - "127.0.0.1:${KEYCLOAK_ADMIN_PORT:-8180}:8080"   # the admin console, on this machine only
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  keycloak-setup:                              # the realm made and brought up to date (dev/keycloak/update_realm.py), then exits
+    image: python:3.11-slim
+    command: ["python", "/kc/update_realm.py"]
+    volumes:
+      - ../dev/keycloak/update_realm.py:/kc/update_realm.py:ro
+      - ../dev/keycloak/deepdive-realm.json:/kc/deepdive-realm.json:ro
+    environment:
+      KC_URL: http://keycloak:8080/sign-in
+      KC_ADMIN_USER: admin
+      KC_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      CREATE_REALM: "1"
+      DEMO_COMPANY: "0"
+      APP_URL: ${PUBLIC_URL}
+      API_CLIENT_SECRET: ${API_CLIENT_SECRET}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      MAIL_FROM: ${MAIL_FROM}
+    depends_on: [keycloak]
+
+  api:
+    <<: *restart
+    build:
+      context: ../functions
+      dockerfile: ../deploy/platform/Dockerfile
+      additional_contexts:
+        profiles: ../profiles
+    image: ${DEEPDIVE_PLATFORM_IMAGE:-deepdive/platform}:${DEEPDIVE_VERSION:-local}
+    environment:
+      <<: *platform-env
+      PORT: "5014"
+    ports:
+      - "${GATEWAY_PORT:-5443}:5443"               # deepdive Edge gateways (mutual TLS)
+    depends_on:
+      postgres:
+        condition: service_healthy
+      files:
+        condition: service_started
+
+  jobs:
+    <<: *restart
+    image: ${DEEPDIVE_PLATFORM_IMAGE:-deepdive/platform}:${DEEPDIVE_VERSION:-local}
+    command: ["node", "lib/jobs/worker.js"]
+    environment:
+      <<: *platform-env
+    depends_on: [api]
+
+  outbox:                                      # emails kept on the machine when no mail server is set: http://127.0.0.1:8026
+    <<: *restart
+    profiles: [outbox]
+    image: axllent/mailpit:v1.21.5
+    ports:
+      - "127.0.0.1:${OUTBOX_PORT:-8026}:8025"
+
+  # the bundled processing services, reached by the API and the worker inside the network
+  thermal:
+    <<: *service
+    build: ../services/thermal
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/thermal:${DEEPDIVE_VERSION:-local}
+    user: "10001:10001"                        # not root: it only reads its input and writes temporary files
+    environment:
+      <<: *service-env
+      PORT: "5003"
+      S3_ACCESS_KEY: deepdive-thermal              # its own key: only its folders (files/start.sh)
+      S3_SECRET_KEY: ${S3_SECRET_THERMAL}
+      HOME: /tmp
+
+  plant-layout:
+    <<: *service
+    build: ../services/plant-layout
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/plant-layout:${DEEPDIVE_VERSION:-local}
+    user: "10001:10001"                        # not root: it only reads its input and writes temporary files
+    mem_limit: ${PLANT_LAYOUT_MEMORY:-5g}
+    environment:
+      <<: *service-env
+      PORT: "5006"
+      S3_ACCESS_KEY: deepdive-plant-layout              # its own key: only its folders (files/start.sh)
+      S3_SECRET_KEY: ${S3_SECRET_PLANT_LAYOUT}
+      HOME: /tmp
+
+  documents:
+    <<: *service
+    build: ../services/documents
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/documents:${DEEPDIVE_VERSION:-local}
+    user: "10001:10001"                        # not root: it only reads its input and writes temporary files
+    mem_limit: ${DOCUMENTS_MEMORY:-2g}
+    environment:
+      <<: *service-env
+      PORT: "5020"
+      S3_ACCESS_KEY: deepdive-documents              # its own key: only its folders (files/start.sh)
+      S3_SECRET_KEY: ${S3_SECRET_DOCUMENTS}
+      HOME: /tmp
+
+  reports:                                     # HTML reports and daily reports to PDF (WeasyPrint)
+    <<: *service
+    build: ../services/reports
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/reports:${DEEPDIVE_VERSION:-local}
+    environment:
+      <<: *service-env
+      PORT: "5001"
+
+  model-tiler:
+    <<: *service
+    build: ../services/model-tiler
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/model-tiler:${DEEPDIVE_VERSION:-local}
+    mem_limit: ${MODEL_TILER_MEMORY:-4g}
+    environment:
+      <<: *service-env
+      PORT: "5012"
+      S3_ACCESS_KEY: deepdive-model-tiler              # its own key: only its folders (files/start.sh)
+      S3_SECRET_KEY: ${S3_SECRET_MODEL_TILER}
+      PUBLIC_URL: ${PUBLIC_URL}/tiler
+      DEFAULT_TILING_ENGINE: obj2tiles
+      ARCHIVE_CACHE_DIR: /cache/tilesets
+    volumes:
+      - tiler-cache:/cache
+
+  photogrammetry:
+    <<: *service
+    profiles: [photogrammetry]
+    build: ../services/photogrammetry
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/photogrammetry:${DEEPDIVE_VERSION:-local}
+    mem_limit: ${PHOTOGRAMMETRY_MEMORY:-6g}
+    environment:
+      <<: *service-env
+      PORT: "5016"
+      S3_ACCESS_KEY: deepdive-photogrammetry              # its own key: only its folders (files/start.sh)
+      S3_SECRET_KEY: ${S3_SECRET_PHOTOGRAMMETRY}
+      WORK_ROOT: /work
+    volumes:
+      - photogrammetry-work:/work
+
+  ai-detector:
+    <<: *service
+    profiles: [ai]
+    build: ../services/ai-detector
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/ai-detector:${DEEPDIVE_VERSION:-local}
+    mem_limit: ${AI_DETECTOR_MEMORY:-4g}
+    environment:
+      <<: *service-env
+      PORT: "5017"
+
+  ai-trainer:
+    <<: *service
+    profiles: [ai]
+    build: ../services/ai-trainer
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/ai-trainer:${DEEPDIVE_VERSION:-local}
+    mem_limit: ${AI_TRAINER_MEMORY:-6g}
+    shm_size: 2g
+    environment:
+      <<: *service-env
+      PORT: "5018"
+
+  llm:                                         # the self-hosted language model, chosen on the Operator page (docs/AI.md)
+    <<: *restart
+    security_opt: ["no-new-privileges:true"]
+    profiles: [llm]
+    build: ../services/llm
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/llm:${DEEPDIVE_VERSION:-local}
+    mem_limit: ${LLM_MEMORY:-12g}
+    shm_size: 2g
+    volumes:
+      - llm-models:/root/.cache/huggingface
+    environment: &llm-env
+      RUNTIME: vllm
+      PORT: "5019"
+      PLATFORM_API_URL: http://api:5014
+      SERVICE_SECRET: ${SERVICE_SECRET}
+      HF_TOKEN: ${HF_TOKEN:-}
+      LLM_CONTEXT: ${LLM_CONTEXT:-16384}
+      LLM_GPU_SHARE: ${LLM_GPU_SHARE:-0.85}
+      LLM_EXTRA_ARGS: ${LLM_EXTRA_ARGS:-}
+
+  # Apertus 1.5 (it reads images) on Swiss AI's own vLLM build, until standard vLLM supports it: the same launcher on
+  # that image, in the llm service's network (the address llm:5019), so only one of the two serves at a time (the other
+  # stays idle). An optional part of its own (./deepdive parts llm,llm-apertus15); its download is gated: HF_TOKEN of a
+  # Hugging Face account that accepted its terms.
+  llm-apertus15:
+    <<: *restart
+    security_opt: ["no-new-privileges:true"]
+    profiles: [llm-apertus15]
+    build:
+      context: ../services/llm
+      args:
+        VLLM_IMAGE: ghcr.io/swiss-ai/vllm_apertus_1.5_release:latest-amd64
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/llm-apertus15:${DEEPDIVE_VERSION:-local}
+    network_mode: "service:llm"
+    depends_on: [llm]
+    mem_limit: ${LLM_MEMORY:-12g}
+    shm_size: 2g
+    volumes:
+      - llm-models:/root/.cache/huggingface
+    environment:
+      <<: *llm-env
+      RUNTIME: apertus-1.5
+
+volumes:
+  db-data:
+  files-data:
+  caddy-data:
+  tiler-cache:
+  photogrammetry-work:
+  llm-models:

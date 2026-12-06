@@ -1,0 +1,574 @@
+{
+  "key": "process-piping",
+  "title": "Process piping",
+  "industry": "Oil and gas and process",
+  "assetClasses": [
+    "piping-system"
+  ],
+  "summary": "Lines, fittings, flanges, supports and small-bore connections of process piping; integrity rated in four levels.",
+  "components": [
+    {
+      "key": "lines",
+      "name": "Pipe lines and spools",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "bends",
+      "name": "Bends and elbows",
+      "parent": "lines",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "tees",
+      "name": "Tees and reducers",
+      "parent": "lines",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "injection-points",
+      "name": "Injection and mix points",
+      "parent": "lines",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "dead-legs",
+      "name": "Dead legs",
+      "parent": "lines",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "flanges",
+      "name": "Flanges and bolting",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "supports",
+      "name": "Supports and hangers",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "small-bore",
+      "name": "Small-bore connections",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Vibration",
+          "unit": "mm/s"
+        }
+      ]
+    },
+    {
+      "key": "insulation",
+      "name": "Insulation and cladding",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "valves",
+      "name": "Valves",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "events",
+          "name": "Valve service"
+        }
+      ]
+    },
+    {
+      "key": "soil-air",
+      "name": "Soil-to-air interfaces",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "mixing-points",
+      "name": "Mixing points",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "general-corrosion",
+      "name": "General corrosion / wall loss",
+      "description": "Uniform metal loss inside; record thickness at the CMLs.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 571: general (uniform) corrosion; API 570"
+    },
+    {
+      "key": "atmospheric-corrosion",
+      "name": "External (atmospheric) corrosion",
+      "description": "Rust and metal loss on the outside where the coating has failed.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: atmospheric corrosion; API 574",
+      "components": [
+        "lines",
+        "bends",
+        "tees",
+        "flanges",
+        "valves"
+      ]
+    },
+    {
+      "key": "pitting",
+      "name": "Pitting",
+      "description": "Localised metal loss; record pit depth and the remaining wall.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 571: pitting corrosion"
+    },
+    {
+      "key": "cui",
+      "name": "Corrosion under insulation (CUI)",
+      "description": "Corrosion of insulated pipe kept wet under the cladding.",
+      "components": [
+        "lines",
+        "bends",
+        "tees",
+        "insulation",
+        "dead-legs"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: corrosion under insulation; API 583"
+    },
+    {
+      "key": "support-corrosion",
+      "name": "Corrosion at supports",
+      "description": "Crevice corrosion where the pipe rests on its supports.",
+      "components": [
+        "supports",
+        "lines"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 570; API 574: corrosion at pipe supports"
+    },
+    {
+      "key": "soil-air-corrosion",
+      "name": "Soil-to-air interface corrosion",
+      "description": "Corrosion where the pipe enters the ground or concrete.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 570; API 574: soil-to-air interfaces",
+      "components": [
+        "soil-air"
+      ]
+    },
+    {
+      "key": "injection-point-corrosion",
+      "name": "Injection point corrosion",
+      "description": "Metal loss downstream of a chemical or water injection.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 570: injection points",
+      "components": [
+        "injection-points"
+      ]
+    },
+    {
+      "key": "dead-leg-corrosion",
+      "name": "Dead-leg corrosion",
+      "description": "Corrosion where flow stagnates.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 570: dead legs",
+      "components": [
+        "dead-legs"
+      ]
+    },
+    {
+      "key": "mixing-point-corrosion",
+      "name": "Mixing point corrosion",
+      "description": "Corrosion or thermal fatigue where streams of different temperature or composition meet.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 570: mixing points; API 571: thermal fatigue",
+      "components": [
+        "mixing-points",
+        "tees"
+      ]
+    },
+    {
+      "key": "erosion",
+      "name": "Erosion / erosion-corrosion",
+      "description": "Metal loss at bends, tees and after control valves.",
+      "components": [
+        "bends",
+        "tees",
+        "injection-points"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: erosion / erosion-corrosion"
+    },
+    {
+      "key": "wet-h2s",
+      "name": "Wet H₂S damage (blistering, HIC, SOHIC, SSC)",
+      "description": "Hydrogen blistering and cracking in sour service.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: wet H₂S damage; NACE MR0175 / ISO 15156",
+      "components": [
+        "lines",
+        "bends",
+        "tees"
+      ]
+    },
+    {
+      "key": "scc-chloride",
+      "name": "Chloride stress corrosion cracking",
+      "description": "Cracking of austenitic stainless pipe under chlorides (often under insulation).",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: chloride stress corrosion cracking",
+      "components": [
+        "lines",
+        "bends",
+        "small-bore"
+      ]
+    },
+    {
+      "key": "sulfidation",
+      "name": "Sulfidation (high-temperature sulfur corrosion)",
+      "description": "Thinning of hot carbon and low-alloy steel in sulfur-bearing streams.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 571: sulfidation; API RP 939-C",
+      "components": [
+        "lines",
+        "bends"
+      ]
+    },
+    {
+      "key": "mic",
+      "name": "Microbiologically influenced corrosion (MIC)",
+      "description": "Pitting under deposits in water and stagnant lines.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: microbiologically influenced corrosion",
+      "components": [
+        "lines",
+        "dead-legs"
+      ]
+    },
+    {
+      "key": "vibration-fatigue",
+      "name": "Vibration or fatigue",
+      "description": "Cracking of small-bore connections and welds from vibration.",
+      "components": [
+        "small-bore",
+        "supports",
+        "lines"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "Energy Institute AVIFF; API 571: vibration-induced fatigue"
+    },
+    {
+      "key": "flange-leak",
+      "name": "Flange leak or bolting defect",
+      "description": "Weeping joint, short or corroded bolts.",
+      "components": [
+        "flanges",
+        "valves"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 574; ASME PCC-1 (bolted flange joints)"
+    },
+    {
+      "key": "support-defect",
+      "name": "Support or hanger defect",
+      "description": "Missing, bottomed-out or broken support, spring or shoe.",
+      "components": [
+        "supports"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 574: supports"
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating failure, rated by degree of rusting and blistering.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 4628; ISO 12944"
+    },
+    {
+      "key": "insulation-damage",
+      "name": "Insulation or cladding damage",
+      "description": "Damaged or open cladding letting water in.",
+      "components": [
+        "insulation"
+      ],
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 583"
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Loss of containment, however small.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 570"
+    }
+  ],
+  "references": [
+    {
+      "code": "EN 13480",
+      "title": "Metallic industrial piping"
+    },
+    {
+      "code": "API 570",
+      "title": "Piping inspection code"
+    },
+    {
+      "code": "API 574",
+      "title": "Inspection practices for piping system components"
+    },
+    {
+      "code": "Energy Institute AVIFF",
+      "title": "Guidelines for the avoidance of vibration induced fatigue failure in process pipework"
+    },
+    {
+      "code": "PED 2014/68/EU",
+      "title": "Pressure Equipment Directive"
+    },
+    {
+      "code": "API 580 / API 581",
+      "title": "Risk-based inspection (widely used in European plants)"
+    },
+    {
+      "code": "API 579-1 / ASME FFS-1",
+      "title": "Fitness-for-service"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    },
+    {
+      "code": "API 571",
+      "title": "Damage mechanisms affecting fixed equipment in the refining industry",
+      "byDefault": false
+    },
+    {
+      "code": "API 583",
+      "title": "Corrosion under insulation and fireproofing",
+      "byDefault": false
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 40,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them. Each defect class names the damage mechanism and the standard it is drawn from (its reference); the clauses, acceptance criteria and intervals are to be confirmed against licensed copies of the editions your contracts and regulators require.",
+  "inspectionTypes": [
+    {
+      "key": "external-visual",
+      "title": "External visual inspection",
+      "summary": "Piping walked: corrosion, insulation, supports, leaks, vibration, small-bore connections.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "thickness-survey",
+      "title": "Thickness survey",
+      "summary": "Ultrasonic thickness readings at the circuit's condition monitoring locations.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "external-visual",
+      "title": "External visual inspection",
+      "source": "inspection",
+      "everyMonths": 60,
+      "basis": "Informed by API 570: class 2 piping every 5 years (class 1 more often).",
+      "draft": true,
+      "inspectionTypes": [
+        "external-visual"
+      ]
+    },
+    {
+      "key": "thickness-survey",
+      "title": "Thickness survey",
+      "source": "inspection",
+      "everyMonths": 120,
+      "basis": "Informed by API 570: class 2 piping every 10 years or half the remaining life, whichever is less.",
+      "draft": true,
+      "inspectionTypes": [
+        "thickness-survey"
+      ]
+    }
+  ]
+}

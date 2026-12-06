@@ -1,0 +1,90 @@
+.mat-mdc-raised-button,
+.mat-mdc-icon-button,
+.mat-mdc-outlined-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-fab,
+.mat-mdc-mini-fab {
+  font-size: 14px;
+}
+
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+.mat-mdc-unelevated-button {
+  padding: 0 30px !important;
+  line-height: normal;
+  // border-radius: 35px !important;
+}
+
+.mat-mdc-button {
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.mat-mdc-raised-button:not([class*="mat-elevation-z"]) {
+  box-shadow: none;
+}
+
+.mat-mdc-icon-button {
+  padding: 0 !important;
+
+  .mat-icon {
+    top: 0 !important;
+    padding-right: 0 !important;
+    font-size: 24px !important;
+  }
+}
+
+.btn-none {
+  border: 0;
+  padding: 0;
+  background: none;
+  outline: none;
+  color: inherit;
+}
+
+mat-icon {
+  line-height: 1;
+  stroke: currentColor;
+}
+
+.mat-mdc-menu-item {
+  font-size: 14px;
+  color: var(--dd-ink);
+  text-transform: uppercase;
+
+  .mat-icon-no-color,
+  .mat-mdc-menu-item-submenu-trigger::after {
+    color: var(--dd-ink);
+  }
+}
+
+.mat-mdc-menu-panel {
+  // border: 2px solid var(--dd-line);
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px 0px #000000 15%;
+}
+
+// the top bar's background work (shared/background-tasks.component.ts): wider than a menu's 280px, scrolling when long
+.mat-mdc-menu-panel.bt-menu {
+  max-width: min(400px, calc(100vw - 16px));
+  max-height: min(70vh, 640px);
+}
+
+.mat-mdc-button-base {
+  &.mat-basic {
+    color: var(--dd-ink);
+    text-transform: uppercase;
+  }
+}
+/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
+.mat-button-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.btn:focus, .btn.focus {
+  outline: 0;
+  box-shadow: none;
+}
+

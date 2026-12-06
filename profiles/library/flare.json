@@ -1,0 +1,430 @@
+{
+  "key": "flare",
+  "title": "Flare",
+  "industry": "Oil and gas and process",
+  "assetClasses": [
+    "flare"
+  ],
+  "summary": "Elevated flare stack or boom: tip, pilots, stack, derrick or guy wires and access; tip and pilots looked at while flaring, close up at shutdown.",
+  "components": [
+    {
+      "key": "tip",
+      "name": "Flare tip",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "pilots",
+      "name": "Pilots and ignition",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "seal",
+      "name": "Molecular or velocity seal",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "stack",
+      "name": "Stack (riser)",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        },
+        {
+          "type": "timeseries",
+          "name": "Wall thickness",
+          "unit": "mm"
+        }
+      ]
+    },
+    {
+      "key": "derrick",
+      "name": "Derrick or guy wires and anchors",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "platforms",
+      "name": "Platforms, ladders and handrails",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "aviation-lights",
+      "name": "Aviation obstruction lights",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "foundation",
+      "name": "Foundation and anchor bolts",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "knockout-drum",
+      "name": "Knockout drum and seal drum",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "tip-burnout",
+      "name": "Flare tip burn-back or thermal damage",
+      "description": "Burnt, warped or missing tip parts (often seen as heat on the tip in thermal images).",
+      "methods": [
+        "visual",
+        "thermal"
+      ],
+      "reference": "API 537: flare tips; API 571: oxidation",
+      "components": [
+        "tip"
+      ]
+    },
+    {
+      "key": "tip-cracking",
+      "name": "Flare tip cracking",
+      "description": "Cracks in the tip barrel, flame retention ring or windshield.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 537: flare tips; API 571: thermal fatigue",
+      "components": [
+        "tip"
+      ]
+    },
+    {
+      "key": "refractory-damage",
+      "name": "Refractory or windshield damage",
+      "description": "Missing or spalled refractory, damaged windshield.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 537",
+      "components": [
+        "tip"
+      ]
+    },
+    {
+      "key": "pilot-defect",
+      "name": "Pilot or ignition defect",
+      "description": "Pilot out, damaged pilot tip, failed thermocouple or ignition line.",
+      "methods": [
+        "visual",
+        "thermal"
+      ],
+      "reference": "API 537: pilots and ignition",
+      "components": [
+        "pilots"
+      ]
+    },
+    {
+      "key": "flame-impingement",
+      "name": "Flame impingement or smoking",
+      "description": "Flame wrapping onto the stack or structure, or a smoking flare.",
+      "methods": [
+        "visual",
+        "thermal"
+      ],
+      "reference": "API 537; API 521: flare performance",
+      "components": [
+        "tip",
+        "stack",
+        "derrick"
+      ]
+    },
+    {
+      "key": "stack-corrosion",
+      "name": "Stack corrosion",
+      "description": "External or internal metal loss of the stack; record thickness.",
+      "methods": [
+        "visual",
+        "xray"
+      ],
+      "reference": "API 571: atmospheric corrosion; API 537",
+      "components": [
+        "stack"
+      ]
+    },
+    {
+      "key": "structural-corrosion",
+      "name": "Structural corrosion",
+      "description": "Metal loss of the derrick members, bracing or connections.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: atmospheric corrosion; ISO 12944",
+      "components": [
+        "derrick",
+        "platforms"
+      ]
+    },
+    {
+      "key": "guy-wire-defect",
+      "name": "Guy wire or anchor defect",
+      "description": "Broken strands, corrosion, slack or wrong tension, corroded anchors.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 537: guyed structures",
+      "components": [
+        "derrick"
+      ]
+    },
+    {
+      "key": "bolting-defect",
+      "name": "Loose or corroded bolting",
+      "description": "Loose, missing or corroded bolts at flanges and structural connections.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 537",
+      "components": [
+        "stack",
+        "derrick",
+        "foundation"
+      ]
+    },
+    {
+      "key": "fatigue-cracking",
+      "name": "Fatigue cracking",
+      "description": "Cracks at welds and attachments from wind or flaring vibration.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: mechanical fatigue, vibration-induced fatigue",
+      "components": [
+        "stack",
+        "derrick"
+      ]
+    },
+    {
+      "key": "seal-defect",
+      "name": "Seal defect",
+      "description": "Damaged molecular or velocity seal, purge gas problems.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 537: seals",
+      "components": [
+        "seal"
+      ]
+    },
+    {
+      "key": "access-defect",
+      "name": "Platform, ladder or handrail defect",
+      "description": "Corroded, loose or missing grating, ladders or handrails.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 12944; EN 13306",
+      "components": [
+        "platforms"
+      ]
+    },
+    {
+      "key": "aviation-light-defect",
+      "name": "Aviation light defect",
+      "description": "Obstruction light out or damaged.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "National aviation rules (e.g. ICAO Annex 14)",
+      "components": [
+        "aviation-lights"
+      ]
+    },
+    {
+      "key": "foundation-defect",
+      "name": "Foundation defect",
+      "description": "Cracked or spalled concrete, corroded anchor bolts.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "EN 13306",
+      "components": [
+        "foundation"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating failure, rated by degree of rusting and blistering.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 4628; ISO 12944"
+    },
+    {
+      "key": "coating-discolouration",
+      "name": "Coating discolouration",
+      "description": "Coating faded, chalked or stained, or flash rust on an intact coat: the early stage before breakdown.",
+      "methods": [
+        "visual"
+      ],
+      "addOn": true
+    }
+  ],
+  "references": [
+    {
+      "code": "API 537",
+      "title": "Flare details for petroleum, petrochemical and natural gas industries"
+    },
+    {
+      "code": "API 521",
+      "title": "Pressure-relieving and depressuring systems"
+    },
+    {
+      "code": "API 571",
+      "title": "Damage mechanisms affecting fixed equipment in the refining industry"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 40,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them. Each defect class names the damage mechanism and the standard it is drawn from (its reference); the clauses, acceptance criteria and intervals are to be confirmed against licensed copies of the editions your contracts and regulators require.",
+  "inspectionTypes": [
+    {
+      "key": "flare-online",
+      "title": "Online flare survey (drone)",
+      "summary": "Tip, pilots, stack and structure while in service: visual and thermal by drone.",
+      "methods": [
+        "visual",
+        "thermal"
+      ],
+      "data": [
+        "rgb",
+        "thermal"
+      ]
+    },
+    {
+      "key": "flare-shutdown",
+      "title": "Shutdown inspection",
+      "summary": "Close visual and thickness readings with the flare out of service.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "flare-online",
+      "title": "Online flare survey",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice: a yearly online survey by drone; informed by API 537.",
+      "draft": true,
+      "inspectionTypes": [
+        "flare-online"
+      ]
+    },
+    {
+      "key": "flare-shutdown",
+      "title": "Shutdown inspection",
+      "source": "inspection",
+      "everyMonths": 60,
+      "basis": "Common practice: at each turnaround; set it to your turnaround cycle.",
+      "draft": true,
+      "inspectionTypes": [
+        "flare-shutdown"
+      ]
+    }
+  ]
+}

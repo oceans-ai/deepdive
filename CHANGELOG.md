@@ -1,0 +1,65 @@
+# Changes
+
+deepdive has one version for every edition (Community, Professional, Enterprise): `MAJOR.MINOR.PATCH`, with the edition
+named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; the About page, `/v1/version` and
+`./deepdive status` show it. Each change below says which editions have it.
+
+- MAJOR: a change an installation must prepare for (data moved, a setting renamed, something removed).
+- MINOR: new features, in any edition.
+- PATCH: fixes only.
+
+Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
+
+## 1.0.0 (draft: dated and VERSION set when it is tagged)
+
+The first release. Every edition installs with `./deepdive install` (Linux, or Windows through WSL2) and runs on the
+customer's own machines; docs/INSTALL.md has each edition's minimum infrastructure.
+
+### Community (free, AGPL-3.0)
+
+- **Inspection work:** assets, sites, clients, tags and CMLs; inspections, uploads and data sets; Review with
+  findings, comments and history; industry packs for solar, wind, offshore, oil & gas and process, and a generic one.
+- **Methods:** thermal and PV scans, the visual module scan, thickness / UT, 3D models and the viewer, photogrammetry
+  on your own hardware, the equipment register.
+- **AI:** the built-in first look, calibrated from your reviews; the checker for one kind of data; training
+  readiness; AI maturity levels; your own AI engines and language model.
+- **Reports:** HTML reports from templates, Word import of old reports, daily reports; sign, seal and verify.
+- **Assess:** condition, timeline and compare.
+- **People and sign-in:** roles by organisation, site, asset or inspection; guests; client sign-in; multi-factor
+  sign-in, sessions, service accounts.
+- **Weather** (daily), up to 5 sensors, the public API and SDKs, work-request webhooks.
+- One organisation per installation, with any number of clients.
+
+### Professional adds
+
+- Training your own detector (GPU), checkers for every kind of data, test sets, learning by itself, progression alerts.
+- Recommendations, approvals, maintenance, what was done, outcome learning.
+- Change requests and amendments; brand kits and co-branded reports; the standards assistant.
+- Company sign-in (SSO).
+- Hourly and licensed weather, after-event alerts, forecasts, exposure ranking.
+- 500 sensors, MQTT, operating states and alarm logs; the full event feed; higher API limits.
+- Extra organisations when the licence includes them.
+
+### Enterprise adds
+
+- SCIM, engagements, qualifications enforcement, handovers.
+- Audit log, allowed networks, data export, the "what changed" API, the highest limits.
+- Edge gateways (OPC UA, Sparkplug B, historians), no sensor limit; weather and wear.
+- Several organisations per installation.
+
+### Data conversions
+
+A new installation runs conversions 0001–0006 on its empty database in seconds. There is no earlier release to
+update from.
+
+### Known issues
+
+- **Industry profiles are starting points.** The packs' asset class profiles have not yet been reviewed by outside
+  experts: check classes and severity levels against your own procedures before relying on them (Admin › Standards
+  and profiles). Expected: updated profiles in a later minor release.
+- **Standards values are yours to enter.** deepdive ships no copies of standards (e.g. IEC TS 62446-3 thresholds):
+  values come from your organisation's licensed copy (Admin › Standards values). Not a fault; listed so nobody
+  expects them filled in.
+- **English only.** The app and help are in English.
+- **Thermal images:** radiometric JPEGs from DJI cameras (and those flyr reads) are read for temperatures; other
+  makers' formats may not be. Ask on GitHub if yours isn't.

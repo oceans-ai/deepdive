@@ -1,0 +1,5 @@
+@include scroller($fg: #5f6769);
+
+.scroller {
+  scroll-behavior: smooth;
+}

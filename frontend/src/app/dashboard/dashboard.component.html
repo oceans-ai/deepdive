@@ -1,0 +1,199 @@
+@if (signIn.user) {
+  <div class="grid-container full h-100">
+    <div class="grid-y h-100">
+      <div class="cell shrink">
+        <header class="dd-top" role="banner">
+          <button mat-icon-button class="dd-top__menu" [matMenuTriggerFor]="menu" aria-label="Menu">
+            <mat-icon>menu</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <a mat-menu-item routerLink="/dashboard/home"><mat-icon>home</mat-icon><span>Home</span></a>
+            @if (org.managesStandards) {
+              <a mat-menu-item routerLink="/dashboard/admin"><mat-icon>settings</mat-icon><span>Admin</span></a>
+            }
+            @if (isOperator) {
+              <a mat-menu-item routerLink="/operator"><mat-icon>dns</mat-icon><span>Operator</span></a>
+            }
+            <a mat-menu-item routerLink="/dashboard/user-profile"><mat-icon>person</mat-icon><span>Your profile</span></a>
+            <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon><span>Sign out</span></button>
+          </mat-menu>
+          <a class="dd-top__brand" routerLink="/dashboard" aria-label="deepdive, home">
+            <img class="dd-top__mark" src="assets/brand/deepdive-mark.svg" alt="">
+            <img class="dd-top__word" src="assets/brand/deepdive-wordmark-on-dark.svg" alt="deepdive">
+          </a>
+          <!-- always: whose product it is (About: version, edition, licences, source) -->
+          <a class="dd-top__by" routerLink="/about" data-part="brand-by" [matTooltip]="versionLine">by oceans.ai</a>
+          <nav class="dd-top__nav" aria-label="Main">
+            <a class="dd-top__link" routerLink="/dashboard/home" [class.is-active]="isWorkspaceRoute()" data-tour="home">Home</a>
+            @if (org.managesStandards) {
+              <span class="dd-top__sep" aria-hidden="true"></span>
+              <a class="dd-top__link dd-top__link--admin" routerLink="/dashboard/admin" routerLinkActive="is-active" data-tour="admin">
+                <mat-icon>settings</mat-icon><span>Admin</span>
+              </a>
+            }
+            @if (isOperator) {
+              <span class="dd-top__sep" aria-hidden="true"></span>
+              <a class="dd-top__link dd-top__link--admin" routerLink="/operator" routerLinkActive="is-active" data-nav="operator"
+                matTooltip="Running this installation: its check, support contact and organisations">
+                <mat-icon>dns</mat-icon><span>Operator</span>
+              </a>
+            }
+          </nav>
+          <div class="dd-top__tools">
+            <button mat-icon-button class="dd-top__tool" (click)="toggleTheme()" data-tour="theme"
+              [matTooltip]="theme.isDark ? 'Switch to light' : 'Switch to dark'" [attr.aria-label]="theme.isDark ? 'Switch to light' : 'Switch to dark'">
+              <mat-icon>{{ theme.isDark ? 'light_mode' : 'dark_mode' }}</mat-icon>
+            </button>
+              <div class="support ml-2" data-tour="help">
+                <div (click)="isShowSupportInfo = !isShowSupportInfo; isShowSupportInfo && loadSupport()" class="support__icon-wrap"
+                  [class.support__icon-wrap_active]="isShowSupportInfo">
+                  <div #clickIcon class="support__icon">
+                    ?
+                  </div>
+                </div>
+                @if (isShowSupportInfo) {
+                  <div class="support__info-block-wrap">
+                    <div class="support__info-block" #supportInfo>
+                      <h4 (click)="$event.stopPropagation();" class="support__info-block-title">Help</h4>
+                      <button type="button" class="support__info-block-link support__tour" (click)="isShowSupportInfo = false; help.open()" data-act="help-here">Help on this screen <small>(F1)</small></button>
+                      <a class="support__info-block-link" routerLink="/help" (click)="isShowSupportInfo = false" data-act="help-centre-open">Help centre: search all help</a>
+                      <h4 (click)="$event.stopPropagation();" class="support__info-block-title mt-2 pt-1">Support</h4>
+                      @if (support?.email) {
+                        @if (support.from === 'organisation') { <span class="support__info-block-note" data-support="from-org">{{ support.orgName || 'Your organisation' }}'s support</span> }
+                        <a class="support__info-block-link" [href]="'mailto:' + support.email" data-support="email">{{ support.name ? support.name + ' · ' : '' }}{{ support.email }}</a>
+                        @if (support.url) { <a class="support__info-block-link" [href]="support.url" target="_blank" rel="noopener" data-support="url">{{ support.url }}</a> }
+                      } @else {
+                        <span class="support__info-block-link" data-support="none">Ask your organisation's administrator.</span>
+                      }
+                      <button type="button" class="support__info-block-link support__tour" (click)="isShowSupportInfo = false; problems.open()" data-act="report-problem">Report a problem</button>
+                      <a class="support__info-block-link" routerLink="/about" (click)="isShowSupportInfo = false" data-act="about">About deepdive</a>
+                  </div>
+                </div>
+}
+              </div>
+              <app-background-tasks data-tour="tasks"></app-background-tasks>
+              <app-notifications-bell [legacy]="notifications" data-tour="bell"></app-notifications-bell>
+              @if (myOrgs.length > 1) {
+                <button mat-button class="dd-top__org" [matMenuTriggerFor]="orgMenu" data-act="switch-org" matTooltip="Switch organisation">
+                  <mat-icon>swap_horiz</mat-icon><span>{{ homeOrg?.name }}</span>
+                </button>
+                <mat-menu #orgMenu="matMenu">
+                  @for (o of myOrgs; track o.id) {
+                    <button mat-menu-item (click)="switchOrg(o.id)" [disabled]="o.home" [attr.data-org]="o.id">{{ o.name }}{{ o.home ? ' (here)' : '' }}</button>
+                  }
+                </mat-menu>
+              }
+              <a class="dd-top__me" data-tour="me" routerLink="/dashboard/user-profile" routerLinkActive="is-active" matTooltip="Your profile" aria-label="Your profile">
+                @if (signIn.user.photoURL) {
+                  <img class="profile" [src]="signIn.user.photoURL" alt="">
+                } @else {
+                  <span class="profile-name">{{ getShortName(signIn.user.displayName) }}</span>
+                }
+              </a>
+              <button mat-icon-button class="dd-top__tool" matTooltip="Sign out" aria-label="Sign out" (click)="logout()">
+                <mat-icon>logout</mat-icon>
+              </button>
+          </div>
+        </header>
+    </div>
+    <div class="cell auto">
+      <main class="h-100">
+        <div class="grid-container full h-100">
+          <div class="grid-x h-100">
+            <!-- <div class="cell shrink h-100">
+            <aside class="sidebar zoom-item">
+              <a class="sidebar__item" routerLink="/dashboard/projects" routerLinkActive="is-active">
+                <mat-icon svgIcon="package"></mat-icon>
+                <span>Dashboard</span>
+                <div class="active-menu-item-border"></div>
+              </a>
+              <a class="sidebar__item" routerLink="/dashboard/members" routerLinkActive="is-active">
+                <mat-icon svgIcon="members"></mat-icon>
+                <span>Members</span>
+                <div class="active-menu-item-border"></div>
+              </a>
+              <a class="sidebar__item" routerLink="/dashboard/tags" routerLinkActive="is-active">
+                <mat-icon svgIcon="tags"></mat-icon>
+                <span>Features</span>
+                <div class="active-menu-item-border"></div>
+              </a>
+              <a class="sidebar__item" routerLink="/dashboard/reports" routerLinkActive="is-active">
+                <mat-icon svgIcon="reports"></mat-icon>
+                <span>Reports</span>
+                <div class="active-menu-item-border"></div>
+              </a>
+              <button class="sidebar__item -bottom" (click)="logout()">
+                <mat-icon svgIcon="logout"></mat-icon>
+                <span>Logout</span>
+              </button>
+            </aside>
+          </div> -->
+          <div class="cell auto dashboard-container">
+            @if (uiService.orgNudge && !isWelcomeRoute()) {
+              <div class="ws-banner" role="status">
+                <mat-icon>{{ uiService.orgNudge === 'invites' ? 'mail' : 'apartment' }}</mat-icon>
+                @if (uiService.orgNudge === 'invites') {
+                  <span>You've been invited to join an organisation.</span>
+                }
+                @if (uiService.orgNudge === 'no-org') {
+                  <span>You're not in an organisation yet. Create one, or ask to be invited.</span>
+                }
+                <a mat-button routerLink="/dashboard/welcome">{{ uiService.orgNudge === 'invites' ? 'View invitations' : 'Create organisation' }}</a>
+                <button mat-icon-button aria-label="Dismiss" (click)="uiService.orgNudge = null"><mat-icon>close</mat-icon></button>
+              </div>
+            }
+            @if (uiService.profileNudge && !isProfileRoute()) {
+              <div class="ws-banner" role="status">
+                <mat-icon>info</mat-icon>
+                <span>Add the industries you work in to your profile so you can create assets.</span>
+                <a mat-button routerLink="/dashboard/user-profile" [queryParams]="{ section: 'industries' }">Complete profile</a>
+                <button mat-icon-button aria-label="Dismiss" (click)="uiService.profileNudge = false"><mat-icon>close</mat-icon></button>
+              </div>
+            }
+            @if (homeOrg?.sample) {
+              <div class="ws-banner ws-banner--sample" role="status" data-part="sample-banner">
+                <mat-icon>science</mat-icon>
+                <span>You're in the sample organisation: everything in it is made up, to explore deepdive with.
+                  @if (myOrgs.length > 1) { Switch to your own organisation with the organisation menu at the top. }</span>
+              </div>
+            }
+            <app-breadcrumb></app-breadcrumb>
+            <router-outlet></router-outlet>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+} @else {
+  <div class="h-100 w-100 flex align-center align-middle">
+    <mat-spinner [diameter]="50"></mat-spinner>
+  </div>
+}
+
+
+
+<ng-template #termsDialog let-data>
+  <div class="p-10" data-part="accept-terms">
+    <p>
+      I have read and accept the <a href="/terms" target="_blank">terms of use</a> of this installation, and read its
+      <a href="/privacy" target="_blank">privacy notice</a>.
+    </p>
+  </div>
+
+<div class="warningDialog-footer p-10">
+  <div class="d-flex align-items-center justify-content-end mt-3">
+    <button mat-button mat-raised-button color="primary" (click)="acceptTerms(data)">
+      Accept
+    </button>
+    <button mat-button mat-raised-button style="margin-left:10px" color="warn" (click)="declineTerms()">
+      Decline
+    </button>
+  </div>
+  @if (data.controller?.email) {
+    <span class="bottom-link">Questions: <b>{{ data.controller.email }}</b> ({{ data.controller.name }}).</span>
+  }
+</div>
+</ng-template>
+<app-tour></app-tour>

@@ -1,0 +1,34 @@
+name: Industry content
+description: Asset class profiles, defect classes, measurements, inspection types or schedules from your field.
+labels: [industry-content]
+body:
+  - type: dropdown
+    id: industry
+    attributes:
+      label: Industry
+      options: [Solar, Wind, Offshore, Oil and gas / process, Other]
+    validations: {required: true}
+  - type: input
+    id: asset
+    attributes:
+      label: Asset class
+      placeholder: e.g. pressure vessel, floating wind turbine, PV block
+    validations: {required: true}
+  - type: textarea
+    id: content
+    attributes:
+      label: What to add or change
+      description: Defect classes and their severity levels, measurements, inspection types and intervals. A table or an attached spreadsheet is fine.
+    validations: {required: true}
+  - type: textarea
+    id: basis
+    attributes:
+      label: Informed by
+      description: The standards or practice it follows. Describe them; do not paste text from paid standards.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: I have the right to share this, and Oceans.ai may use it under the terms of the [Contributor Licence Agreement](../blob/main/CLA.md).
+          required: true

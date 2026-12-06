@@ -1,0 +1,8 @@
+node_modules
+lib
+functions
+*.log
+
+# the commercial module is built in (official images), its git history is not
+src/commercial/.git
+src/commercial/dev.ts

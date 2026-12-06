@@ -1,0 +1,3 @@
+# Secret scanning configuration (gitleaks): the default rules.
+[extend]
+useDefault = true

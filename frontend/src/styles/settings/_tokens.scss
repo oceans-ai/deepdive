@@ -1,0 +1,94 @@
+// deepdive look: scheme C · Control Room (chosen 2026-11-10; https://claude.ai/artifact/Y759q11T5SD3BdqdMPdKbU).
+//
+// Calm neutral greys, a dark top bar in both modes, the logo's violet for what can be acted on (buttons, the chosen
+// tab, links, focus) and colour otherwise only for status (findings, readings out of limits). Status colours are never
+// violet. Every text colour here passes WCAG AA on the surfaces it is used on, in light and in dark.
+//
+// Light and dark: the person's choice (Preferences: light, dark, or the system's) sets data-theme on <html>
+// (services/theme.service.ts); with no choice the system's setting decides.
+
+@mixin dd-light {
+  --dd-bg: #EBEBEE;            // page background
+  --dd-surface: #FAFAFB;       // cards, panels, tables
+  --dd-raised: #E2E2E6;        // hovered rows, inputs on a surface, chips
+  --dd-line: #CFCFD6;          // borders and dividers
+  --dd-line-strong: #A9A9B3;   // input borders
+  --dd-ink: #18181D;           // text
+  --dd-ink-2: #55555F;         // secondary text, labels
+  --dd-ink-3: #6E6E78;         // hints, placeholders, disabled
+  --dd-primary: #4F20F9;       // violet (the logo): actions, links, the chosen item
+  --dd-primary-hover: #4318C8;
+  --dd-on-primary: #FFFFFF;
+  --dd-primary-soft: #ECE7FE;  // the chosen row or toggle, focus ring
+  --dd-top: #1C1D26;           // the top bar (dark in both modes)
+  --dd-top-raised: #2A2B37;
+  --dd-on-top: #E8E8EC;
+  --dd-on-top-2: #A9AAB8;
+  --dd-top-line: #2C2D38;
+  --dd-ok: #2F7D4F;
+  --dd-ok-soft: #E3F1E8;
+  --dd-watch: #9A5B00;
+  --dd-watch-soft: #F7EBD6;
+  --dd-serious: #B8501A;
+  --dd-serious-soft: #F8E5DA;
+  --dd-critical: #B3261E;
+  --dd-critical-soft: #F7E0DE;
+  --dd-viewer: #D7D8DE;        // behind 3D models and drawings
+  --dd-shadow: 0 1px 2px rgba(24, 24, 29, .08), 0 2px 6px rgba(24, 24, 29, .06);
+  --dd-overlay: rgba(18, 18, 22, .45);
+  // trends on the plant map (B3b): a warm/cool diverging pair with a neutral middle, apart from the status colours
+  // (first steps checked against the middle with the dataviz palette validator: ΔE 17 or more, colour-blind 13 or more)
+  --dd-trend-w1: #e8955f; --dd-trend-w2: #c9622c; --dd-trend-w3: #9a3a0c;      // getting worse, more and more
+  --dd-trend-b1: #5aaebb; --dd-trend-b2: #2f8796; --dd-trend-b3: #1a5c69;      // improving
+  --dd-trend-mid: #cfd1d8;                                                       // stable
+  color-scheme: light;
+}
+
+@mixin dd-dark {
+  --dd-bg: #121216;
+  --dd-surface: #1B1B21;
+  --dd-raised: #232329;
+  --dd-line: #2E2E37;
+  --dd-line-strong: #4A4A55;
+  --dd-ink: #E8E8EC;
+  --dd-ink-2: #A0A0AA;
+  --dd-ink-3: #85858F;
+  --dd-primary: #A68BFF;
+  --dd-primary-hover: #BBA6FF;
+  --dd-on-primary: #121216;
+  --dd-primary-soft: #262040;
+  --dd-top: #0B0B0E;
+  --dd-top-raised: #1A1A21;
+  --dd-on-top: #E8E8EC;
+  --dd-on-top-2: #A0A0AA;
+  --dd-top-line: #24242C;
+  --dd-ok: #5CC08A;
+  --dd-ok-soft: #16301F;
+  --dd-watch: #E0A33C;
+  --dd-watch-soft: #33270F;
+  --dd-serious: #F08A4B;
+  --dd-serious-soft: #3A2316;
+  --dd-critical: #F2675E;
+  --dd-critical-soft: #3D1A18;
+  --dd-viewer: #0E0E12;
+  --dd-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 2px 8px rgba(0, 0, 0, .3);
+  --dd-overlay: rgba(0, 0, 0, .6);
+  --dd-trend-w1: #d07438; --dd-trend-w2: #ea8d4e; --dd-trend-w3: #ffb07a;      // brighter is stronger on a dark ground
+  --dd-trend-b1: #3aa0ae; --dd-trend-b2: #5fc0cc; --dd-trend-b3: #92dde5;
+  --dd-trend-mid: #5b5e69;
+  color-scheme: dark;
+}
+
+:root { @include dd-light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { @include dd-dark; } }
+:root[data-theme="dark"] { @include dd-dark; }
+
+// type
+:root {
+  --dd-font: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --dd-font-display: "Barlow Semi Condensed", "Barlow", "Arial Narrow", Arial, sans-serif;
+  --dd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --dd-radius: 4px;
+  --dd-radius-sm: 3px;
+  --dd-top-height: 52px;
+}

@@ -1,0 +1,85 @@
+// Pages of the Client › Site › Asset › Inspection structure, on the deepdive look's tokens (settings/_tokens.scss).
+$ws-primary: var(--dd-primary);
+$ws-text: var(--dd-ink-2);
+$ws-border: var(--dd-line);
+$ws-bg: var(--dd-bg);
+
+.ws-page { min-height: 100%; background: $ws-bg; font-family: var(--dd-font); }
+
+.ws-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  min-height: 60px; padding: 10px 20px; background: var(--dd-surface); color: var(--dd-ink);
+  border-bottom: 1px solid var(--dd-line);
+  h1 { font-family: var(--dd-font-display); font-size: 1.35rem; font-weight: 700; margin: 0; color: var(--dd-ink); letter-spacing: .005em; }
+  .ws-bar__sub { font-size: 0.85rem; color: var(--dd-ink-2); }
+  .ws-bar__actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .ws-bar__actions button, .ws-bar__actions a.mat-mdc-button-base {
+    background: var(--dd-surface); color: var(--dd-primary); border: 1px solid var(--dd-line-strong); border-radius: var(--dd-radius-sm); font-weight: 600; }
+  .ws-bar__actions button.ws-primary-action, .ws-bar__actions a.ws-primary-action {
+    background: var(--dd-primary); color: var(--dd-on-primary); border-color: var(--dd-primary); }
+}
+
+.ws-body { padding: 20px 24px; }
+.ws-section-title { font-size: 0.85rem; font-weight: 600; color: $ws-text; text-transform: uppercase; letter-spacing: 0.04em; margin: 8px 0 12px; }
+
+.ws-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.ws-card {
+  display: flex; flex-direction: column; gap: 6px; background: var(--dd-surface); border: 1px solid $ws-border; border-radius: 6px;
+  padding: 16px; color: inherit; text-decoration: none; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
+  &:hover, &:focus-visible { border-color: $ws-primary; box-shadow: 0 2px 10px color-mix(in srgb, var(--dd-primary) 12%, transparent); outline: none; text-decoration: none; color: inherit; }
+  .ws-card__kicker { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: $ws-primary; font-weight: 600; }
+  .ws-card__title { font-size: 1.05rem; font-weight: 600; color: var(--dd-ink); }
+  .ws-card__meta { font-size: 0.82rem; color: $ws-text; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+}
+
+.ws-empty {
+  background: var(--dd-surface); border: 1px dashed $ws-border; border-radius: 6px; padding: 32px; text-align: center; color: $ws-text;
+  h2 { font-size: 1rem; font-weight: 600; color: var(--dd-ink); margin-bottom: 6px; }
+  p { margin: 0 auto 14px; max-width: 46ch; font-size: 0.9rem; }
+}
+
+.ws-crumbs {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 6px 16px; background: var(--dd-surface);
+  border-bottom: 1px solid $ws-border; font-size: 0.82rem; color: $ws-text; font-family: var(--dd-font);
+  a { color: $ws-primary; text-decoration: none; &:hover { text-decoration: underline; } }
+  .current { color: var(--dd-ink); font-weight: 600; }
+  .sep { font-size: 16px; width: 16px; height: 16px; color: var(--dd-ink-3); }
+}
+
+.ws-tabs { background: var(--dd-surface); border-bottom: 1px solid $ws-border; padding: 0 8px;
+  .mat-mdc-tab-link { min-width: 0; padding: 0 16px; font-family: var(--dd-font); font-size: 0.88rem; opacity: 1; color: $ws-text; }
+  .mat-mdc-tab-link.active-tab { color: $ws-primary; font-weight: 600; }
+  .mat-ink-bar { background-color: $ws-primary !important; }
+}
+
+.ws-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.ws-stat { background: var(--dd-surface); border: 1px solid $ws-border; border-radius: 6px; padding: 14px 16px;
+  .ws-stat__value { font-size: 1.5rem; font-weight: 600; color: var(--dd-ink); }
+  .ws-stat__label { font-size: 0.78rem; color: $ws-text; }
+}
+
+// Text labels next to toolbar icons on existing screens
+.header-flat-button .tb-label { margin-left: 6px; font-size: 0.8rem; color: #fff; vertical-align: middle; font-family: var(--dd-font); }
+
+.ws-banner { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 16px; background: var(--dd-primary-soft); border-bottom: 1px solid var(--dd-line); color: var(--dd-ink); font-size: 0.88rem;
+  > mat-icon { color: $ws-primary; }
+  span { flex: 1; }
+  a { color: $ws-primary; font-weight: 600; }
+}
+
+/* field labels above inputs in dialogs (floating labels clash with the global form styles) */
+.dlg-label { display: block; font-size: 0.82rem; color: $ws-text; margin: 8px 0 2px; }
+
+// Form pages (new and edit for sites, clients, inspections, assets)
+.ws-form { max-width: 880px; }
+.ws-form__section { background: var(--dd-surface); border: 1px solid $ws-border; border-radius: 6px; padding: 18px 20px 6px; margin-bottom: 16px; }
+.ws-form__section > h2 { font-size: 0.95rem; font-weight: 600; color: $ws-text; margin: 0 0 4px; }
+.ws-form__section > .hint { font-size: 0.8rem; color: var(--dd-ink-2); margin: 0 0 12px; }
+.ws-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.ws-form__grid .wide { grid-column: 1 / -1; }
+.ws-form__actions { display: flex; justify-content: flex-end; gap: 8px; align-items: center; padding: 4px 0 24px; }
+.ws-form__actions .error { color: var(--dd-critical); font-size: 0.85rem; margin-right: auto; }
+.ws-form .mat-mdc-form-field { width: 100%; }
+.ws-form .field .dlg-label { display: block; margin-bottom: 2px; }
+.ws-form input.mat-mdc-input-element, .ws-form textarea.mat-input-element { padding: 0 12px; box-sizing: border-box; }
+@media (max-width: 700px) { .ws-form__grid { grid-template-columns: 1fr; } }

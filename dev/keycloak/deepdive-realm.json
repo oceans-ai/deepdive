@@ -1,0 +1,198 @@
+{
+  "realm": "deepdive",
+  "enabled": true,
+  "displayName": "deepdive",
+  "loginTheme": "deepdive",
+  "emailTheme": "deepdive",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "loginWithEmailAllowed": true,
+  "registrationEmailAsUsername": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": false,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "passwordPolicy": "length(12) and maxLength(128) and notUsername and notEmail",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 86400,
+  "ssoSessionMaxLifespan": 604800,
+  "smtpServer": {
+    "host": "mail",
+    "port": "1025",
+    "from": "no-reply@deepdive.local",
+    "fromDisplayName": "deepdive (local)"
+  },
+  "clients": [
+    {
+      "clientId": "deepdive-app",
+      "name": "deepdive",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "deepdive-app",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200"
+    },
+    {
+      "clientId": "deepdive-api",
+      "name": "deepdive platform API",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "local-dev-api-client-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "description": "The API's own access to Keycloak's admin interface (invitations: identity/keycloak-admin.ts). Made-up secret, local only."
+    }
+  ],
+  "users": [
+    {
+      "id": "6xe9MyB81TGS9tHNhrka8941qKy2",
+      "username": "tester@example.com",
+      "email": "tester@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "Er",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-dev-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "2f02x5zQy3TtF3FxBpgtQ77EfzIo",
+      "username": "engineer@example.com",
+      "email": "engineer@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Eng",
+      "lastName": "Ineer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-dev-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "rW3FsZCMmoLBRURZF00RIwqBcxFJ",
+      "username": "reviewer@example.com",
+      "email": "reviewer@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Re",
+      "lastName": "Viewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-dev-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "4XMUzLzExLLxpmra3pj0MmtjQOyD",
+      "username": "client@client.example",
+      "email": "client@client.example",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Cli",
+      "lastName": "Ent",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-dev-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "vPCdsyIw3Akg1Q2aDggI2XXbOUcU",
+      "username": "outsider@other.example",
+      "email": "outsider@other.example",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Out",
+      "lastName": "Sider",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-dev-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "fbvATFbF4adt7EIqvYcS86yOHT42",
+      "username": "platform-admin@example.com",
+      "email": "platform-admin@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Plat",
+      "lastName": "Form",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-dev-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-deepdive-api",
+      "enabled": true,
+      "serviceAccountClientId": "deepdive-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "manage-clients",
+          "view-clients",
+          "query-clients"
+        ]
+      }
+    }
+  ],
+  "requiredActions": [
+    {
+      "alias": "TERMS_AND_CONDITIONS",
+      "name": "Terms and Conditions",
+      "providerId": "TERMS_AND_CONDITIONS",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 20,
+      "config": {}
+    }
+  ]
+}

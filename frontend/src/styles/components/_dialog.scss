@@ -1,0 +1,22 @@
+.mat-mdc-dialog-container.mat-dialog-container {
+//  padding: 40px 60px;
+box-shadow: none  !important;
+  .mat-mdc-dialog-title {
+    font-size: 1.5rem;
+    color: var(--dd-ink);
+    font-weight: normal;
+  }
+
+  .mat-mdc-dialog-content {
+    padding: 15px;
+    margin: 5px;
+    overflow: hidden;
+    max-height: 100%;
+  }
+
+  .mat-mdc-dialog-actions {
+    justify-content: flex-start;
+    margin-left: 15px;
+    margin-bottom: 15px;
+  }
+}

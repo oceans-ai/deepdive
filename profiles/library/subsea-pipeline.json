@@ -1,0 +1,358 @@
+{
+  "key": "subsea-pipeline",
+  "title": "Subsea pipeline",
+  "industry": "Offshore oil and gas",
+  "assetClasses": [
+    "pipeline"
+  ],
+  "summary": "A rigid subsea pipeline from riser base to landfall or tie-in: its route, coatings, spans, crossings and cathodic protection.",
+  "components": [
+    {
+      "key": "pipeline-route",
+      "name": "Pipeline route",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "field-joints",
+      "name": "Field joints",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "concrete-weight-coating",
+      "name": "Concrete weight coating",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "free-spans",
+      "name": "Free spans",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "crossings",
+      "name": "Crossings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "anodes",
+      "name": "Anodes",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "tie-ins-flanges-and-valves",
+      "name": "Tie-ins, flanges and valves",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "landfall",
+      "name": "Landfall",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "protection-and-mattresses",
+      "name": "Protection and mattresses",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "free-span",
+      "name": "Free span",
+      "description": "The pipeline unsupported over a length of seabed.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-F105"
+      ]
+    },
+    {
+      "key": "exposure",
+      "name": "Exposure or loss of burial",
+      "description": "A buried or trenched length found exposed.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "coating-damage",
+      "name": "Coating damage",
+      "description": "Damage to the anti-corrosion or concrete weight coating.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-F101"
+      ]
+    },
+    {
+      "key": "anode-depletion",
+      "name": "Anode depletion",
+      "description": "Anodes consumed, missing or detached.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-B401"
+      ]
+    },
+    {
+      "key": "external-corrosion",
+      "name": "External corrosion",
+      "description": "Metal loss on the pipe wall.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-F116"
+      ]
+    },
+    {
+      "key": "dent-buckle",
+      "name": "Dent or buckle",
+      "description": "Local deformation of the pipe: dents, ovality or buckling.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-F101"
+      ]
+    },
+    {
+      "key": "lateral-upheaval",
+      "name": "Lateral or upheaval movement",
+      "description": "The pipeline displaced sideways or lifted from its route.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "debris",
+      "name": "Debris",
+      "description": "Debris on or near the pipeline (fishing gear, dropped objects).",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Bubbles, sheen or other signs of a leak.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Marine growth on the pipeline or its protection.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "mattress-damage",
+      "name": "Mattress or protection damage",
+      "description": "Displaced, damaged or missing mattresses or protection.",
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "DNV-ST-F101",
+      "title": "Submarine pipeline systems"
+    },
+    {
+      "code": "DNV-RP-F116",
+      "title": "Integrity management of submarine pipeline systems"
+    },
+    {
+      "code": "DNV-RP-F105",
+      "title": "Free spanning pipelines"
+    },
+    {
+      "code": "DNV-RP-B401",
+      "title": "Cathodic protection design"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "rov-pipeline",
+      "title": "ROV pipeline survey",
+      "summary": "An ROV survey along the route: video with its KP and dive log, stills of anything found.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "video",
+        "rgb"
+      ]
+    },
+    {
+      "key": "cp-survey",
+      "title": "CP survey",
+      "summary": "Cathodic protection readings along the route, with the anodes' condition.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "rov-pipeline",
+      "title": "Pipeline survey (ROV)",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by DNV-RP-F116 (pipeline integrity management): risk-based, commonly 1 to 5 years.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-pipeline"
+      ]
+    },
+    {
+      "key": "cp-survey",
+      "title": "Cathodic protection survey",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by DNV-RP-B401 and DNV-RP-F116.",
+      "draft": true,
+      "inspectionTypes": [
+        "cp-survey"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "key": "cpPotential",
+      "limit": -800,
+      "warn": -850,
+      "basis": "Informed by DNV-RP-B401 and ISO 15589-2: steel in seawater is protected at −800 mV vs Ag/AgCl or more negative; warn at −850 mV.",
+      "draft": true
+    },
+    {
+      "key": "wallThickness",
+      "limit": 80,
+      "warn": 90,
+      "basis": "Screening only: 80 % of nominal (warn at 90 %). Set each tag's minimum required thickness (informed by fitness-for-service assessment, API 579-1 / DNV-RP-F101).",
+      "draft": true,
+      "relativeTo": "nominal"
+    },
+    {
+      "key": "metalLoss",
+      "limit": 20,
+      "warn": 10,
+      "basis": "Screening only: 20 % metal loss (warn at 10 %); corroded pipe and members are assessed case by case (informed by DNV-RP-F101 and API 579-1).",
+      "draft": true
+    },
+    {
+      "key": "burialDepth",
+      "limit": 0.6,
+      "warn": 1.0,
+      "basis": "Set to the route's target burial from its burial assessment (informed by DNV-RP-0360 and DNV-RP-F116); 0.6 m (warn at 1.0 m) is a placeholder.",
+      "draft": true
+    }
+  ]
+}

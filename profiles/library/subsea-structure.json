@@ -1,0 +1,337 @@
+{
+  "key": "subsea-structure",
+  "title": "Subsea structure",
+  "industry": "Offshore oil and gas",
+  "assetClasses": [
+    "subsea-structure"
+  ],
+  "summary": "A subsea manifold, template, PLEM or protection structure: frame, protection, valves, connectors, jumpers, foundations and CP.",
+  "components": [
+    {
+      "key": "structure-frame",
+      "name": "Structure frame",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "protection-cover",
+      "name": "Protection cover",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "valves-and-actuators",
+      "name": "Valves and actuators",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "connectors-and-hubs",
+      "name": "Connectors and hubs",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "jumpers-and-spools",
+      "name": "Jumpers and spools",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "rov-panels",
+      "name": "ROV panels",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "anodes",
+      "name": "Anodes",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "mudmats-and-foundations",
+      "name": "Mudmats and foundations",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "seabed-around-the-structure",
+      "name": "Seabed around the structure",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Metal loss on the frame or equipment.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "coating-damage",
+      "name": "Coating damage",
+      "description": "Damage to the protective coating.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "ISO 12944"
+      ]
+    },
+    {
+      "key": "anode-depletion",
+      "name": "Anode depletion",
+      "description": "Anodes consumed, missing or detached.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-B401"
+      ]
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Bubbles, sheen or other signs of a leak.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "mechanical-damage",
+      "name": "Mechanical damage",
+      "description": "Impact damage to the frame, cover or equipment.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "protection-missing",
+      "name": "Protection damaged or missing",
+      "description": "A protection cover or hatch damaged, open or missing.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "scour",
+      "name": "Scour",
+      "description": "Seabed scoured from around the foundations.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "debris",
+      "name": "Debris",
+      "description": "Debris on or near the structure.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Marine growth on the structure or its equipment.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "valve-position",
+      "name": "Valve position not as expected",
+      "description": "A valve indicator not in the position expected.",
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "ISO 13628-1",
+      "title": "Design and operation of subsea production systems"
+    },
+    {
+      "code": "DNV-RP-B401",
+      "title": "Cathodic protection design"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "rov-structure",
+      "title": "ROV structure survey",
+      "summary": "An ROV general visual inspection of the structure: video and stills.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "video",
+        "rgb"
+      ]
+    },
+    {
+      "key": "cp-survey",
+      "title": "CP survey",
+      "summary": "Cathodic protection readings on the structure, with the anodes' condition.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "rov-structure",
+      "title": "Structure survey (ROV)",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by ISO 13628-1 (subsea production systems): risk-based.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-structure"
+      ]
+    },
+    {
+      "key": "cp-survey",
+      "title": "Cathodic protection survey",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by DNV-RP-B401.",
+      "draft": true,
+      "inspectionTypes": [
+        "cp-survey"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "key": "cpPotential",
+      "limit": -800,
+      "warn": -850,
+      "basis": "Informed by DNV-RP-B401 and ISO 15589-2: steel in seawater is protected at −800 mV vs Ag/AgCl or more negative; warn at −850 mV.",
+      "draft": true
+    },
+    {
+      "key": "wallThickness",
+      "limit": 80,
+      "warn": 90,
+      "basis": "Screening only: 80 % of nominal (warn at 90 %). Set each tag's minimum required thickness (informed by fitness-for-service assessment, API 579-1 / DNV-RP-F101).",
+      "draft": true,
+      "relativeTo": "nominal"
+    },
+    {
+      "key": "metalLoss",
+      "limit": 20,
+      "warn": 10,
+      "basis": "Screening only: 20 % metal loss (warn at 10 %); corroded pipe and members are assessed case by case (informed by DNV-RP-F101 and API 579-1).",
+      "draft": true
+    },
+    {
+      "key": "marineGrowth",
+      "limit": 100,
+      "warn": 75,
+      "basis": "Set to the structure's design marine growth allowance (informed by ISO 19901-9 and DNV-RP-C205); 100 mm is a placeholder.",
+      "draft": true
+    }
+  ]
+}

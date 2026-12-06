@@ -1,0 +1,225 @@
+<div class="popup-header d-flex">
+  <p class="w-100">
+    {{ data.edit ? 'Edit defect class' : 'Add defect class' }}
+  </p>
+  <mat-icon class="close-btn" (click)="dialogRef.close()">close</mat-icon>
+</div>
+@if (data.fromProfile && !scopeApplies) {
+  <p class="profile-note">
+    Changes apply to this inspection now, and go to your standards reviewers as a proposal for {{ data.fromProfile }}.
+  </p>
+}
+<div>
+  <div mat-dialog-content>
+    <div class="form-container">
+      <form>
+        <div class="justify-content-between align-middle">
+          <div class="form-field">
+            <input id="input-tag" type="text" maxLength="64" required
+              [class.is-invalid]="form.get('tag').invalid && form.get('tag').touched"
+              [disabled]="tagsOverflow()  || data.edit" class="form-control input-field input-tag"
+              placeholder="The class's name, e.g. Coating breakdown" name="tag" [(ngModel)]="tag" />
+          </div>
+
+          <div class="mt-2 form-field">
+            <textarea type="text" required [(ngModel)]="description"
+            class="form-control input-field input-tag" placeholder="Description" name="description"></textarea>
+          </div>
+
+          <fieldset class="methods mt-2">
+            <legend>Applies to</legend>
+            @for (m of allMethods; track m) {
+              <label><input type="checkbox" [checked]="methods.includes(m.key)" (change)="toggleMethod(m.key)"
+              [attr.aria-label]="'Applies to ' + m.label"> {{ m.label }}</label>
+            }
+            <p class="scope-hint">It is offered only on data of these kinds (e.g. thermal classes on thermal images).</p>
+          </fieldset>
+
+          @if (scopeApplies) {
+            <div class="scope">
+              <label class="scope-option"><input type="radio" name="scopeMode" value="propose" [(ngModel)]="scopeMode">
+                <span><b>Propose it for {{ data.fromProfile }}</b><br>It applies here now; your standards reviewers decide whether it joins the standard.</span></label>
+                @if (mayKeepLocal) {
+                  <label class="scope-option"><input type="radio" name="scopeMode" value="local" [(ngModel)]="scopeMode">
+                    <span><b>Keep it to this inspection</b><br>Not proposed. It is counted under the standard class it falls under.</span></label>
+                  }
+                  @if (!mayKeepLocal) {
+                    <p class="scope-hint">Your standards reviewers ask for every new class to be proposed.</p>
+                  }
+                  @if (scopeMode === 'local') {
+                    <input type="text" class="form-control input-field input-tag mt-2" name="localReason" [(ngModel)]="localReason" maxlength="200"
+                      placeholder="Why it isn't for the standard (e.g. the client asks for it separately)" required />
+                    <select class="form-control input-field input-tag mt-2" name="rollsUpTo" [(ngModel)]="rollsUpTo" required aria-label="Falls under">
+                      <option [ngValue]="null" disabled>Falls under which standard class?</option>
+                      @for (c of data.standardClasses; track c) {
+                        <option [ngValue]="c.key">Falls under: {{ c.name }}</option>
+                      }
+                      <option ngValue="__none">None of these</option>
+                    </select>
+                  }
+                </div>
+              }
+
+              <div class="mt-3">
+                <mat-checkbox [disabled]="data.edit" (change)="sensitivityChange($event.checked)" name="sensitivity"
+                  [(ngModel)]="sensitivity">Add
+                severity</mat-checkbox>
+
+              </div>
+
+              @if (sensitivity) {
+                <div class="mt-2">
+                  <label>Severity Level</label>
+                  @if (!data.edit) {
+                    <div class="container-box">
+                      @for (level of levels; track level; let i = $index) {
+                        <span (click)="addTable(level.level)">
+                          <mat-checkbox [disabled]="true" [color]="'primary'" class="img-checkbox" [checked]="level.checked">
+                          </mat-checkbox>
+                          <span [class.active]="sensitiveLevel >= i + 1">
+                            {{level.level}}
+                          </span>
+                        </span>
+                      }
+                    </div>
+                  }
+                  @if (selectedLevels.length) {
+                    <table class="mt-2 w-100">
+                      <thead style="text-align: center;">
+                        <th>
+                          Level
+                        </th>
+                        <th>
+                          Title
+                        </th>
+                        <th>
+                          Action
+                        </th>
+                        @if (showsCondition) {
+                          <th>Counts as</th>
+                        }
+                        @if (data.edit) {
+                          <th>Image</th>
+                        }
+                        @if (data.edit && canRestructure) {
+                          <th></th>
+                        }
+                      </thead>
+                      <tbody>
+                        @for (level of selectedLevels; track trackByIndex(index, level); let index = $index) {
+                          <tr>
+                            <td>
+                              <span>
+                                <p class="severity-marker" [style.background]="level.color"></p>
+                              </span>
+                            </td>
+                            <td>
+                              <input name="title_{{index}}" [(ngModel)]="selectedLevels[index].title"
+                                type="text" class="form-control input-field input-tag" />
+                            </td>
+                            <td>
+                              <input name="acton_{{index}}" [(ngModel)]="selectedLevels[index].action" type="text"
+                                class="form-control input-field input-tag" />
+                            </td>
+                            @if (showsCondition) {
+                              <td>
+                                <span class="condition-chip" [style.background]="conditionColour(level)" [style.color]="conditionInk(level)" matTooltip="Set by your standards reviewers in the profile">{{ conditionLabel(level) }}</span>
+                              </td>
+                            }
+                            @if (data.edit) {
+                              <td (click)="changeImage(index)">
+                                <img height="50" style="cursor: pointer;" [src]="imageLink(level.imageUrl) || 'assets/no_image.jpg'" />
+                              </td>
+                            }
+                            @if (data.edit && canRestructure) {
+                              <td class="level-tools">
+                                <button type="button" mat-icon-button (click)="moveLevel(index, -1)" [disabled]="index === 0" aria-label="Less severe"><mat-icon>arrow_upward</mat-icon></button>
+                                <button type="button" mat-icon-button (click)="moveLevel(index, 1)" [disabled]="index === selectedLevels.length - 1" aria-label="More severe"><mat-icon>arrow_downward</mat-icon></button>
+                                <button type="button" mat-icon-button (click)="removeLevel(index)" [disabled]="selectedLevels.length < 2" aria-label="Remove level"><mat-icon>close</mat-icon></button>
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+                  @if (data.edit) {
+                    <button type="button" mat-button color="primary" class="mt-1" (click)="addMoreSevereLevel()" [disabled]="selectedLevels.length >= 10">
+                      <mat-icon>add</mat-icon> Add a more severe level</button>
+                      @if (!canRestructure) {
+                        <p class="levels-note">{{ data.findingCount }} finding{{ data.findingCount === 1 ? ' uses' : 's use' }} this class, so its levels
+                        can't be reordered or removed here: findings keep their level number. You can add a more severe level{{ data.fromProfile ? ', or ask your standards reviewers to change the standard' : '' }}.</p>
+                      }
+                    }
+                  </div>
+                }
+                <div>
+                  @if (sensitivity && (chart || data?.tag?.chart)) {
+                    <img height="150" [src]="imageLink(chart || data.tag?.chart)" />
+                  }
+                  @if (sensitivity) {
+                    <button class="additional ml-1" matTooltip="Chart/Table images"  mat-raised-button (click)="additionalDocument()">
+                      Upload interpretation key
+                    </button>
+                  }
+                </div>
+
+                @if (isImageUploading$ | async) {
+                  <div>
+                    <mat-spinner class="spinner" [diameter]="20"></mat-spinner>
+                    File is uploading...
+                  </div>
+                }
+                @if (!data.edit) {
+<button mat-raised-button type="submit" color="primary" class="mt-3" [disabled]="(form.get('tag').invalid && form.get('tag').touched) || tagsOverflow() || !isNameValid()
+            || !isSeverityLevelsValid() || !scopeValid() || (isImageUploading$ | async)" (click)="submit()">
+                    <span class="text-uppercase">Add</span>
+                  </button>
+                }
+                @if (data.edit) {
+<button mat-raised-button type="submit" color="primary" class="mt-3" [disabled]="(form.get('tag').invalid && form.get('tag').touched)
+          || !isSeverityLevelsValid() || !scopeValid() || (isImageUploading$ | async)" (click)="editTag()">
+                    <span class="text-uppercase">Save</span>
+                    <mat-icon class="help-menu"
+                      matTooltip="The name and number of levels can't change here: add a new class instead">help
+                    </mat-icon>
+                  </button>
+                }
+              </div>
+
+            </form>
+            @if (!isNameValid() && !data.edit) {
+              <div class="input-error">Tag already exists</div>
+            }
+          </div>
+
+          @if (tags.length) {
+            <span class="legend-tags">Existing defect classes</span>
+          }
+          <div class="d-flex flex-wrap mb-5" style="max-width: 540px">
+
+            @for (tag of tags; track tag) {
+              <div class="tag-item text-center d-flex align-middle justify-content-center mr-2 mb-2">
+                {{tag.tag}}
+                @if (tag.aiTag) {
+                  <span style="color:var(--dd-primary);font-weight: normal;"> (AI)</span>
+                }
+                @if (tag.sensitivity) {
+                  <mat-icon matTooltip="Copy severity levels" (click)="copyFeature(tag)">file_copy
+                  </mat-icon>
+                }
+              </div>
+            }
+          </div>
+          <div style="max-width: 540px">
+            @if (tags.length === backendService.CONSTANTS.TAGS_MAX_COUNT) {
+              <p style="color: var(--dd-primary);">
+                Hey, maximum of {{backendService.CONSTANTS.TAGS_MAX_COUNT}} tags allowed for current plan.
+                Become our prestige user to enjoy more features
+              </p>
+            }
+          </div>
+        </div>
+        <mat-icon class="close-dialog-button" [ngStyle]="{'color':'#EB5757'}" (click)="dialogRef.close()">close</mat-icon>
+      </div>
+      <input type="file" accept="image/*" (change)="fileChoose($event)" hidden id="standard_image" />

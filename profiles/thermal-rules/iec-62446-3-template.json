@@ -1,0 +1,82 @@
+{
+  "key": "iec-62446-3-template",
+  "title": "IEC TS 62446-3:2017 (template)",
+  "method": "pv-iea-t13",
+  "template": true,
+  "source": "IEC TS 62446-3:2017, Photovoltaic modules and plants - Outdoor infrared thermography (Table 3, Table 4, 7.4 / Table 5, Annex C)",
+  "licence": "Requires a licensed copy of IEC TS 62446-3. Oceans AI does not supply its values: enter them from your copy (Standards and profiles).",
+  "summary": "The structure of the IEC thermography specification with its values left empty, to be completed by an organisation that holds the specification.",
+  "settings": {
+    "minIrradiance": null,
+    "nominalIrradiance": 1000,
+    "projectToNominal": true,
+    "assumedIrradiance": null,
+    "minDeltaT": null,
+    "naturalGradient": null,
+    "maxAbnormalShare": null,
+    "maxWind": null,
+    "referenceJump": null,
+    "rules": {
+      "cell": {
+        "class": "hot-spot",
+        "bands": [
+          {
+            "min": null,
+            "action": "monitor",
+            "level": 1
+          },
+          {
+            "min": null,
+            "action": "replace",
+            "level": 3
+          }
+        ]
+      },
+      "abnormality": {
+        "class": "hot-spot",
+        "bands": [
+          {
+            "min": null,
+            "action": "monitor",
+            "level": 1
+          },
+          {
+            "min": null,
+            "action": "replace",
+            "level": 3
+          }
+        ]
+      },
+      "substring": {
+        "class": "bypass-diode",
+        "bands": [
+          {
+            "min": null,
+            "action": "replace-diode",
+            "level": 2
+          }
+        ]
+      },
+      "module": {
+        "class": "module-offline",
+        "bands": [
+          {
+            "min": null,
+            "action": "check-wiring",
+            "level": 2
+          }
+        ]
+      },
+      "string": {
+        "class": "module-offline",
+        "bands": [
+          {
+            "min": null,
+            "action": "check-wiring",
+            "level": 2
+          }
+        ]
+      }
+    }
+  }
+}

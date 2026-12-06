@@ -1,0 +1,140 @@
+<div style="height: 40px;" class="popup-header w-100 d-flex">
+  <p class="w-100">
+    {{data.fileName}}
+  </p>
+  <button mat-button class="evidence-toggle" (click)="evidenceOpen = !evidenceOpen" [class.active]="evidenceOpen">
+    <mat-icon>sell</mat-icon> Tags &amp; links
+  </button>
+
+  <mat-icon class="close-btn" (click)="dialogRef.close()">close</mat-icon>
+</div>
+
+
+@if (evidenceOpen && data?.id) {
+  <app-evidence-panel class="evidence-drawer" collection="videos" [sourceId]="data.id"
+  (closed)="evidenceOpen = false" (navigated)="dialogRef.close()"></app-evidence-panel>
+}
+<div #modal class="video-modal panel-fix bg">
+  <video src="{{data.fileUrl}}#t=0.1" #video [autoplay]="false" [preload]="true" [download]="false" spinner="spin"
+    poster="{{data.posterImage}}">
+  </video>
+  <div id="video-controls">
+    <div class="d-flex video-component">
+      @if (!isLoadedVideo) {
+        <mat-spinner matTooltip="video is loading" [diameter]="15" ></mat-spinner>
+      }
+      @if (!isPlaying && isLoadedVideo) {
+        <mat-icon (click)="play()">play_arrow</mat-icon>
+      }
+      @if (isPlaying && isLoadedVideo) {
+        <mat-icon (click)="pause()">pause</mat-icon>
+      }
+      <mat-spinner-button
+        [disabled]="isProcessing$.value"
+        [options]="createBtnOptions" (btnClick)="capture()">
+      </mat-spinner-button>
+      <span class="w-100">
+        <mat-slider style="width:100%;top: 10px;" min="0" [max]="getMax()" #ngSlider><input matSliderThumb [value]="getSliderValue()" (change)="sliderChange({source: ngSliderThumb, parent: ngSlider, value: ngSliderThumb.value})" #ngSliderThumb="matSliderThumb" />
+        </mat-slider>
+        @if (this.video) {
+          <div class="bubble">
+            @for (image of videoImages; track image; let i = $index) {
+              <div [style]="getBubbleStyle(image.frame,i)">
+                <p [style.background]="image.tags?.length > 0 ?'#46b3e6' : '#FFFFFF'" class="circle"></p>
+              </div>
+            }
+          </div>
+        }
+      </span>
+      <span class="time"> {{getTime()}} / {{getDuration()}}</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid-y w-100 h-100 container-box">
+  <div class="cell shrink w-100 h-100" #videoContainer>
+    <div class="cell shrink justify-content-center w-100 h-100">
+      <div class="carousel mt-0 mb-0">
+        @if (this.imageId) {
+          <div class="carousel__main">
+            <div class="carousel__main-container" style="position: relative;overflow: hidden;">
+              @for (area of activeImgAreas; track area; let i = $index) {
+                <div class="slide-button-container"
+                  [style]="getAreaSeverityIconStyle(area)">
+                  @if (getTagSensitive(area)) {
+                    <p [matTooltip]="getTitle(area)" [style.background]="getBGColor(area)"
+                    class="bubble-marker"></p>
+                  }
+                </div>
+              }
+              <ko-stage #videoStage style='pointer-events: none;' [config$]="videoConfigStage$">
+                <!-- <ko-layer>
+                <ko-image [config$]="videoConfigImg$"></ko-image>
+              </ko-layer> -->
+              <ko-layer>
+                @for (area of activeImgAreas; track area; let i = $index) {
+                  <ko-line [config$]="area.config$">
+                  </ko-line>
+                  @if (area.tag) {
+                    <ko-group>
+                      <ko-label [config$]="area.label$">
+                        <ko-tag [config$]="area.tag$"></ko-tag>
+                        <ko-text [config$]="area.textConfig$"></ko-text>
+                      </ko-label>
+                    </ko-group>
+                  }
+                }
+              </ko-layer>
+            </ko-stage>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+</div>
+
+
+
+<div infiniteScroll [infiniteScrollDistance]="1" [infiniteScrollUpDistance]="1" [infiniteScrollThrottle]="50"
+  [scrollWindow]="false" class="scroller v-slider">
+  <ng-container>
+    @for (image of videoImages; track image; let i = $index) {
+      <div [class.active]="image.id == imageId">
+        <img (click)="activeImage(i,image)" [src]="image.thumbFileUrl" />
+        @if (!image.processing) {
+          <mat-icon [ngStyle]="{ color: image.tags?.length > 0 ?'var(--dd-primary)' : '#FFFFFF' }"
+          (click)="preview(image)" class="image-icon">edit</mat-icon>
+        }
+        @if (image.processing) {
+          <mat-spinner [diameter]="15" class="processing"></mat-spinner>
+        }
+        <div class="carousel-filename">{{image.fileName }}</div>
+      </div>
+    }
+  </ng-container>
+</div>
+
+
+<ng-template #addFrameDialog let-data>
+  <div class="popup-header d-flex">
+    <p class="w-100">
+      Frame
+    </p>
+    <mat-icon class="close-btn" (click)="addFrameDialogRef.close()">close</mat-icon>
+  </div>
+  <div mat-dialog-content>
+    <mat-form-field class="w-100 mb-2 mt-4" appearance="fill">
+      <input matInput cdkFocusInitial [(ngModel)]="data.title" placeholder="Name of image" autocomplete="false" />
+    </mat-form-field>
+  </div>
+
+  <div mat-dialog-actions>
+    <button mat-button [disabled]="!data.title" (click)="saveVideoFrame(data)" class="ml-2" color="primary"
+      mat-raised-button>
+      Save
+    </button>
+    <button mat-button (click)="addFrameDialogRef.close()">Cancel</button>
+  </div>
+
+</ng-template>

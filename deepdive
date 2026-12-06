@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# deepdive's installer and its day-to-day commands (deploy/deepdive): ./deepdive install, status, doctor, backup, update …
+exec "$(dirname "$(readlink -f "$0")")/deploy/deepdive" "$@"

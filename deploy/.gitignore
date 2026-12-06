@@ -1,0 +1,3 @@
+# this installation's settings and secrets (make-env.sh)
+.env
+backup.key

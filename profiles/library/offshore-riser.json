@@ -1,0 +1,344 @@
+{
+  "key": "offshore-riser",
+  "title": "Riser",
+  "industry": "Offshore oil and gas",
+  "assetClasses": [
+    "riser"
+  ],
+  "summary": "A rigid or flexible riser from the topsides to the seabed: above water, the splash zone, below water and its touchdown.",
+  "components": [
+    {
+      "key": "riser-above-water",
+      "name": "Riser above water",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "splash-zone",
+      "name": "Splash zone",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "riser-below-water",
+      "name": "Riser below water",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "riser-clamps",
+      "name": "Riser clamps",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "riser-guards",
+      "name": "Riser guards",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "bend-stiffener-or-restrictor",
+      "name": "Bend stiffener or restrictor",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "end-fittings",
+      "name": "End fittings",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "buoyancy-modules",
+      "name": "Buoyancy modules",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "touchdown-point",
+      "name": "Touchdown point",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Metal loss on the riser, clamps or guards.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-F201",
+        "DNV-RP-F206"
+      ]
+    },
+    {
+      "key": "coating-damage",
+      "name": "Coating or sheath damage",
+      "description": "Damage to the coating, or to a flexible riser's outer sheath.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-ST-F201",
+        "API RP 17B"
+      ]
+    },
+    {
+      "key": "clamp-defect",
+      "name": "Clamp defect",
+      "description": "A riser clamp loose, missing, cracked or with lost liner.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "bend-stiffener",
+      "name": "Bend stiffener damage",
+      "description": "Cracks, deformation or displacement of a bend stiffener or restrictor.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "API RP 17B"
+      ]
+    },
+    {
+      "key": "buoyancy-damage",
+      "name": "Buoyancy module damage",
+      "description": "Buoyancy modules damaged, shifted or missing.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "API RP 17B"
+      ]
+    },
+    {
+      "key": "dent-damage",
+      "name": "Dent or mechanical damage",
+      "description": "Impact damage, dents or gouges.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "anode-depletion",
+      "name": "Anode depletion",
+      "description": "Anodes consumed, missing or detached.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "DNV-RP-B401"
+      ]
+    },
+    {
+      "key": "marine-growth",
+      "name": "Marine growth",
+      "description": "Marine growth on the riser or its appurtenances.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Bubbles, sheen or other signs of a leak.",
+      "methods": [
+        "visual"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "DNV-ST-F201",
+      "title": "Riser systems"
+    },
+    {
+      "code": "DNV-RP-F206",
+      "title": "Riser integrity management"
+    },
+    {
+      "code": "API RP 17B",
+      "title": "Recommended practice for flexible pipe"
+    },
+    {
+      "code": "DNV-RP-B401",
+      "title": "Cathodic protection design"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "riser-topside",
+      "title": "Riser inspection above water",
+      "summary": "The riser above water and in the splash zone, by rope access or drone.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "rov-riser",
+      "title": "ROV riser survey",
+      "summary": "An ROV survey of the riser below water to its touchdown: video and stills.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "video",
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "riser-topside",
+      "title": "Topside and splash zone",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by DNV-RP-F206 (riser integrity management).",
+      "draft": true,
+      "inspectionTypes": [
+        "riser-topside"
+      ]
+    },
+    {
+      "key": "rov-riser",
+      "title": "Riser below water (ROV)",
+      "source": "inspection",
+      "everyMonths": 24,
+      "basis": "Informed by DNV-RP-F206 and API RP 17B: risk-based, commonly 1 to 3 years.",
+      "draft": true,
+      "inspectionTypes": [
+        "rov-riser"
+      ]
+    }
+  ],
+  "limits": [
+    {
+      "key": "cpPotential",
+      "limit": -800,
+      "warn": -850,
+      "basis": "Informed by DNV-RP-B401 and ISO 15589-2: steel in seawater is protected at −800 mV vs Ag/AgCl or more negative; warn at −850 mV.",
+      "draft": true
+    },
+    {
+      "key": "wallThickness",
+      "limit": 80,
+      "warn": 90,
+      "basis": "Screening only: 80 % of nominal (warn at 90 %). Set each tag's minimum required thickness (informed by fitness-for-service assessment, API 579-1 / DNV-RP-F101).",
+      "draft": true,
+      "relativeTo": "nominal"
+    },
+    {
+      "key": "metalLoss",
+      "limit": 20,
+      "warn": 10,
+      "basis": "Screening only: 20 % metal loss (warn at 10 %); corroded pipe and members are assessed case by case (informed by DNV-RP-F101 and API 579-1).",
+      "draft": true
+    },
+    {
+      "key": "marineGrowth",
+      "limit": 100,
+      "warn": 75,
+      "basis": "Set to the structure's design marine growth allowance (informed by ISO 19901-9 and DNV-RP-C205); 100 mm is a placeholder.",
+      "draft": true
+    }
+  ]
+}

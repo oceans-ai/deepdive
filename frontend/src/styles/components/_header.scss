@@ -1,0 +1,53 @@
+.header {
+  background: white;
+  position: relative;
+  z-index: 100;
+  height: 55px;
+  border-bottom: 1px solid var(--dd-line);
+}
+
+.header__logo > a {
+  &,
+  &:hover,
+  &:focus,
+  &:active {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.header__logo-img {
+  line-height: 0;
+  vertical-align: bottom;
+}
+
+.header__logo-text {
+  font-weight: 700;
+  font-size: 1.875rem;
+  line-height: 1.6;
+  margin-left: 20px;
+}
+
+.header--dashboard {
+ position: fixed;
+  width: 100%;
+}
+/* TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version. */
+.mat-form-field-wrapper .mat-icon {
+  color: var(--dd-ink-2);
+  margin-right: 10px;
+}
+.header-logo{
+  height: 35px;
+  img{
+    height: 100%; width: auto;
+    position: relative;
+    left: 5px;
+  }
+  .name{
+    font-size: 18px;
+    margin-left: 10px;
+  }
+}
+
+

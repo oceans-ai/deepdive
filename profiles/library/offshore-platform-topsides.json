@@ -1,0 +1,405 @@
+{
+  "key": "offshore-platform-topsides",
+  "title": "Offshore platform topsides",
+  "industry": "Offshore oil and gas",
+  "assetClasses": [
+    "platform"
+  ],
+  "summary": "Topsides of a fixed or floating platform above the splash zone: decks, primary and secondary steel, process piping and vessels, lifting, helideck and walkways.",
+  "components": [
+    {
+      "key": "primary-structure",
+      "name": "Primary structure",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "decks-and-grating",
+      "name": "Decks and grating",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "secondary-steelwork",
+      "name": "Secondary steelwork",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "handrails-stairs-and-walkways",
+      "name": "Handrails, stairs and walkways",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "process",
+      "name": "Process systems",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "process-piping",
+      "name": "Process piping",
+      "parent": "process",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "pressure-vessels",
+      "name": "Pressure vessels",
+      "parent": "process",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "valves-and-flanges",
+      "name": "Valves and flanges",
+      "parent": "process",
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "cranes-and-lifting-equipment",
+      "name": "Cranes and lifting equipment",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "helideck",
+      "name": "Helideck",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "passive-fire-protection",
+      "name": "Passive fire protection",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "lighting-and-fittings-at-height",
+      "name": "Lighting and fittings at height",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "corrosion",
+      "name": "Corrosion",
+      "description": "Metal loss on structure, piping or equipment.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "ISO 19902",
+        "API 570",
+        "API 510"
+      ]
+    },
+    {
+      "key": "cui",
+      "name": "Corrosion under insulation",
+      "description": "Corrosion found or suspected under insulation or cladding.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "API 570"
+      ],
+      "components": [
+        "process"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating degradation, by its rust and blistering grades.",
+      "methods": [
+        "visual"
+      ],
+      "standards": [
+        "ISO 12944",
+        "ISO 4628"
+      ]
+    },
+    {
+      "key": "coating-discolouration",
+      "name": "Coating discolouration",
+      "description": "Coating faded, chalked or stained, or flash rust on an intact coat: the early stage before breakdown.",
+      "methods": [
+        "visual"
+      ],
+      "addOn": true
+    },
+    {
+      "key": "crack",
+      "name": "Crack",
+      "description": "A crack in steel, welds or supports.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "deformation",
+      "name": "Deformation or impact damage",
+      "description": "Dents, bends or impact damage to structure or equipment.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "loose-missing",
+      "name": "Loose or missing fixing",
+      "description": "Bolts, clamps, grating clips or fixings loose or missing.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "dropped-object",
+      "name": "Dropped object hazard",
+      "description": "An item at height that could fall: unsecured, corroded or damaged fixing.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "leak",
+      "name": "Leakage",
+      "description": "Evidence of a leak: staining, weeping, drips or residue.",
+      "methods": [
+        "visual"
+      ],
+      "components": [
+        "process"
+      ]
+    },
+    {
+      "key": "grating-defect",
+      "name": "Grating or walkway defect",
+      "description": "Damaged, corroded or missing grating, handrail or stair tread.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "pfp-damage",
+      "name": "Passive fire protection damage",
+      "description": "Cracked, missing or detached fire protection.",
+      "methods": [
+        "visual"
+      ]
+    },
+    {
+      "key": "hot-spot",
+      "name": "Hot spot",
+      "description": "Unexpected temperature on electrical or process equipment.",
+      "methods": [
+        "thermal"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "code": "ISO 19902",
+      "title": "Fixed steel offshore structures"
+    },
+    {
+      "code": "API 570",
+      "title": "Piping inspection code"
+    },
+    {
+      "code": "API 510",
+      "title": "Pressure vessel inspection code"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "CAP 437",
+      "title": "Standards for offshore helicopter landing areas",
+      "byDefault": false
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 30,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them: check components, classes, levels and intervals against the editions your contracts and regulators require, and adjust.",
+  "inspectionTypes": [
+    {
+      "key": "gvi-topsides",
+      "title": "General visual inspection (topsides)",
+      "summary": "A walk-round of the topsides: images of anything found, by area.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "drone-topsides",
+      "title": "Drone topsides survey",
+      "summary": "A drone survey of areas hard to reach: structure at height, flare boom, underdeck.",
+      "methods": [
+        "visual"
+      ],
+      "data": [
+        "rgb",
+        "video"
+      ]
+    },
+    {
+      "key": "thermal-topsides",
+      "title": "Thermal survey",
+      "summary": "Thermal images of electrical and process equipment.",
+      "methods": [
+        "thermal",
+        "visual"
+      ],
+      "data": [
+        "thermal",
+        "rgb"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "gvi-topsides",
+      "title": "General visual inspection",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Informed by ISO 19902 and ISO 19901-9: periodic topsides inspection; yearly is common.",
+      "draft": true,
+      "inspectionTypes": [
+        "gvi-topsides"
+      ]
+    },
+    {
+      "key": "drone-topsides",
+      "title": "Drone survey",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice for hard-to-reach structure (flare, legs, cranes).",
+      "draft": true,
+      "inspectionTypes": [
+        "drone-topsides"
+      ]
+    },
+    {
+      "key": "thermal-topsides",
+      "title": "Thermal survey",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice for electrical and process equipment; informed by the operator's inspection plan.",
+      "draft": true,
+      "inspectionTypes": [
+        "thermal-topsides"
+      ]
+    }
+  ]
+}

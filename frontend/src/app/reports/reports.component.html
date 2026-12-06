@@ -1,0 +1,24 @@
+<div class="d-flex h-100 w-100">
+  @if (backendService.currentUserData && !uiService.embeddedInWorkspace) {
+    <app-asset-sidebar></app-asset-sidebar>
+  }
+  <div class="w-100 bg">
+    <headings class="headings py-2">
+      <span class="mr-3 title">Reports</span>
+      @if (!uiService.embeddedInWorkspace) {
+        <mat-form-field class="header-project-select" appearance="fill">
+          <mat-select [(value)]="selected" (selectionChange)="changeProject($event.value)">
+            @for (project of projects$ | async; track project.id) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </headings>
+    <!-- reports are made from report templates (the reports plan; Word reports were retired before 1.0) -->
+    @if (selected) {
+      <app-inspection-template [projectId]="selected" [readOnly]="getReadOnlyForCurrentUser()"></app-inspection-template>
+      <app-report-cover [projectId]="selected" [readOnly]="getReadOnlyForCurrentUser()"></app-report-cover>
+    }
+  </div>
+</div>

@@ -1,0 +1,64 @@
+# The installation's one address (deploy/compose.yaml `web`): the app, and in front of it, the API, sign-in, the file
+# store and the 3D tiles. Settings from .env (deploy/make-env.sh):
+#   DEEPDIVE_SITE  the site address: a domain name (HTTPS by itself, Let's Encrypt), http://host (plain HTTP), or
+#                  https://host with DEEPDIVE_TLS "tls internal" (its own certificate, for an address without a domain)
+#   DEEPDIVE_TLS   "tls you@example.com" (the certificate's contact), "tls internal", or empty
+#   PUBLIC_URL     the address people open, as the app and the API know it
+{
+	admin off
+	persist_config off
+}
+
+{$DEEPDIVE_SITE} {
+	{$DEEPDIVE_TLS}
+	encode zstd gzip
+
+	# the app's settings: read when it starts (frontend/src/main.ts)
+	handle /config.json {
+		header Content-Type application/json
+		header Cache-Control no-store
+		respond `{"keycloak":{"issuer":"{$PUBLIC_URL}/sign-in/realms/deepdive","clientId":"deepdive-app","apiUrl":"{$PUBLIC_URL}"},"modelTilerUrl":"{$PUBLIC_URL}/tiler"}` 200
+	}
+	# Keycloak's admin console is not public: operators reach it on the machine itself (127.0.0.1:8180)
+	handle /sign-in/admin* {
+		respond 404
+	}
+	handle /sign-in/* {
+		reverse_proxy keycloak:8080
+	}
+	# the platform API (its live updates too: WebSocket /v1/live), and company directories' user sync (SCIM)
+	handle /v1/* {
+		reverse_proxy api:5014
+	}
+	handle /scim/* {
+		reverse_proxy api:5014
+	}
+	# stored files, by the signed links the API gives (the bucket "deepdive"; the Host passed on, as it was signed);
+	# never run as a page of the app (an SVG or HTML a file held: the security review of 2026-11-30, A2)
+	handle /deepdive/* {
+		header Content-Security-Policy "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'"
+		reverse_proxy files:8333
+	}
+	# 3D model tiles (only a tileset's own kinds of file: services/model-tiler, A5)
+	handle_path /tiler/* {
+		header Content-Security-Policy "sandbox; default-src 'none'"
+		reverse_proxy model-tiler:5012
+	}
+	handle {
+		root * /srv
+		header /index.html Cache-Control no-cache
+		# the app: scripts only its own (no inline, no other address), no plugins, never framed (A4). Maps' tiles and
+		# geocoding may be another address (environment.maps), so images and calls may go to https addresses.
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; worker-src 'self' blob:; media-src 'self' data: blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		try_files {path} /index.html
+		file_server
+	}
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), payment=(), usb=()"
+		-Server
+		{$DEEPDIVE_HSTS}
+	}
+}

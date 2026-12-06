@@ -1,0 +1,82 @@
+// The app's frame: the dark top bar (scheme C · Control Room, styles/settings/_tokens.scss) and the page under it.
+
+.dd-top {
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
+  height: var(--dd-top-height);
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 12px 0 16px;
+  background: var(--dd-top); color: var(--dd-on-top);
+  border-bottom: 1px solid var(--dd-top-line);
+}
+.dd-top__menu { display: none; color: var(--dd-on-top); }
+.dd-top__brand { display: flex; align-items: center; gap: 9px; text-decoration: none; flex: none; }
+// the wordmark already holds the mark (its "dai"): the mark alone only where the wordmark does not fit
+.dd-top__mark { height: 28px; width: 28px; display: none; }
+.dd-top__word { height: 22px; width: auto; }
+.dd-top__nav { display: flex; align-items: center; gap: 2px; height: 100%; }
+.dd-top__link {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--dd-radius-sm);
+  color: var(--dd-on-top-2); text-decoration: none; font-weight: 500; font-size: 14.5px;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { color: var(--dd-on-top); background: var(--dd-top-raised); text-decoration: none; }
+  &.is-active { color: #FFFFFF; background: color-mix(in srgb, var(--dd-primary) 34%, transparent); font-weight: 600; }
+}
+.dd-top__sep { width: 1px; height: 20px; background: var(--dd-top-line); margin: 0 8px; }
+.dd-top__tools { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.dd-top__tool { color: var(--dd-on-top-2) !important; &:hover { color: var(--dd-on-top) !important; } }
+.dd-top__tools ::ng-deep .mat-icon { color: var(--dd-on-top-2); }
+.dd-top__me { display: flex; align-items: center; margin-left: 6px; text-decoration: none; }
+
+.profile { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--dd-top-line); }
+.profile-name {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--dd-top-raised); color: var(--dd-on-top); border: 1px solid var(--dd-top-line);
+  font-family: var(--dd-font-display); font-weight: 700; font-size: 13px; letter-spacing: .04em;
+}
+.dd-top__me.is-active .profile-name { border-color: var(--dd-primary); }
+
+// help and about
+.support {
+  position: relative;
+  &__icon-wrap { width: 36px; height: 36px; border-radius: var(--dd-radius-sm); display: grid; place-items: center; cursor: pointer;
+    &_active { background: var(--dd-top-raised); } }
+  &__icon { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--dd-on-top-2); color: var(--dd-on-top-2);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  &__icon-wrap:hover &__icon { color: var(--dd-on-top); border-color: var(--dd-on-top); }
+  &__info-block-wrap { position: absolute; right: 0; top: 46px; }
+  &__info-block {
+    background: var(--dd-surface); color: var(--dd-ink); border: 1px solid var(--dd-line); box-shadow: var(--dd-shadow);
+    border-radius: var(--dd-radius); padding: 14px 20px; display: flex; flex-direction: column; min-width: 220px;
+    &-title { font-family: var(--dd-font-display); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--dd-ink-2); margin: 0 0 6px; white-space: nowrap; }
+    &-link { font-size: 14px; line-height: 21px; color: var(--dd-primary); white-space: nowrap; }
+    &-note { font-size: 12px; color: var(--dd-ink-2); }
+  }
+}
+
+.dashboard-container { padding-top: var(--dd-top-height); background: var(--dd-bg); min-height: 100vh; }
+
+@media (max-width: 900px) {
+  .dd-top { gap: 10px; padding-left: 6px; }
+  .dd-top__menu { display: inline-flex; }
+  .dd-top__nav { display: none; }
+}
+@media (max-width: 520px) {
+  .dd-top__word { display: none; }
+  .dd-top__mark { display: block; }
+  .support { display: none; }
+}
+
+.bottom-link { position: relative; top: 12px; font-size: 11px; b { color: var(--dd-primary); } }
+.loading-bubble { position: absolute; top: 50%; z-index: 1; left: 50%; }
+
+// the help menu's "Take the tour" (shared/tour.component.ts), as its links
+/* (the menu link's size and line height kept: only the typeface inherited, as a button's own font would differ) */
+.support__tour { display: block; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; text-align: left; }
+
+.dd-top__org { max-width: 240px; color: inherit; font-size: 0.85rem; }
+.dd-top__org span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 4px; }
+:host ::ng-deep .ws-banner--sample { background: #fff4d6; color: #5b4300; }
+
+.dd-top__by { color: rgba(255,255,255,.62); font-size: 0.72rem; letter-spacing: .02em; text-decoration: none; margin-left: -2px; align-self: center; white-space: nowrap; flex: none; }
+.dd-top__by:hover { color: #fff; }

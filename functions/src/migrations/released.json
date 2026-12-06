@@ -1,0 +1,26 @@
+{
+  "0001-baseline": {
+    "description": "The tables as of 0.9: records, the jobs outbox, the API events, the audit log, the change feed, weather and sensor readings",
+    "fingerprint": "3b96c880e51aefc43b500096f935ab54e70028fd77a5935faee73b4df07d9e53"
+  },
+  "0002-organisation-packs": {
+    "description": "Organisations: their industry packs, from their role names and word sets (for those made before packs)",
+    "fingerprint": "5df8b66a0dfaf3a7b3de24f6335b2d7db8c74c5e67284564b702ea88a5efb412"
+  },
+  "0003-industries-list": {
+    "description": "The industries people and report templates choose from: the packs' industries",
+    "fingerprint": "a014ad54c94917673de4eba25c4e585f56738c530edffaa37e4922d2425a7f04"
+  },
+  "0004-process-pack": {
+    "description": "Organisations with process plant: the Oil & gas and process pack beside Generic",
+    "fingerprint": "f91f0466f0545d47eb1d1fa627c6c1991524829071e94b5f09956793505637ea"
+  },
+  "0005-asset-industries": {
+    "description": "Assets: their industry from their kind of asset (for those written before the server set it)",
+    "fingerprint": "94bb684ad399dfb14d6cd66d5abf7d817169741a31882932d41e59401ff6ffa5"
+  },
+  "0006-organisations-on-grants": {
+    "description": "Organisations: every one on roles and grants (the older member roles retired); work that belonged to no organisation given one",
+    "fingerprint": "ce59d2c9c860e02891de8ec5b60d7cda8360de2eddc715a28a1525c73d784f4e"
+  }
+}

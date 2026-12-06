@@ -1,0 +1,88 @@
+.input-tag {
+  width: 100%;
+}
+
+.form-container {
+  margin-bottom: 70px;
+}
+
+.tag-item {
+  min-width: 125px;
+  height: 35px;
+  border: 0 none #39375B;
+  box-sizing: border-box;
+  border-radius: 4px;
+  color: var(--dd-ink);
+  padding: 10px;
+  font-size: 13px;
+  background-color: var(--dd-primary-soft);
+
+  mat-icon {
+    font-size: 20px;
+    margin-left: 5px;
+    font-size: 20px;
+    margin-left: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--dd-ink);
+    cursor: pointer;
+  }
+}
+.tag-item.inactive {
+  background: #5F6769;
+  color: #ffffff;
+  border: none;
+}
+
+.submit-button {
+  width: 150px;
+}
+
+.severity-marker {
+  height: 15px;
+  width: 15px;
+  padding-top: 16px;
+  padding-left: 1px;
+  border-radius: 50%;
+}
+.container-box{
+  display: flex;
+  span{
+    min-width: auto;
+    padding: 5px;
+    width: 10%;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+}
+.legend-tags{
+  font-weight: bold;
+  text-decoration: underline;
+}
+span.active{
+  color: var(--dd-primary);
+  font-weight: bold;
+}
+.additional{
+  color: var(--dd-primary);
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 14px;
+  margin:10px;
+  font-weight: 600;
+  padding-left: 10px;
+}
+.profile-note { font-size: 0.8rem; color: var(--dd-ink-2); background: var(--dd-primary-soft); border-radius: 6px; padding: 6px 10px; margin: 0 0 8px; }
+.condition-chip { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+.level-tools { white-space: nowrap; } .level-tools button { width: 30px; height: 30px; line-height: 30px; }
+.levels-note { font-size: 0.78rem; color: var(--dd-ink-2); margin: 4px 0 0; }
+.scope { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.scope-option { display: flex; gap: 8px; align-items: flex-start; font-size: 0.8rem; color: var(--dd-ink); cursor: pointer; margin: 0; font-weight: normal; }
+.scope-option input { margin-top: 3px; }
+.scope-hint { font-size: 0.78rem; color: var(--dd-ink-2); margin: 0; }
+
+.methods { border: 1px solid var(--dd-line); border-radius: 4px; padding: 6px 10px; }
+.methods legend { width: auto; font-size: 0.78rem; font-weight: 600; color: var(--dd-ink-2); margin: 0; padding: 0 4px; }
+.methods label { margin: 0 14px 0 0; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 4px; }

@@ -1,0 +1,17 @@
+<router-outlet></router-outlet>
+<!-- context help on every page ("?" › Help on this screen, F1): help/README.md -->
+<app-help-panel></app-help-panel>
+<!-- uppy global div  -->
+<div class="DashboardContainer"></div>
+
+@if (noInternetConnection) {
+  <div class="overlay">
+    <div class="overlay-text">
+      <mat-icon>network_check
+      </mat-icon>
+      <p>
+        Please Check Your Internet Connection
+      </p>
+    </div>
+  </div>
+}

@@ -1,0 +1,677 @@
+#!/usr/bin/env bash
+# deepdive: install and run deepdive on this machine (deploy/compose.yaml; docs/INSTALL.md).
+#
+#   ./deepdive install      check the machine, ask a few questions, build and start; prints the address and setup code
+#   ./deepdive status       what runs, and the address
+#   ./deepdive doctor       the machine and the installation checked, with what to do
+#   ./deepdive backup [dir] the database, the stored files and the settings, into backups/ (or dir)
+#   ./deepdive restore dir  put a backup back (replaces what is here)
+#   ./deepdive update       the newest version: downloaded and checked first, what it converts in the data said, the disk
+#                           checked, a backup, the current files kept; then downloaded images (an installation from the
+#                           released images) or rebuilt from these files (git pull first in a git checkout); restarted
+#   ./deepdive rollback     back to the version before the last update: its files and the backup taken before it
+#                           (anything saved since is lost; it asks first; --yes)
+#   ./deepdive upgrade      the edition of this installation's licence (Professional, Enterprise): its official images
+#                           downloaded with the licence (Operator › Installation › Licence first), restarted; data kept
+#   ./deepdive upgrade --from FILE   the same from an offline file of the official images (sites without internet)
+#   ./deepdive upgrade --accept-terms   accepting Oceans.ai's licence terms on the way, when not accepted in deepdive yet
+#   ./deepdive start | stop | restart | logs [service] | setup-code
+#
+# install takes its answers from options too (no questions asked with --yes):
+#   --url URL  --email ADDRESS  --mail PROVIDER (microsoft-365, google, amazon-ses, sendgrid, mailgun, brevo, own, none)
+#   --smtp-host H --smtp-port P --smtp-secure starttls|tls|none --smtp-user U --smtp-password P --mail-from ADDRESS
+#   --parts ai,llm,photogrammetry  --gpu | --no-gpu  --http-port N --https-port N  --yes
+#   --pull | --build   the released images downloaded (the default without the source code), or built from the source
+#   --admin-port N (8180) --outbox-port N (8026) --gateway-port N (5443): ports taken on this machine already
+#
+# Linux, or Windows through WSL2 (Ubuntu): Docker with Compose v2. Settings and secrets: deploy/.env (keep it private,
+# back it up with the data).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
+ENV_FILE="$HERE/.env"
+PROJECT="${DEEPDIVE_PROJECT:-deepdive}"
+MIN_GB=8 MIN_DISK_GB=40
+# Oceans.ai's download service and registries (registry/README.md): Community's images are public; the official ones
+# (with the paid editions' module) are downloaded with the installation's licence
+GET_URL="${DEEPDIVE_GET_URL:-https://get.oceansai.tech}"
+COMMUNITY_REGISTRY="${DEEPDIVE_COMMUNITY_REGISTRY:-ghcr.io/oceans-ai/deepdive}"
+OFFICIAL_REGISTRY="${DEEPDIVE_OFFICIAL_REGISTRY:-registry.oceansai.tech}"
+# the release files straight from GitHub, when the download address doesn't answer (the release sets the repository)
+GITHUB_RELEASES="${DEEPDIVE_GITHUB_RELEASES:-https://github.com/oceans-ai/deepdive/releases/latest/download}"
+
+bold() { printf '\033[1m%s\033[0m\n' "$*"; }
+ok() { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
+fail() { printf '  \033[31m✗\033[0m %s\n' "$*"; }
+die() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+envget() { [ -f "$ENV_FILE" ] && sed -n "s/^$1=//p" "$ENV_FILE" | tail -1 || true; }
+envset() { if grep -q "^$1=" "$ENV_FILE"; then sed -i "s#^$1=.*#$1=$2#" "$ENV_FILE"; else echo "$1=$2" >> "$ENV_FILE"; fi; }
+
+# Files copied over this installation's (an update, a rollback). This script is one of them, and bash reads a script
+# as it runs it: written over in place, the rest of the run would read the new file's bytes at the old offsets. So the
+# running script is moved aside first (bash keeps reading it), the new one lands as a new file, the old one goes.
+replace_files() {
+  local from="$1" me="$ROOT/deepdive"
+  [ -f "$me" ] && mv -f "$me" "$ROOT/.deepdive-running"
+  if cp -a "$from/." "$ROOT/"; then rm -f "$ROOT/.deepdive-running"; return 0; fi
+  [ -f "$me" ] || mv -f "$ROOT/.deepdive-running" "$me"
+  return 1
+}
+
+compose_files() {
+  local f=(-f "$HERE/compose.yaml")
+  [ "$(envget DEEPDIVE_GPU)" = 1 ] && f+=(-f "$HERE/compose.gpu.yaml")
+  printf '%s\n' "${f[@]}"
+}
+dc() { mapfile -t files < <(compose_files); docker compose -p "$PROJECT" --env-file "$ENV_FILE" "${files[@]}" "$@"; }
+
+# ---------------------------------------------------------------- the machine
+
+# the images, then started: downloaded (an installation from the released images), or built from these files (a source
+# checkout; with the official platform image after ./deepdive upgrade: that one downloaded, the rest built)
+bring_up() {
+  if [ "$(envget DEEPDIVE_SOURCE)" = pull ]; then
+    dc pull --quiet && dc up -d --remove-orphans
+  elif [ "$(envget DEEPDIVE_PLATFORM_IMAGE)" = "$(envget DEEPDIVE_OFFICIAL)" ] && [ -n "$(envget DEEPDIVE_OFFICIAL)" ]; then
+    mapfile -t svcs < <(dc config --services | grep -vx -e api -e jobs)
+    dc build "${svcs[@]}" && dc pull --quiet api jobs && dc up -d --no-build --remove-orphans
+  else
+    dc up -d --build --remove-orphans
+  fi
+}
+
+port_busy() {
+  if command -v ss >/dev/null 2>&1; then ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
+  else (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+}
+
+# the GPU(s) found, for the platform (the Operator page's language model sizes: functions/src/api/llm.ts installedGpu)
+record_gpu() {
+  local name="" mb=""
+  if has_gpu; then
+    name=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1 | tr -d ',')
+    mb=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | tr -d ' ' | paste -sd, -)
+  fi
+  envset DEEPDIVE_GPU_NAME "$name"; envset DEEPDIVE_GPU_MB "$mb"
+}
+has_gpu() { command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1 && docker info 2>/dev/null | grep -qi 'nvidia'; }
+
+preflight() {
+  local bad=0
+  bold "This machine"
+  if ! command -v docker >/dev/null 2>&1; then
+    fail "Docker is not installed: https://docs.docker.com/engine/install/ (on Windows: Docker Desktop with WSL2, or Docker inside WSL2)"; bad=1
+  elif ! docker info >/dev/null 2>&1; then
+    fail "Docker doesn't answer: start it (sudo systemctl start docker), or add yourself to the docker group (sudo usermod -aG docker \$USER, then sign in again)"; bad=1
+  else
+    ok "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null)"
+    if docker compose version >/dev/null 2>&1; then ok "Docker Compose $(docker compose version --short 2>/dev/null)"
+    else fail "Docker Compose v2 is missing (the docker-compose-plugin package)"; bad=1; fi
+  fi
+  local mem_kb; mem_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+  local mem=$(( mem_kb / 1024 / 1024 ))
+  if [ "$mem" -ge 16 ]; then ok "${mem} GB memory"
+  elif [ "$mem" -ge "$MIN_GB" ]; then warn "${mem} GB memory: enough for the platform; the optional AI parts want 16 GB or more"
+  else fail "${mem} GB memory: deepdive needs ${MIN_GB} GB at least$(grep -qi microsoft /proc/version 2>/dev/null && echo ' (on Windows, raise WSL2'"'"'s memory in %UserProfile%\\.wslconfig)')"; bad=1; fi
+  local disk; disk=$(df -Pk "$ROOT" | awk 'NR==2 {print int($4/1024/1024)}')
+  if [ "$disk" -ge 100 ]; then ok "${disk} GB free disk"
+  elif [ "$disk" -ge "$MIN_DISK_GB" ]; then warn "${disk} GB free disk: enough to start; inspections' photos and videos need much more over time"
+  else fail "${disk} GB free disk: the images alone need about ${MIN_DISK_GB} GB"; bad=1; fi
+  if has_gpu; then ok "NVIDIA GPU: $(nvidia-smi -L | head -1 | sed 's/ (UUID.*//')"
+  elif command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+    warn "NVIDIA GPU found ($(nvidia-smi -L | head -1 | sed 's/ (UUID.*//; s/^GPU [0-9]*: //')), but Docker can't use it: install the NVIDIA Container Toolkit (https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), restart Docker, then run this again. Without it the AI parts run on the CPU"
+  else warn "No GPU found for Docker: AI training, the language model and photogrammetry would be slow on the CPU (optional parts; with an NVIDIA GPU, install its driver and the NVIDIA Container Toolkit)"; fi
+  command -v openssl >/dev/null 2>&1 || warn "openssl is missing: needed to encrypt backups (sudo apt install openssl)"
+  grep -qi microsoft /proc/version 2>/dev/null && warn "Windows (WSL2): fine to try deepdive and for small teams; a Linux server is better for production"
+  return $bad
+}
+
+# ---------------------------------------------------------------- install
+
+ask() {   # ask VAR "question" default
+  local var="$1" q="$2" def="${3:-}" a
+  if [ -n "$YES" ]; then printf -v "$var" '%s' "${!var:-$def}"; return; fi
+  [ -n "${!var:-}" ] && def="${!var}"
+  read -r -p "  $q${def:+ [$def]}: " a </dev/tty || true
+  printf -v "$var" '%s' "${a:-$def}"
+}
+ask_secret() {
+  local var="$1" q="$2" a
+  if [ -n "$YES" ] || [ -n "${!var:-}" ]; then return; fi
+  read -r -s -p "  $q: " a </dev/tty || true; echo
+  printf -v "$var" '%s' "$a"
+}
+yesno() {   # yesno "question" default(y|n)
+  local q="$1" def="$2" a
+  if [ -n "$YES" ]; then [ "$def" = y ]; return; fi
+  read -r -p "  $q [$([ "$def" = y ] && echo Y/n || echo y/N)]: " a </dev/tty || true
+  a="${a:-$def}"; [[ "$a" =~ ^[Yy] ]]
+}
+
+# the providers (as functions/src/mail-settings.ts): host port security
+mail_preset() {
+  case "$1" in
+    microsoft-365) echo "smtp.office365.com 587 starttls" ;;
+    google) echo "smtp.gmail.com 587 starttls" ;;
+    amazon-ses) echo "email-smtp.eu-west-1.amazonaws.com 587 starttls" ;;
+    sendgrid) echo "smtp.sendgrid.net 587 starttls" ;;
+    mailgun) echo "smtp.mailgun.org 587 starttls" ;;
+    brevo) echo "smtp-relay.brevo.com 587 starttls" ;;
+    own) echo "- 587 starttls" ;;
+    *) echo "" ;;
+  esac
+}
+
+ask_mail() {
+  bold "Email"
+  echo "  deepdive sends invitations, alerts, reports and password resets by email, through your own provider."
+  echo "  No details to hand? Choose none: emails are kept on this machine until you set it (Operator › Email)."
+  if [ -z "$MAIL" ] && [ -z "$YES" ]; then
+    echo "    1) Microsoft 365   2) Google Workspace / Gmail   3) Amazon SES   4) SendGrid   5) Mailgun   6) Brevo"
+    echo "    7) Our own mail server   8) None yet"
+    local n; read -r -p "  Your email provider [8]: " n </dev/tty || true
+    MAIL=$(echo "microsoft-365 google amazon-ses sendgrid mailgun brevo own none" | cut -d' ' -f"${n:-8}" 2>/dev/null || echo none)
+  fi
+  MAIL="${MAIL:-none}"
+  [ "$MAIL" = none ] && { SMTP_HOST=""; return; }
+  local p; p=$(mail_preset "$MAIL"); [ -n "$p" ] || die "Unknown provider: $MAIL"
+  set -- $p
+  [ "$1" != - ] && SMTP_HOST="${SMTP_HOST:-$1}"; SMTP_PORT="${SMTP_PORT:-$2}"; SMTP_SECURE="${SMTP_SECURE:-$3}"
+  [ "$MAIL" = amazon-ses ] && ask SMTP_HOST "Its server for your region" "$SMTP_HOST"
+  [ "$MAIL" = own ] && { ask SMTP_HOST "Its server" ""; ask SMTP_PORT "Its port" "$SMTP_PORT"; ask SMTP_SECURE "Encryption (starttls, tls or none)" "$SMTP_SECURE"; }
+  [ "$MAIL" = sendgrid ] && SMTP_USER=apikey
+  ask SMTP_USER "User name" "${SMTP_USER:-}"
+  [ -n "$SMTP_USER" ] && ask_secret SMTP_PASSWORD "Password or key (not shown)"
+  ask MAIL_FROM "Send as (an address the account may send as)" "${MAIL_FROM:-}"
+  [ -n "$SMTP_HOST" ] || die "No mail server given"
+}
+
+cmd_install() {
+  SOURCE=$([ -d "$ROOT/functions" ] && echo build || echo pull)
+  URL="" EMAIL="" MAIL="" SMTP_HOST="" SMTP_PORT="" SMTP_SECURE="" SMTP_USER="" SMTP_PASSWORD="" MAIL_FROM="" PARTS="" GPU="" HTTP_PORT="" HTTPS_PORT="" YES="" LOCAL_PORTS=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --url) URL="$2"; shift 2 ;; --email) EMAIL="$2"; shift 2 ;; --mail) MAIL="$2"; shift 2 ;;
+      --smtp-host) SMTP_HOST="$2"; shift 2 ;; --smtp-port) SMTP_PORT="$2"; shift 2 ;; --smtp-secure) SMTP_SECURE="$2"; shift 2 ;;
+      --smtp-user) SMTP_USER="$2"; shift 2 ;; --smtp-password) SMTP_PASSWORD="$2"; shift 2 ;; --mail-from) MAIL_FROM="$2"; shift 2 ;;
+      --parts) PARTS="$2"; shift 2 ;; --gpu) GPU=1; shift ;; --no-gpu) GPU=0; shift ;;
+      --http-port) HTTP_PORT="$2"; shift 2 ;; --https-port) HTTPS_PORT="$2"; shift 2 ;;
+      --admin-port|--outbox-port|--gateway-port) LOCAL_PORTS+=("$1" "$2"); shift 2 ;;
+      --yes|-y) YES=1; shift ;;
+      --pull) SOURCE=pull; shift ;; --build) SOURCE=build; shift ;;
+      *) die "Unknown option: $1 (see the top of deploy/deepdive)" ;;
+    esac
+  done
+  [ -f "$ROOT/VERSION" ] && ok "deepdive $(tr -d '[:space:]' < "$ROOT/VERSION")"
+  [ -f "$ENV_FILE" ] && die "deepdive is installed here already (deploy/.env). ./deepdive status, ./deepdive update; to start again, back up and remove deploy/.env and the data (docker compose -p $PROJECT down -v)."
+  bold "Installing deepdive"
+  preflight || die "Fix what is marked ✗, then run ./deepdive install again."
+
+  echo; bold "Its address"
+  echo "  What people will open: a domain name (https://deepdive.yourcompany.com: HTTPS by itself; its DNS pointing here,"
+  echo "  ports 80 and 443 open), this server's address (https://10.0.0.5: its own certificate), or http://localhost to try it."
+  local guess="http://localhost"; [ -n "${HTTP_PORT:-}" ] && [ "$HTTP_PORT" != 80 ] && guess="http://localhost:$HTTP_PORT"
+  ask URL "Address" "$guess"
+  case "$URL" in https://*) ;; http://localhost*|http://127.0.0.1*) ;; http://*) warn "Plain HTTP: passwords cross the network unencrypted. Use https:// for anything but a trial." ;; *) die "The address starts with http:// or https://" ;; esac
+  # its ports (as make-env.sh): free?
+  local hp="${HTTP_PORT:-80}" hsp="${HTTPS_PORT:-443}" given; given=$(printf '%s' "$URL" | sed -nE 's#^https?://[^/:]+:([0-9]+)$#\1#p')
+  if [[ "$URL" == http://* ]]; then hp="${HTTP_PORT:-${given:-80}}"; check=("$hp"); else hsp="${HTTPS_PORT:-${given:-443}}"; check=("$hsp"); fi
+  [[ "$URL" =~ ^https://[a-z] ]] && ! [[ "$URL" =~ ^https://(localhost|[^.]+)(:|$) ]] && check+=(80)   # Let's Encrypt asks on port 80
+  for p in "${check[@]}"; do
+    port_busy "$p" && die "Port $p is in use by something else: free it, or give another (an address with :port, or --http-port / --https-port)."
+  done
+  ok "Port(s) ${check[*]} free"
+  if [[ "$URL" =~ ^https://[a-z] ]] && ! [[ "$URL" =~ ^https://(localhost|[^.]+)(:|$) ]]; then
+    ask EMAIL "Your email, for the certificate's notices (Let's Encrypt)" ""
+  fi
+
+  echo; ask_mail
+
+  echo; bold "Optional parts"
+  local gpu=0; has_gpu && gpu=1; [ -n "$GPU" ] && gpu="$GPU"
+  if [ -z "$PARTS" ] && [ -z "$YES" ]; then
+    local d; d=$([ "$gpu" = 1 ] && echo y || echo n)
+    yesno "AI: the built-in detector and trainer (own models from your reviewed findings)" "$d" && PARTS="ai"
+    yesno "The language model (the standards assistant; GPU with 16 GB or more)" "$d" && PARTS="${PARTS:+$PARTS,}llm"
+    yesno "Photogrammetry (3D models from photos; 32 GB memory or more)" "$d" && PARTS="${PARTS:+$PARTS,}photogrammetry"
+  fi
+  [ -n "$PARTS" ] && ok "Optional parts: $PARTS$([ "$gpu" = 1 ] && echo ', on the GPU')" || ok "The platform and its light services (optional parts can be added later: ./deepdive parts)"
+
+  echo; bold "Settings"
+  local args=(--url "$URL" --source "$SOURCE"); [ -n "$EMAIL" ] && args+=(--email "$EMAIL")
+  [ "$SOURCE" = pull ] && args+=(--registry "$COMMUNITY_REGISTRY")
+  [ -n "$HTTP_PORT" ] && args+=(--http-port "$HTTP_PORT"); [ -n "$HTTPS_PORT" ] && args+=(--https-port "$HTTPS_PORT")
+  [ -n "$PARTS" ] && args+=(--profiles "$PARTS")
+  args+=("${LOCAL_PORTS[@]}")
+  if [ -n "$SMTP_HOST" ]; then
+    args+=(--smtp-host "$SMTP_HOST" --smtp-port "${SMTP_PORT:-587}" --smtp-secure "${SMTP_SECURE:-starttls}")
+    [ -n "$SMTP_USER" ] && args+=(--smtp-user "$SMTP_USER" --smtp-password "$SMTP_PASSWORD")
+    [ -n "$MAIL_FROM" ] && args+=(--mail-from "$MAIL_FROM")
+  fi
+  "$HERE/make-env.sh" "${args[@]}"
+  echo "DEEPDIVE_GPU=$gpu" >> "$ENV_FILE"
+  echo "DEEPDIVE_PARTS=$PARTS" >> "$ENV_FILE"
+  record_gpu
+
+  if [ "$SOURCE" = pull ]; then echo; bold "Downloading (a few minutes) and starting"; else echo; bold "Building (15 to 30 minutes the first time) and starting"; fi
+  bring_up || die "Downloading, building or starting failed: the messages above say why. ./deepdive doctor helps; then ./deepdive start."
+  wait_ready || { warn "Not answering yet: ./deepdive doctor"; exit 1; }
+  echo; bold "deepdive is running"
+  echo "  Open $(envget PUBLIC_URL)/setup and enter the setup code: $(envget SETUP_CODE)"
+  echo "  It checks the installation, sets up email if you skipped it, and makes your account."
+  echo "  Back up regularly: ./deepdive backup"
+}
+
+# The data's state, from the API's /v1/version (functions/src/migrations/gate.ts): empty when it's ready, else
+# "<code>|<message>": updating-data (migrations running), data-update-failed, data-newer (a newer version converted it).
+data_state() {
+  local url; url="$(envget PUBLIC_URL)"
+  local insecure=(); [[ "$url" == https://* ]] && insecure=(-k)
+  local v; v=$(curl -fsS "${insecure[@]}" "$url/v1/version" 2>/dev/null) || return 0
+  printf '%s' "$v" | grep -q '"updating"' || return 0
+  local code msg
+  code=$(printf '%s' "$v" | sed -n 's/.*"updating":{[^}]*"code":"\([a-z-]*\)".*/\1/p')
+  msg=$(printf '%s' "$v" | sed -n 's/.*"updating":{[^}]*"message":"\([^"]*\)".*/\1/p')
+  printf '%s|%s' "${code:-updating-data}" "$msg"
+}
+
+wait_ready() {
+  local url; url="$(envget PUBLIC_URL)"
+  local insecure=(); [[ "$url" == https://* ]] && insecure=(-k)
+  printf '  Waiting for it to answer'
+  local ds said="" n=0 max=$(( ${DEEPDIVE_WAIT_SECONDS:-600} / 5 ))
+  while [ "$n" -lt "$max" ]; do
+    n=$(( n + 1 ))
+    ds=$(data_state)
+    case "$ds" in
+      data-newer\|*|data-update-failed\|*) echo; fail "${ds#*|}"; return 1 ;;
+      # converting data can take longer than starting: that time doesn't count
+      updating-data\|*) [ "$said" = "${ds#*|}" ] || { echo; printf '  %s' "${ds#*|}"; said="${ds#*|}"; }; n=$(( n - 1 )); printf '.'; sleep 5; continue ;;
+    esac
+    if curl -fsS "${insecure[@]}" "$url/config.json" >/dev/null 2>&1 && curl -fsS "${insecure[@]}" "$url/v1/setup" >/dev/null 2>&1 \
+       && curl -fsS "${insecure[@]}" "$url/sign-in/realms/deepdive/.well-known/openid-configuration" >/dev/null 2>&1; then echo; ok "Answering at $url"; return 0; fi
+    printf '.'; sleep 5
+  done
+  echo; return 1
+}
+
+# ---------------------------------------------------------------- running it
+
+need_install() { [ -f "$ENV_FILE" ] || die "deepdive is not installed here yet: ./deepdive install"; }
+
+cmd_status() {
+  need_install
+  bold "deepdive $(envget DEEPDIVE_VERSION) at $(envget PUBLIC_URL)"
+  dc ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
+  local ds; ds=$(data_state)
+  [ -z "$ds" ] || { echo; case "$ds" in updating-data\|*) warn "${ds#*|}" ;; *) fail "${ds#*|}" ;; esac; }
+}
+
+cmd_doctor() {
+  local bad=0
+  preflight || bad=1
+  if [ ! -f "$ENV_FILE" ]; then echo; warn "Not installed yet: ./deepdive install"; return $bad; fi
+  echo; bold "The installation"
+  local url insecure=(); url="$(envget PUBLIC_URL)"; [[ "$url" == https://* ]] && insecure=(-k)
+  local down; down=$(dc ps -a --format '{{.Service}} {{.State}}' | awk '$2 != "running" && $1 != "keycloak-setup" {print $1}')
+  if [ -n "$down" ]; then fail "Not running: $(echo $down)  (./deepdive logs <service> says why; ./deepdive start)"; bad=1; else ok "Every part is running"; fi
+  local restarting; restarting=$(docker ps --filter "label=com.docker.compose.project=$PROJECT" --format '{{.Names}} {{.Status}}' | grep -i restarting || true)
+  [ -n "$restarting" ] && { fail "Restarting over and over: $restarting"; bad=1; }
+  curl -fsS "${insecure[@]}" "$url/config.json" >/dev/null 2>&1 && ok "The app answers at $url" || { fail "The app doesn't answer at $url (its DNS, the firewall, the web service)"; bad=1; }
+  curl -fsS "${insecure[@]}" "$url/sign-in/realms/deepdive/.well-known/openid-configuration" >/dev/null 2>&1 && ok "Sign-in answers" || { fail "Sign-in doesn't answer (./deepdive logs keycloak)"; bad=1; }
+  local ds; ds=$(data_state)
+  case "$ds" in
+    updating-data\|*) warn "${ds#*|}" ;;
+    data-newer\|*|data-update-failed\|*) fail "${ds#*|}"; bad=1 ;;
+  esac
+  if [ -n "$ds" ]; then :
+  elif curl -fsS "${insecure[@]}" "$url/v1/setup" >/dev/null 2>&1; then
+    ok "The API answers"
+    curl -fsS "${insecure[@]}" "$url/v1/setup" | grep -q '"needed":true' && warn "Not set up yet: open $url/setup with the code $(envget SETUP_CODE)"
+  else fail "The API doesn't answer (./deepdive logs api)"; bad=1; fi
+  # the realm's setup step (keycloak-setup): exits 0 once done, runs again at every start
+  local kcs; kcs=$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' "$(dc ps -a -q keycloak-setup 2>/dev/null | head -1)" 2>/dev/null || echo "missing")
+  case "$kcs" in
+    "exited 0") ok "Sign-in's realm is set up" ;;
+    running*|created*) warn "Sign-in's realm is being set up (Keycloak is starting): look again in a minute" ;;
+    *) fail "Sign-in's realm setup failed ($kcs): ./deepdive logs keycloak-setup"; bad=1 ;;
+  esac
+  # the mail server in use: the one set on the platform (Operator › Email), else the installer's
+  local mail; mail=$(dc exec -T postgres psql -U deepdive -d deepdive -Atc "select data->>'host' from records where kind = 'installation' and id = 'mail'" 2>/dev/null | tr -d '\r' || true)
+  if [ -n "$mail" ]; then ok "Mail server: $mail (set on the Operator page)"
+  elif [ "$(envget SMTP_HOST)" = outbox ]; then warn "No mail server yet: emails are kept on this machine (http://127.0.0.1:$(envget OUTBOX_PORT)). Set yours on the Operator page › Email."
+  else ok "Mail server: $(envget SMTP_HOST) (from the installer)"; fi
+  local used; used=$(df -Pk "$ROOT" | awk 'NR==2 {print $5}' | tr -d %)
+  [ "$used" -ge 90 ] && { fail "The disk is ${used}% full"; bad=1; }
+  echo; [ $bad = 0 ] && bold "Nothing to fix." || bold "Fix what is marked ✗."
+  echo "  The installation's own check, with the services and email: Operator page › Installation."
+  return $bad
+}
+
+# Backups are encrypted (security review G5): AES-256 with a key of their own, deploy/backup.key, made at the first
+# backup and never put in one. Keep a copy of it away from this machine: without it a backup can't be restored.
+KEY_FILE="$HERE/backup.key"
+need_openssl() { command -v openssl >/dev/null 2>&1 || die "openssl is needed to encrypt backups (sudo apt install openssl)"; }
+backup_key() {
+  if [ ! -f "$KEY_FILE" ]; then
+    ( umask 077; head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$KEY_FILE" )
+    warn "Made the backups' key: $KEY_FILE. Keep a copy of it away from this machine (a password manager, a safe): without it no backup can be restored."
+  fi
+}
+
+# A backup (security review I5, I8): each step checked (a failed one stops it and says which), a checksum of every
+# part inside it, taken with the API, the jobs worker and the file store paused for the minute it takes (--live:
+# without pausing, for an installation that mustn't stop; a file uploaded meanwhile may be missing).
+cmd_backup() {
+  need_install; need_openssl; backup_key
+  local live=""; [ "${1:-}" = "--live" ] && { live=1; shift; }
+  local dir="${1:-$ROOT/backups/deepdive-$(date +%Y%m%d-%H%M%S)}"
+  mkdir -p "$dir"; chmod 700 "$dir"
+  local work; work=$(mktemp -d); chmod 700 "$work"
+  local paused=""
+  # a failed step: deepdive started again if it was paused, the part-made backup removed, then stop
+  bk_fail() { [ -n "$paused" ] && dc start files api jobs >/dev/null 2>&1; rm -rf "$work" "$dir"; die "$1"; }
+  bold "Backing up into $dir"
+  if [ -z "$live" ]; then dc stop api jobs >/dev/null 2>&1 && paused=1 && ok "Paused the API and the jobs worker"; fi
+  dc exec -T postgres pg_dump -U deepdive -Fc deepdive > "$work/deepdive.pgdump" || bk_fail "Backup failed: the database (pg_dump)"
+  [ -s "$work/deepdive.pgdump" ] || bk_fail "Backup failed: the database dump is empty"; ok "The database"
+  dc exec -T postgres pg_dump -U deepdive -Fc keycloak > "$work/keycloak.pgdump" || bk_fail "Backup failed: sign-in's database (pg_dump)"
+  [ -s "$work/keycloak.pgdump" ] || bk_fail "Backup failed: sign-in's database dump is empty"; ok "Sign-in's database (accounts, passwords, sessions settings)"
+  [ -z "$live" ] && { dc stop files >/dev/null 2>&1 || bk_fail "Backup failed: couldn't pause the file store"; }
+  docker run --rm -v "${PROJECT}_files-data:/data:ro" -v "$work:/backup" alpine:3.20 tar -C /data -czf /backup/files.tar.gz . || bk_fail "Backup failed: the stored files"
+  ok "The stored files"
+  if [ -n "$paused" ]; then dc start files api jobs >/dev/null 2>&1 && paused="" && ok "Started again"; fi
+  docker run --rm -v "${PROJECT}_caddy-data:/data:ro" -v "$work:/backup" alpine:3.20 tar -C /data -czf /backup/certificates.tar.gz . || bk_fail "Backup failed: the certificates"
+  ok "The certificates"
+  cp "$ENV_FILE" "$work/deepdive.env" || bk_fail "Backup failed: the settings"; ok "The settings and secrets"
+  echo "$(date -u +%FT%TZ) $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)" > "$work/VERSION"
+  ( cd "$work" && sha256sum deepdive.pgdump keycloak.pgdump files.tar.gz certificates.tar.gz deepdive.env VERSION > MANIFEST.sha256 ) || bk_fail "Backup failed: the checksums"
+  # one archive, encrypted with the backups' key, and its HMAC (a changed or truncated backup is refused on restore)
+  tar -C "$work" -cf - . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass "file:$KEY_FILE" -out "$dir/backup.enc" || bk_fail "Backup failed: encrypting it"
+  openssl dgst -sha256 -hmac "$(cat "$KEY_FILE")" -r "$dir/backup.enc" | cut -d' ' -f1 > "$dir/backup.enc.hmac" || bk_fail "Backup failed: its HMAC"
+  cp "$work/VERSION" "$dir/VERSION"
+  rm -rf "$work"
+  ok "Encrypted with $KEY_FILE, with a checksum of each part"
+  # older backups in the default folder go after BACKUP_KEEP_DAYS (30)
+  local keep; keep=$(envget BACKUP_KEEP_DAYS); keep=${keep:-30}
+  if [ -z "${1:-}" ] && [ -d "$ROOT/backups" ]; then
+    local old; old=$(find "$ROOT/backups" -mindepth 1 -maxdepth 1 -type d -name 'deepdive-*' -mtime +"$keep" 2>/dev/null)
+    [ -z "$old" ] || { echo "$old" | xargs rm -rf; ok "Removed backups older than $keep days"; }
+  fi
+  bold "Done: $(du -sh "$dir" | cut -f1). Copy it off this machine; keep a copy of $KEY_FILE somewhere else too."
+}
+
+# A restore: the backup checked whole (its key, its HMAC, each part's checksum, both databases readable) before
+# anything is changed; the installation as it is now saved first (backups/before-restore-<date>); each step checked.
+cmd_restore() {
+  local dir="${1:-}"; [ -n "$dir" ] && { [ -f "$dir/backup.enc" ] || [ -f "$dir/deepdive.pgdump" ]; } || die "Usage: ./deepdive restore <a backup folder> [the backups' key file]"
+  local src="$dir" work=""
+  if [ -f "$dir/backup.enc" ]; then
+    need_openssl
+    local key="${2:-$KEY_FILE}"; [ -f "$key" ] || die "The backups' key is needed: ./deepdive restore $dir <its key file> (deploy/backup.key where the backup was made)"
+    local want; want=$(openssl dgst -sha256 -hmac "$(cat "$key")" -r "$dir/backup.enc" | cut -d' ' -f1)
+    [ "$want" = "$(cat "$dir/backup.enc.hmac" 2>/dev/null)" ] || die "This backup doesn't match its key: the wrong key, or the backup was changed or cut short."
+    work=$(mktemp -d); chmod 700 "$work"
+    openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass "file:$key" -in "$dir/backup.enc" | tar -C "$work" -xf - || die "Couldn't decrypt it."
+    src="$work"
+    [ "$key" = "$KEY_FILE" ] || { cp "$key" "$KEY_FILE"; chmod 600 "$KEY_FILE"; }
+  fi
+  # a failed check or step: the decrypted copy removed, then stop
+  rs_fail() { [ -n "$work" ] && rm -rf "$work"; die "$1"; }
+  # checked before anything changes
+  if [ -f "$src/MANIFEST.sha256" ]; then ( cd "$src" && sha256sum -c --quiet MANIFEST.sha256 ) || rs_fail "A part of this backup doesn't match its checksum: not restored."; ok "Every part matches its checksum"; fi
+  for f in deepdive.pgdump keycloak.pgdump files.tar.gz deepdive.env; do [ -s "$src/$f" ] || rs_fail "This backup has no $f: not restored."; done
+  if [ -f "$ENV_FILE" ]; then
+    for f in deepdive keycloak; do
+      dc exec -T postgres pg_restore --list < "$src/$f.pgdump" >/dev/null 2>&1 || rs_fail "The $f database in this backup can't be read: not restored."
+    done
+    ok "Both databases in it can be read"
+  fi
+  bold "Restoring $dir"
+  echo "  This replaces this installation's data, sign-in accounts, files and settings with the backup's."
+  [ -n "${YES:-}" ] || { read -r -p "  Type restore to go on: " a </dev/tty; [ "$a" = restore ] || rs_fail "Nothing changed."; }
+  # the installation as it is now, kept (a restore can be undone)
+  if [ -f "$ENV_FILE" ] && dc ps -q postgres 2>/dev/null | grep -q .; then
+    cmd_backup "$ROOT/backups/before-restore-$(date +%Y%m%d-%H%M%S)" || rs_fail "Couldn't save the installation as it is now: not restored."
+  fi
+  cp "$src/deepdive.env" "$ENV_FILE"; chmod 600 "$ENV_FILE"
+  dc down || rs_fail "Couldn't stop deepdive"
+  docker volume rm -f "${PROJECT}_db-data" "${PROJECT}_files-data" >/dev/null
+  dc up -d postgres files || rs_fail "Couldn't start the database and file store"
+  for _ in $(seq 1 60); do dc exec -T postgres pg_isready -U deepdive -d deepdive >/dev/null 2>&1 && break; sleep 2; done
+  sleep 3
+  dc exec -T postgres pg_restore -U deepdive -d deepdive --clean --if-exists --no-owner --exit-on-error < "$src/deepdive.pgdump" || rs_fail "Restoring the database failed (the installation as it was is in backups/before-restore-…)"
+  ok "The database"
+  dc exec -T postgres pg_restore -U deepdive -d keycloak --clean --if-exists --no-owner --exit-on-error < "$src/keycloak.pgdump" || rs_fail "Restoring sign-in's database failed (the installation as it was is in backups/before-restore-…)"
+  ok "Sign-in's database"
+  dc stop files
+  docker run --rm -v "${PROJECT}_files-data:/data" -v "$src:/backup:ro" alpine:3.20 sh -c "rm -rf /data/* && tar -C /data -xzf /backup/files.tar.gz" || rs_fail "Restoring the stored files failed"
+  ok "The stored files"
+  if [ -f "$src/certificates.tar.gz" ]; then docker run --rm -v "${PROJECT}_caddy-data:/data" -v "$src:/backup:ro" alpine:3.20 sh -c "tar -C /data -xzf /backup/certificates.tar.gz" && ok "The certificates"; fi
+  dc up -d
+  [ -z "$work" ] || rm -rf "$work"
+  wait_ready && bold "Restored." || warn "Restored, but not answering yet: ./deepdive doctor"
+}
+
+# What an update would convert in the data (the safe-updates plan, M4): the new version's locked migrations
+# (deploy/migrations.json in the bundle, functions/src/migrations/released.json in the source) that this installation's
+# database hasn't recorded yet, one "id|description" a line.
+pending_migrations() {
+  local manifest="$1" done_ids
+  [ -f "$manifest" ] || return 0
+  done_ids=$(dc exec -T postgres psql -U deepdive -d deepdive -tAc "select string_agg(id, ',') from schema_migrations where state = 'done'" 2>/dev/null | tr -d '[:space:]' || true)
+  awk -v done=",$done_ids," '
+    match($0, /^  "[0-9][0-9][0-9][0-9]-[a-z0-9-]+"/) { id = substr($0, RSTART + 3, RLENGTH - 4); next }
+    id != "" && match($0, /"description": "/) { d = substr($0, RSTART + RLENGTH); sub(/",?[ \t]*$/, "", d); if (index(done, "," id ",") == 0) print id "|" d; id = "" }
+  ' "$manifest"
+}
+
+# Enough free disk for the backup and the update? The database and the stored files (their size now), a tenth more,
+# and 3 GB for the new images and the previous version's files.
+check_disk_for_update() {
+  local db_b files_kb need_kb free_kb
+  db_b=$(dc exec -T postgres psql -U deepdive -d deepdive -tAc "select pg_database_size('deepdive') + coalesce((select pg_database_size('keycloak')), 0)" 2>/dev/null | tr -d '[:space:]' || true)
+  files_kb=$(docker run --rm -v "${PROJECT}_files-data:/d:ro" alpine:3.20 du -sk /d 2>/dev/null | awk '{print $1}' || true)
+  need_kb=$(( ( ${db_b:-0} / 1024 + ${files_kb:-0} ) * 11 / 10 + 3 * 1024 * 1024 ))
+  mkdir -p "$ROOT/backups"
+  free_kb=$(df -Pk "$ROOT/backups" | awk 'NR==2 {print $4}')
+  if [ "${free_kb:-0}" -lt "$need_kb" ]; then
+    die "Not enough free disk for the backup and the update: about $(( need_kb / 1024 / 1024 + 1 )) GB needed, $(( free_kb / 1024 / 1024 )) GB free at $ROOT. Free some space (older backups in $ROOT/backups, unused images: docker image prune), then run ./deepdive update again. Nothing changed."
+  fi
+  ok "Free disk: $(( free_kb / 1024 / 1024 )) GB (about $(( need_kb / 1024 / 1024 + 1 )) GB needed)"
+}
+
+# The files of the version running now, kept so ./deepdive rollback can put them back (the two latest kept).
+keep_previous_files() {
+  local v="$1" p="$ROOT/previous/$1"
+  rm -rf "$p"; mkdir -p "$p"
+  tar -C "$ROOT" --exclude=./deploy/.env --exclude=./deploy/backup.key --exclude=./backups --exclude=./previous -cf - . | tar -C "$p" -xf - \
+    || die "The files of $v could not be kept (disk?): nothing changed"
+  ls -1dt "$ROOT/previous"/*/ 2>/dev/null | tail -n +3 | xargs -r rm -rf
+  ok "Kept the files of $v ($ROOT/previous/$v) for ./deepdive rollback"
+}
+
+cmd_update() {
+  need_install
+  bold "Updating deepdive"
+  local old new t="" manifest=""
+  old=$(envget DEEPDIVE_VERSION); old=${old:-$(tr -d '[:space:]' < "$ROOT/VERSION" 2>/dev/null || echo local)}
+  if [ "$(envget DEEPDIVE_SOURCE)" = pull ]; then
+    # the newest released bundle, downloaded and checked before anything here changes
+    t=$(mktemp -d)
+    # the bundle and its checksums from the same place: the download address, else GitHub's release
+    fetch() { curl -fsSL --connect-timeout 15 --retry 2 "$1" -o "$2"; }
+    if fetch "$GET_URL/bundle/latest" "$t/b.tgz" && fetch "$GET_URL/sums/latest" "$t/SHA256SUMS"; then :
+    else
+      warn "$GET_URL didn't answer: downloading from GitHub instead"
+      { fetch "$GITHUB_RELEASES/deepdive-install.tar.gz" "$t/b.tgz" && fetch "$GITHUB_RELEASES/SHA256SUMS" "$t/SHA256SUMS"; } \
+        || { rm -rf "$t"; die "The newest version could not be downloaded (from $GET_URL and from GitHub): nothing changed"; }
+    fi
+    # checked against the release's published checksums before it replaces these files
+    local want got; want=$(awk '$2 == "deepdive-install.tar.gz" || $2 == "*deepdive-install.tar.gz" {print $1}' "$t/SHA256SUMS")
+    got=$(sha256sum "$t/b.tgz" | cut -d' ' -f1)
+    { [ -n "$want" ] && [ "$want" = "$got" ]; } || { rm -rf "$t"; die "The download doesn't match the release's checksum: not updated (nothing changed). Try again shortly."; }
+    ok "Checked against the release's checksums"
+    tar -xzf "$t/b.tgz" -C "$t" || { rm -rf "$t"; die "The newest version could not be unpacked: nothing changed"; }
+    new=$(tr -d '[:space:]' < "$t/deepdive/VERSION" 2>/dev/null || echo "")
+    if [ -n "$new" ] && [ "$new" = "$old" ]; then rm -rf "$t"; ok "Already the newest version ($old): nothing to do"; return 0; fi
+    manifest="$t/deepdive/deploy/migrations.json"
+  elif git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$ROOT" fetch --quiet 2>/dev/null || true
+    t=$(mktemp -d)
+    git -C "$ROOT" show '@{u}:functions/src/migrations/released.json' > "$t/migrations.json" 2>/dev/null && manifest="$t/migrations.json"
+    new=$(git -C "$ROOT" show '@{u}:VERSION' 2>/dev/null | tr -d '[:space:]' || true)
+  fi
+  bold "From ${old} to ${new:-the newest files}"
+  # what it will convert in the data (migrations), said before anything changes
+  local pend; pend=$(pending_migrations "$manifest")
+  if [ -n "$pend" ]; then
+    echo "  This update converts this installation's data, once, as it starts (a few minutes; the app says so meanwhile):"
+    printf '%s\n' "$pend" | while IFS='|' read -r id d; do echo "    - $d ($id)"; done
+  elif [ -n "$manifest" ]; then ok "No data to convert"
+  fi
+  check_disk_for_update
+  # the backup, labelled as the one taken before this update (./deepdive rollback finds it)
+  local bdir; bdir="$ROOT/backups/deepdive-$(date +%Y%m%d-%H%M%S)-before-update"
+  cmd_backup "$bdir"
+  printf 'from=%s\nto=%s\nat=%s\n' "$old" "${new:-newest}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$bdir/UPDATE"
+  if [ "$(envget DEEPDIVE_SOURCE)" = pull ]; then
+    keep_previous_files "$old"
+    replace_files "$t/deepdive" && ok "The newest files"
+  elif git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$ROOT" rev-parse HEAD > "$bdir/UPDATE.git" 2>/dev/null || true
+    if [ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]; then warn "This copy has local changes: not pulled (built from the files as they are)"
+    else git -C "$ROOT" pull --ff-only && ok "The newest files"; fi
+  fi
+  [ -n "$t" ] && rm -rf "$t"
+  # the version these files are (VERSION): the images' tags and the About page
+  local v; v=$(tr -d '[:space:]' < "$ROOT/VERSION" 2>/dev/null || echo local)
+  if grep -q '^DEEPDIVE_VERSION=' "$ENV_FILE"; then sed -i "s/^DEEPDIVE_VERSION=.*/DEEPDIVE_VERSION=$v/" "$ENV_FILE"; else echo "DEEPDIVE_VERSION=$v" >> "$ENV_FILE"; fi
+  ok "Version $v"
+  # secrets a newer version needs that this installation's .env doesn't have yet (made here, kept in .env)
+  local k added=""
+  for k in S3_SECRET_THERMAL S3_SECRET_PLANT_LAYOUT S3_SECRET_DOCUMENTS S3_SECRET_MODEL_TILER S3_SECRET_PHOTOGRAMMETRY; do
+    grep -q "^$k=" "$ENV_FILE" || { echo "$k=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" >> "$ENV_FILE"; added="$added $k"; }
+  done
+  [ -z "$added" ] || ok "New secrets:$added"
+  record_gpu
+  bring_up
+  if wait_ready; then bold "Updated and running."
+  else warn "Not answering yet: ./deepdive doctor. To go back to $old: ./deepdive rollback"; fi
+}
+
+# Back to the version before the last update (M4): its files (kept by the update), and the data as the backup taken
+# before that update had it. Anything saved since that backup is lost: it says so and asks first.
+cmd_rollback() {
+  need_install
+  local yes="${YES:-}"; [ "${1:-}" = "--yes" ] && yes=1
+  local mark; mark=$(ls -1t "$ROOT"/backups/*/UPDATE 2>/dev/null | head -1 || true)
+  [ -n "$mark" ] || die "No update to roll back: no backup taken by ./deepdive update in $ROOT/backups."
+  local dir from to at; dir=$(dirname "$mark")
+  from=$(sed -n 's/^from=//p' "$mark"); to=$(sed -n 's/^to=//p' "$mark"); at=$(sed -n 's/^at=//p' "$mark")
+  bold "Rolling back to deepdive $from (from $to)"
+  echo "  The data goes back to the backup taken before that update ($at, $dir)."
+  echo "  Anything saved in deepdive since then is lost."
+  if [ -z "$yes" ]; then local a=""; read -r -p "  Type rollback to go on: " a </dev/tty || true; [ "$a" = rollback ] || die "Nothing changed."; fi
+  if [ "$(envget DEEPDIVE_SOURCE)" = pull ]; then
+    [ -d "$ROOT/previous/$from" ] || die "The files of $from aren't kept here ($ROOT/previous/$from): restore the backup with those files instead (./deepdive restore $dir). Nothing changed."
+    replace_files "$ROOT/previous/$from" && ok "The files of $from"
+  elif [ -f "$dir/UPDATE.git" ]; then
+    die "A copy of the source: check out the version before the update first (git -C $ROOT checkout $(cat "$dir/UPDATE.git")), then ./deepdive restore $dir. Nothing changed."
+  fi
+  mv "$mark" "$dir/UPDATE.rolled-back"
+  # the previous version's own restore: the data and settings of the backup (its .env names $from), then started
+  YES=1 exec "$HERE/deepdive" restore "$dir"
+}
+
+# the edition of the installation's licence: its official images (with the paid editions' module), downloaded with the
+# licence itself (the gatekeeper checks it: registry/src/index.js), or loaded from an offline file; then restarted
+sql() { dc exec -T postgres psql -U deepdive -d deepdive -tAc "$1" 2>/dev/null | tr -d '[:space:]'; }
+cmd_upgrade() {
+  need_install
+  local from="" accept=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --from) from="${2:-}"; [ -f "$from" ] || die "No such file: $from"; shift 2 ;;
+      --accept-terms) accept=1; shift ;;
+      *) die "Unknown option: $1 (./deepdive upgrade [--from FILE] [--accept-terms])" ;;
+    esac
+  done
+  bold "Upgrading to the edition of this installation's licence"
+  local lic inst edition reg
+  lic=$(sql "select data->>'text' from records where kind = 'installation' and id = 'licence'")
+  inst=$(sql "select data->>'installationId' from records where kind = 'installation' and id = 'identity'")
+  [ -n "$lic" ] || die "No licence yet: in deepdive, Operator › Installation › Licence: add it (for a trial of Professional, ask Oceans.ai for a trial licence). Then run ./deepdive upgrade again."
+  # (the licence's payload is base64url without padding: base64 -d complains but gives it all)
+  edition=$(printf '%s' "$lic" | cut -d. -f2 | tr '_-' '/+' | { base64 -d 2>/dev/null || true; } | sed -n 's/.*"edition":"\([a-z]*\)".*/\1/p' || true)
+  [ -n "$edition" ] && ok "The licence: ${edition^} (installation $inst)"
+  # Oceans.ai's licence terms (with the access terms for the official images): accepted in deepdive when the licence
+  # was added; else here, and recorded on the installation (legal review 2026-12-02)
+  local when; when=$(sql "select data->'licence'->>'at' from records where kind = 'installation' and id = 'oceans-terms'")
+  if [ -n "$when" ]; then
+    ok "Oceans.ai's licence terms accepted in deepdive (${when%%T*})"
+  else
+    echo "  The official images come under Oceans.ai's licence terms, including the access terms: $(envget PUBLIC_URL)/oceans-terms/licence"
+    if [ -z "$accept" ]; then
+      local a=""; read -r -p "  Do you accept them for the organisation that runs this installation? [y/N] " a || true
+      [[ "$a" =~ ^[Yy] ]] || die "Not upgraded: Oceans.ai's licence terms weren't accepted (read them at the address above; --accept-terms accepts them)"
+    fi
+    local v; v=$(curl -fsS "$(envget PUBLIC_URL)/v1/legal/oceans/licence" 2>/dev/null | sed -n 's/.*"version":\([0-9]*\).*/\1/p' || true)
+    dc exec -T postgres psql -U deepdive -d deepdive -qc "insert into records (kind, id, data) values ('installation', 'oceans-terms',
+      jsonb_build_object('licence', jsonb_build_object('which', 'licence', 'version', ${v:-null}::int, 'by', 'deepdive upgrade', 'at', now())))
+      on conflict (kind, id) do update set data = records.data || excluded.data" >/dev/null || die "Could not record the acceptance"
+    ok "Oceans.ai's licence terms accepted, recorded on the installation"
+  fi
+  reg="$OFFICIAL_REGISTRY"
+  if [ -n "$from" ]; then
+    # its checksum, when Oceans.ai's .sha256 file is beside it
+    if [ -f "$from.sha256" ]; then
+      [ "$(cut -d' ' -f1 "$from.sha256")" = "$(sha256sum "$from" | cut -d' ' -f1)" ] || die "The file doesn't match its checksum ($from.sha256): not loaded. Ask Oceans.ai for it again."
+      ok "Checked against its checksum"
+    else warn "No checksum file beside it ($from.sha256): not checked"; fi
+    docker load -i "$from" | tail -1 || die "The file could not be loaded: is it the official images' file from Oceans.ai?"
+    ok "The official images loaded from $from"
+  else
+    printf '%s' "$lic" | docker login "$reg" -u "$inst" --password-stdin >/dev/null 2>&1 \
+      || die "The licence wasn't accepted for downloading (expired, revoked, or for another installation): Operator › Installation › Licence says why."
+    ok "Signed in to $reg with the licence"
+  fi
+  envset DEEPDIVE_OFFICIAL "$reg/deepdive/platform"
+  envset DEEPDIVE_PLATFORM_IMAGE "$reg/deepdive/platform"
+  if [ -z "$from" ]; then dc pull --quiet api jobs || die "The official images could not be downloaded: ./deepdive doctor"; fi
+  dc up -d --no-build api jobs
+  [ -n "$edition" ] || edition="the licence's edition"
+  wait_ready && bold "Upgraded: $edition is on. Operator › Installation shows it." || warn "Not answering yet: ./deepdive doctor"
+}
+
+cmd_parts() {
+  need_install
+  local parts="${1:-}"
+  [ -n "$parts" ] || { echo "Optional parts now: $(envget DEEPDIVE_PARTS || true)"; echo "Change them: ./deepdive parts ai,llm,llm-apertus15,photogrammetry (or none)"; return; }
+  [ "$parts" = none ] && parts=""
+  local profiles; profiles=$( [ "$(envget SMTP_HOST)" = outbox ] && echo "outbox${parts:+,$parts}" || echo "$parts")
+  sed -i "s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=$profiles/; s/^DEEPDIVE_PARTS=.*/DEEPDIVE_PARTS=$parts/" "$ENV_FILE"
+  bring_up && ok "Optional parts: ${parts:-none}"
+}
+
+case "${1:-help}" in
+  install) shift; cmd_install "$@" ;;
+  status) cmd_status ;;
+  doctor) cmd_doctor ;;
+  backup) shift; cmd_backup "$@" ;;
+  restore) shift; YES="${YES:-}"; cmd_restore "$@" ;;
+  update) cmd_update; exit $? ;;
+  rollback) shift; cmd_rollback "$@"; exit $? ;;
+  upgrade) shift; cmd_upgrade "$@"; exit $? ;;
+  parts) shift; cmd_parts "$@" ;;
+  start) need_install; dc up -d; wait_ready || true ;;
+  stop) need_install; dc stop ;;
+  # made again from .env (a changed setting applies; sign-in's realm brought up to date); data stays in the volumes
+  restart) need_install; dc up -d --force-recreate --remove-orphans; wait_ready || true ;;
+  logs) need_install; shift; dc logs --tail 200 -f "$@" ;;
+  setup-code) need_install; echo "$(envget PUBLIC_URL)/setup  code: $(envget SETUP_CODE)" ;;
+  help|-h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "Unknown command: $1 (./deepdive help)" ;;
+esac

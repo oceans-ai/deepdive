@@ -1,0 +1,53 @@
+# deepdive's GPU parts on the machine's NVIDIA GPU (Docker with the NVIDIA Container Toolkit): OpenDroneMap's GPU build
+# for photogrammetry, the AI detector and trainer, the language model. With compose.yaml:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.gpu.yaml up -d
+services:
+  photogrammetry:
+    build:
+      args:
+        ODM_IMAGE: opendronemap/odm:3.6.2-gpu
+    image: ${DEEPDIVE_REGISTRY:-deepdive}/photogrammetry-gpu:${DEEPDIVE_VERSION:-local}   # its own image: released apart
+    environment:
+      ODM_VERSION_LABEL: 3.6.2 (GPU)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  # the open-vocabulary detector on the GPU too (the AI plan F4a)
+  ai-detector:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  # the trainer on the GPU (the AI plan F4a part 2b)
+  ai-trainer:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  # the self-hosted language model (--profile llm)
+  llm:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  llm-apertus15:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

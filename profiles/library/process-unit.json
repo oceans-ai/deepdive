@@ -1,0 +1,339 @@
+{
+  "key": "process-unit",
+  "title": "Process unit",
+  "industry": "Oil and gas and process",
+  "assetClasses": [
+    "process-unit"
+  ],
+  "summary": "A process or utility unit as a whole: structures, pipe racks, fireproofing, foundations and access; its vessels, tanks and piping have their own profiles.",
+  "components": [
+    {
+      "key": "structures",
+      "name": "Structural steel",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "pipe-racks",
+      "name": "Pipe racks",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "fireproofing",
+      "name": "Fireproofing",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "foundations",
+      "name": "Foundations and plinths",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "access",
+      "name": "Platforms, ladders, stairs and handrails",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "drains",
+      "name": "Drains and bunds",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "electrical",
+      "name": "Electrical and instrument equipment",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    },
+    {
+      "key": "equipment",
+      "name": "Rotating and other equipment",
+      "parent": null,
+      "code": "",
+      "streams": [
+        {
+          "type": "findings"
+        }
+      ]
+    }
+  ],
+  "severityScale": {
+    "name": "Integrity condition (4 levels)",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Acceptable",
+        "description": "Within limits; no deterioration of concern.",
+        "action": "Re-inspect at the normal interval.",
+        "condition": "minor"
+      },
+      {
+        "level": 2,
+        "label": "Monitor",
+        "description": "Deterioration present but within acceptance criteria.",
+        "action": "Monitor; consider a shorter interval.",
+        "condition": "moderate"
+      },
+      {
+        "level": 3,
+        "label": "Assess or repair",
+        "description": "Deterioration approaching or beyond acceptance criteria.",
+        "action": "Fitness-for-service assessment or repair before the next interval.",
+        "condition": "severe"
+      },
+      {
+        "level": 4,
+        "label": "Unacceptable",
+        "description": "Loss of integrity or imminent risk.",
+        "action": "Immediate action: isolate, derate or repair.",
+        "condition": "severe"
+      }
+    ]
+  },
+  "defectClasses": [
+    {
+      "key": "structural-corrosion",
+      "name": "Structural corrosion",
+      "description": "Metal loss of beams, columns, bracing and connections.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: atmospheric corrosion; ISO 12944",
+      "components": [
+        "structures",
+        "pipe-racks"
+      ]
+    },
+    {
+      "key": "cuf",
+      "name": "Corrosion under fireproofing (CUF)",
+      "description": "Corrosion of steel kept wet under cracked or disbonded fireproofing.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571: corrosion under fireproofing; API 2218",
+      "components": [
+        "fireproofing",
+        "structures"
+      ]
+    },
+    {
+      "key": "fireproofing-damage",
+      "name": "Fireproofing damage",
+      "description": "Cracked, spalled, missing or disbonded fireproofing.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 2218",
+      "components": [
+        "fireproofing"
+      ]
+    },
+    {
+      "key": "foundation-defect",
+      "name": "Foundation defect",
+      "description": "Cracked or spalled concrete, exposed rebar, corroded anchor bolts, grout loss.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "EN 13306",
+      "components": [
+        "foundations"
+      ]
+    },
+    {
+      "key": "pipe-rack-defect",
+      "name": "Pipe rack or support defect",
+      "description": "Overloaded, bent or missing members, shoes or guides.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 574: supports",
+      "components": [
+        "pipe-racks"
+      ]
+    },
+    {
+      "key": "access-defect",
+      "name": "Platform, ladder or handrail defect",
+      "description": "Corroded, loose or missing grating, ladders, stairs or handrails.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 12944; EN 13306",
+      "components": [
+        "access"
+      ]
+    },
+    {
+      "key": "hot-spot",
+      "name": "Abnormal heat (thermal)",
+      "description": "Equipment, connections or refractory hotter than expected.",
+      "methods": [
+        "thermal",
+        "visual"
+      ],
+      "reference": "Thermography practice; IEC 60079-17 (electrical in hazardous areas)",
+      "components": [
+        "electrical",
+        "equipment"
+      ]
+    },
+    {
+      "key": "ex-equipment-defect",
+      "name": "Ex equipment defect",
+      "description": "Damaged gland, missing bolts or cover, corrosion on equipment in a hazardous area.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "IEC 60079-17",
+      "components": [
+        "electrical"
+      ]
+    },
+    {
+      "key": "drain-defect",
+      "name": "Drain or bund defect",
+      "description": "Blocked drains, cracked bunds or open drain valves.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "EN 13306",
+      "components": [
+        "drains"
+      ]
+    },
+    {
+      "key": "coating-breakdown",
+      "name": "Coating breakdown",
+      "description": "Coating failure, rated by degree of rusting and blistering.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "ISO 4628; ISO 12944"
+    },
+    {
+      "key": "leak",
+      "name": "Leak",
+      "description": "Loss of containment seen anywhere in the unit.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "API 571"
+    },
+    {
+      "key": "housekeeping",
+      "name": "Housekeeping or obstruction",
+      "description": "Debris, temporary materials or blocked escape routes.",
+      "methods": [
+        "visual"
+      ],
+      "reference": "EN 13306"
+    }
+  ],
+  "references": [
+    {
+      "code": "API 571",
+      "title": "Damage mechanisms affecting fixed equipment in the refining industry"
+    },
+    {
+      "code": "API 2218",
+      "title": "Fireproofing practices in petroleum and petrochemical processing plants"
+    },
+    {
+      "code": "ISO 12944",
+      "title": "Corrosion protection of steel structures by protective paint systems"
+    },
+    {
+      "code": "ISO 4628",
+      "title": "Evaluation of degradation of coatings"
+    },
+    {
+      "code": "IEC 60079-17",
+      "title": "Explosive atmospheres: electrical installations inspection and maintenance"
+    },
+    {
+      "code": "EN 13306",
+      "title": "Maintenance terminology"
+    }
+  ],
+  "report": {
+    "sections": [
+      "Summary",
+      "Scope and method",
+      "Condition by component",
+      "Findings register",
+      "Recommendations and next inspection"
+    ]
+  },
+  "retentionYears": 40,
+  "version": 1,
+  "note": "Starting template informed by the standards listed. It does not reproduce them. Each defect class names the damage mechanism and the standard it is drawn from (its reference); the clauses, acceptance criteria and intervals are to be confirmed against licensed copies of the editions your contracts and regulators require.",
+  "inspectionTypes": [
+    {
+      "key": "unit-walkdown",
+      "title": "Unit walkdown",
+      "summary": "The unit walked (or flown): structures, fireproofing, access, leaks; thermal where useful.",
+      "methods": [
+        "visual",
+        "thermal"
+      ],
+      "data": [
+        "rgb",
+        "thermal"
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "key": "unit-walkdown",
+      "title": "Unit walkdown",
+      "source": "inspection",
+      "everyMonths": 12,
+      "basis": "Common practice: a yearly external walkdown of the unit.",
+      "draft": true,
+      "inspectionTypes": [
+        "unit-walkdown"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in deepdive does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. Screenshots help; blur customer data.
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open …\n2. Click …"
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Help › About shows it.
+    validations: {required: true}
+  - type: dropdown
+    id: install
+    attributes:
+      label: Where it runs
+      options: [Installed with ./deepdive install, Official image, Built from source, Not sure]
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix (optional)
+      description: If you know what is wrong in the code, describe it or paste a snippet here. We do not take code pull requests for now.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: Oceans.ai may use what I post here under the terms of the [Contributor Licence Agreement](../blob/main/CLA.md).
+          required: true

@@ -1,0 +1,15 @@
+@if (oceans) {
+<section class="legal" data-part="oceans-terms">
+  <h3 class="main-title">{{ oceans.title }}</h3>
+  <p class="legal__by">Oceans.ai Pte Ltd · version {{ oceans.version }}{{ oceans.date ? ', ' + oceans.date : '' }}</p>
+  <div [innerHTML]="html"></div>
+</section>
+} @else {
+<section class="legal" data-part="legal" [attr.data-which]="which">
+  <h3 class="main-title">{{ which === 'terms' ? 'Terms of use' : 'Privacy notice' }}</h3>
+  @if (controller?.name) { <p class="legal__by">{{ controller.name }}</p> }
+  @if (!version) { <p class="legal__draft" data-part="legal-draft">This installation hasn't published its {{ which === 'terms' ? 'terms of use' : 'privacy notice' }} yet: ask whoever runs it.</p> }
+  <div [innerHTML]="html"></div>
+  <p class="legal__other"><a [routerLink]="which === 'terms' ? '/privacy' : '/terms'">{{ which === 'terms' ? 'Privacy notice' : 'Terms of use' }}</a></p>
+</section>
+}
