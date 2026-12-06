@@ -1,4 +1,4 @@
-<!-- version: 1, 2026-12-02. Draft without legal review. -->
+<!-- version: 2, 2026-12-06. Draft without legal review. -->
 # deepdive shared training terms
 
 These terms apply when an organisation's administrator switches on **Shared training** (Admin › AI) on an installation of deepdive. They are between Oceans.ai Pte Ltd, a company incorporated in Singapore ("Oceans.ai"), and that organisation ("you"). The administrator confirms they may accept them for the organisation.
@@ -6,8 +6,8 @@ These terms apply when an organisation's administrator switches on **Shared trai
 ## What is shared
 - Only **reviewed findings** of classes your organisation has mapped to the shared defect catalogue: the image region of each finding (a crop of the photo around it), its class in the catalogue, its severity condition and the kind of asset and capture (for example visual drone photos of wind turbine blades).
 - Not shared: names of people, your organisation, clients, sites or assets, locations, inspection notes and reports, unreviewed findings, and anything of classes you haven't mapped.
-- **Nothing is sent yet.** Today deepdive records only your organisation's choice (who switched it on or off, and when). Before collection starts, Oceans.ai will publish how it collects, update these terms, and tell the administrators of organisations that switched it on, who can switch it off before anything is sent.
-- When collection starts, faces and number plates found in the crops will be blurred and the photos' metadata (location, camera serial, time) removed before anything leaves your installation.
+- **The switch collects nothing.** It is only a marker that your organisation is willing to share: deepdive records the choice (who switched it on or off, and when) and sends nothing to Oceans.ai. Any collection would happen only after a formal contract between your organisation and Oceans.ai, which would say what is shared, how, and how it is protected.
+- If collection is agreed, faces and number plates found in the crops will be blurred and the photos' metadata (location, camera serial, time) removed before anything leaves your installation.
 
 ## What Oceans.ai does with it
 - Trains and tests the shared base models deepdive offers (detectors and checkers by kind of asset and capture). The models do not contain your images; they learn patterns from many organisations' data.

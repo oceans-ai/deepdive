@@ -11,7 +11,7 @@ order: 80
 ---
 ## What this screen is for
 Admin › AI › **Sharing** holds two settings:
-- **Shared training:** whether your organisation's reviewed findings may also help train a shared base model, learnt from every organisation that agreed. It is **off** unless an administrator turns it on. Turning it on accepts Oceans.ai's **shared training terms** for your organisation (the link beside it shows them; the version accepted is kept). Nothing is sent yet: Oceans.ai tells administrators before collection starts.
+- **Shared training:** whether your organisation's reviewed findings may also help train a shared base model, learnt from every organisation that agreed. It is **off** unless an administrator turns it on. Turning it on accepts Oceans.ai's **shared training terms** for your organisation (the link beside it shows them; the version accepted is kept). The switch only records that your organisation is willing to share: nothing is sent. Any collection happens only after a formal contract between your organisation and Oceans.ai.
 - **Your classes in the shared catalogue:** how each defect class of your profiles matches the catalogue, the classes deepdive's AI is trained and compared on (the library profiles' classes).
 
 ## What you can do here

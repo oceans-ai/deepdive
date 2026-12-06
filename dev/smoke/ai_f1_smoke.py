@@ -163,7 +163,7 @@ try:
     check(f"consent off unless turned on ({c0.get('sharedTraining')})", s == 200 and c0.get("sharedTraining") is False)
     s0, e0 = api(tok, "PUT", f"/orgs/{ORG}/ai/consent", {"sharedTraining": True})
     check(f"switched on only with the shared training terms accepted ({s0}: {e0.get('code')})", s0 == 400 and e0.get("code") == "oceans-terms-required")
-    api(tok, "PUT", f"/orgs/{ORG}/ai/consent", {"sharedTraining": True, "acceptTerms": 1})
+    api(tok, "PUT", f"/orgs/{ORG}/ai/consent", {"sharedTraining": True, "acceptTerms": c0.get("terms")})   # the version now, as the app sends it
     s, c1 = api(tok, "GET", f"/orgs/{ORG}/ai/consent")
     api(tok, "PUT", f"/orgs/{ORG}/ai/consent", {"sharedTraining": False})
     s, c2 = api(tok, "GET", f"/orgs/{ORG}/ai/consent")

@@ -455,7 +455,7 @@ import { FeaturesService } from '../services/features.service';
             model, by kind of asset and capture; turning it off leaves them out of the next version (a version already released keeps what it learnt).
             @if (consent?.at) { Last changed {{ consentAt }}. }</p>
           <p class="hint" data-part="ai-share-terms">Switching it on accepts the <a href="/oceans-terms/shared-training" target="_blank" rel="noopener">shared training terms</a>
-            for your organisation{{ consent?.termsVersion ? ' (version ' + consent.termsVersion + ' accepted)' : '' }}. Nothing is sent yet: Oceans.ai tells you before collection starts.</p>
+            for your organisation{{ consent?.termsVersion ? ' (version ' + consent.termsVersion + ' accepted)' : '' }}. It only records that your organisation is willing to share: nothing is sent. Any collection happens only after a formal contract between your organisation and Oceans.ai.</p>
           <p class="hint" data-part="ai-share-why">Why share: when Oceans.ai releases trained models built with shared data, organisations that share are first in
             line for them, free or at a discount. Your own models stay yours either way.</p>
         </section>

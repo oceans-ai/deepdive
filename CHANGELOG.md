@@ -22,6 +22,8 @@ A patch: no data conversion; going back to 1.0.0 loses nothing.
   protection officer (privacy@oceansai.tech); how downloads of the official images are recorded (by day, no network
   address stored); contributor agreement records; Microsoft 365 as the email service; shared training (the
   switch only records willingness to share; nothing is collected without a formal contract).
+- **Shared training terms, version 2,** and the Admin › AI › Sharing page say the same: the switch collects nothing;
+  any collection only under a formal contract between the organisation and Oceans.ai.
 
 ## 1.0.0 (2026-12-06)
 
