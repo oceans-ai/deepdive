@@ -19,7 +19,7 @@ PYEOF
 (cd "$T/srv" && cp bundle/latest deepdive-install.tar.gz && sha256sum deepdive-install.tar.gz > sums/latest && rm deepdive-install.tar.gz)
 docker run --rm -v "$T:/t" -v "$ROOT/registry/test/update-stub:/stub:ro" node:22 bash -c '
   cd /t/srv && (python3 -m http.server 8077 >/dev/null 2>&1 &); sleep 1
-  mkdir -p /i && tar -xzf /t/old/deepdive-install.tar.gz -C /i && cd /i/deepdive/deploy
+  mkdir -p /i && tar -xzf /t/old/deepdive-install.tar.gz -C /i && echo 0.9.0 > /i/deepdive/VERSION && cd /i/deepdive/deploy   # the stand-in old version, whatever VERSION says
   printf "DEEPDIVE_SOURCE=pull\nPUBLIC_URL=http://localhost:9\nDEEPDIVE_VERSION=0.9.0\n" > .env
   export PATH=/stub:$PATH DEEPDIVE_GET_URL=http://localhost:8077 DEEPDIVE_GITHUB_RELEASES=http://localhost:8078 DEEPDIVE_WAIT_SECONDS=5
   ok=0; all=0; check() { all=$((all+1)); if [ "$2" = 0 ]; then ok=$((ok+1)); echo "  PASS  $1"; else echo "  FAIL  $1"; fi; }

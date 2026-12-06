@@ -10,7 +10,7 @@ named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; th
 
 Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
 
-## 1.0.0 (draft: dated and VERSION set when it is tagged)
+## 1.0.0 (2026-12-06)
 
 The first release. Every edition installs with `./deepdive install` (Linux, or Windows through WSL2) and runs on the
 customer's own machines; docs/INSTALL.md has each edition's minimum infrastructure.
