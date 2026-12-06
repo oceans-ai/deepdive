@@ -1,4 +1,4 @@
-<!-- version: 2, 2026-12-06. Draft without legal review. -->
+<!-- version: 3, 2026-12-06. Draft without legal review. -->
 # Oceans.ai privacy notice for deepdive
 
 This notice says how Oceans.ai Pte Ltd handles the personal data it receives in connection with deepdive. Each deepdive installation is run by its operator, who is responsible for its users' personal data under its own privacy notice: Oceans.ai doesn't receive an installation's data (accounts, photos, findings, reports).
@@ -24,6 +24,9 @@ Giving us this data is not required by law. Without an email we can't answer a r
 
 Where we rely on legitimate interests, we have weighed them against your interests and rights: the data is minimal, expected by people who download software, and kept only as long as listed.
 
+## Shared training
+An organisation's administrator can switch on Shared training in deepdive (Admin › AI › Sharing). The switch is only a marker: it records that the organisation is willing to share data from its installation with Oceans.ai, to train shared models. It sends nothing, and no data is collected when it is on. Any collection would happen only after a formal contract between that organisation and Oceans.ai, which would say what is shared and how it is protected.
+
 ## Who else receives it
 - Cloudflare, Inc. runs the download service and passes support requests on; Microsoft Corporation runs our email, where support requests and messages to us arrive; GitHub, Inc. stores the software, its releases and the contributor agreement records. They process the data for us under their data processing terms.
 - On GitHub itself (issues, discussions, pull requests), GitHub's own privacy statement also applies.
@@ -39,4 +42,4 @@ You may ask us to give you a copy of your data, correct it, delete it, restrict 
 We protect the data with access control, encryption in transit and our providers' security measures, and keep it only as long as listed.
 
 ## Changes
-We publish changes to this notice here, with the date of each version. Version 2, 6 December 2026.
+We publish changes to this notice here, with the date of each version. Version 3, 6 December 2026.

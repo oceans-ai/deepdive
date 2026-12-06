@@ -18,9 +18,10 @@ A patch: no data conversion; going back to 1.0.0 loses nothing.
 
 - **Support requests** go to support@oceansai.tech (was sales@oceansai.tech). `DEEPDIVE_SUPPORT_EMAIL` sets the
   address shown when a request can't be sent from the server (`DEEPDIVE_SALES_EMAIL`, its old name, is still read).
-- **Oceans.ai's privacy notice for deepdive, version 2:** the company's address and its privacy contact and data
+- **Oceans.ai's privacy notice for deepdive, version 3:** the company's address and its privacy contact and data
   protection officer (privacy@oceansai.tech); how downloads of the official images are recorded (by day, no network
-  address stored); contributor agreement records; Microsoft 365 as the email service.
+  address stored); contributor agreement records; Microsoft 365 as the email service; shared training (the
+  switch only records willingness to share; nothing is collected without a formal contract).
 
 ## 1.0.0 (2026-12-06)
 
