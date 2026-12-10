@@ -19,7 +19,7 @@ A CML is a tag of the {{asset}}. A finding or a photo at that tag (or at a tag a
 - {needs: edit} **Or place it:** link the photo to the CML's label on a drawing or on the 3D model; its findings are then at that tag too.
 
 ## What you see
-- **UT at this place** on the finding, and **UT at this photo's place** on the photo: each CML at its tags and under them (a finding at a nozzle shows the nozzle's CMLs), with its latest reading, tmin, the higher of its corrosion rates, its remaining life, and a small chart of its readings over the inspections. The reading of the photo's or finding's own inspection is marked. **Thickness** opens the {{asset}}'s Thickness tab.
+- **UT at this place** on the finding, and **UT at this photo's place** on the photo: each CML at its tags and under them (a finding at a nozzle shows the nozzle's CMLs), with its latest reading, tmin, the higher of its corrosion rates, its remaining life, and a small chart of its readings over the inspections. The reading of the photo's or finding's own inspection is marked. A CML screened with **PEC** has a line of its own under it (**PEC 84 % (8.4 mm avg, date)**, and **UT follow-up** when it asks for one): an average wall through insulation, not used in the rates. **Thickness** opens the {{asset}}'s Thickness tab.
 - **Timeline › Trends:** a CML's readings are wall thickness at that tag, with its tmin as the limit and the date it would be reached, beside its findings' measurements.
 
 ## The first time

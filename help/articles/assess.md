@@ -12,11 +12,13 @@ order: 10
 ## What this screen is for
 {{Asset}} › **Assess** shows each defect of the {{asset}} as one **case** over time: the same defect at every visit, from every method, with everything known about it. It is where whoever decides what to do about a defect looks, recommends and follows the work through.
 
-A CML whose wall is thinning toward its tmin is a case too: **Wall thinning (UT)**, when it is at or below tmin or has under two years of life left at its rate. Its readings are its history, visit by visit, and it takes a recommendation like any defect.
+A CML whose wall is thinning toward its tmin is a case too: **Wall thinning (UT)**, when it is at or below tmin or has under two years of life left at its rate. Its readings are its history, visit by visit (UT and PAUT, each labelled), and it takes a recommendation like any defect.
+
+A CML whose latest **PEC** screening asks for UT follow-up (a wall under 90 % of the nominal, or at tmin), and whose wall hasn't been measured with UT or PAUT since, is a case too: **Wall loss indicated (PEC)**, saying "measure the wall here with UT". Its PEC readings are its history. Once a UT or PAUT reading at the same or a later visit measures the wall, the case goes, and the measured wall speaks for itself.
 
 ## What you can do here
 - **See the most urgent first:** the list on the left starts with the worst condition now, then those getting worse, then new ones, those seen by two methods, and those with no decision yet. Defects not seen at the last visit come last.
-- **Show defects, UT or both:** the **Show** chips **Defects** and **UT** at the top; your choice is kept.
+- **Show defects, thickness or both:** the **Show** chips **Defects** and **Thickness (UT, PEC)** at the top; your choice is kept.
 - **Filter the list:** **All**, **Getting worse**, **New**, **Severe**, **Needs review** (not reviewed yet, or only an AI's proposal), **No decision yet**, **Came back** (seen again after its recorded repair), **Not seen last visit** and **Not placed**. Each shows how many it has. The buttons under them narrow it to one part of the {{asset}}.
 - **Read a case's flags:** **▲ worse** or **▼ better** than at the visit before, **new**, the methods that saw it (e.g. visual + thermal), **AI only**, **not reviewed**, **not seen last visit**, **came back**, how many visits saw it, and its decision.
 - **See where the defects are:** the middle panel (see [For your industry](help:assess#for-your-industry)). When the {{asset}} has a 3D model, **3D model** shows its tags on it, each in the colour of its worst case shown (grey with none; a click opens that case), and findings placed on the model.

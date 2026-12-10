@@ -100,8 +100,16 @@ export class AssetTagTrendsComponent implements OnChanges {
       // UT readings at its CMLs (functions/src/api/thickness.ts) are wall thickness at those tags, as a finding's would be
       this.utReadings = [];
       this.backend.platformApi.thickness.ofAsset(this.assetId)
-        .then(t => { this.utReadings = (t?.readings || []).map((r: any) => ({ id: `ut-${r.projectId}-${r.tagId}`, projectId: r.projectId, assetTagIds: [r.tagId],
-                                                                               values: { wallThickness: r.value }, defectClass: 'UT reading' })); this.build(); this.cd.markForCheck(); })
+        .then(t => {
+          this.utReadings = [
+            ...(t?.readings || []).map((r: any) => ({ id: `ut-${r.projectId}-${r.tagId}`, projectId: r.projectId, assetTagIds: [r.tagId],
+                                                     values: { wallThickness: r.value }, defectClass: `${r.method || 'UT'} reading` })),
+            // PEC (issue #4): a series of its own, the wall as a share of the nominal, never with the measured wall
+            ...(t?.pec || []).filter((p: any) => p.wallPercent !== null && p.wallPercent !== undefined)
+              .map((p: any) => ({ id: `pec-${p.projectId}-${p.tagId}`, projectId: p.projectId, assetTagIds: [p.tagId], values: { pecWallPercent: p.wallPercent }, defectClass: 'PEC reading' })),
+          ];
+          this.build(); this.cd.markForCheck();
+        })
         .catch(() => null);
       this.backend.platformApi.lifecycle.limits(this.assetId).then(r => {
         this.defs = r.measurements; this.classLimits = r.limits; this.tagLimits = r.tags;

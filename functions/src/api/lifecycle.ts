@@ -247,7 +247,11 @@ export function lifecycleRoutes(store: Store): { assets: Router, events: Router,
     const asset = await assetFor(store, req.params.id, uid(res), false);
     const own = (await store.records.list('asset_tags', { assetId: asset.id })).filter(t => t.limits || t.nominals)
       .map(t => ({ id: t.id, limits: t.limits || {}, nominals: t.nominals || {} }));
-    res.json({ measurements: await conditionMeasurements(store, asset), limits: await classLimits(store, asset), tags: own });
+    // PEC readings (issue #4) as a series of their own: the wall as a share of the nominal, never mixed with the measured wall
+    const pec = (await store.records.list('ut_readings', { assetId: asset.id }).catch(() => [] as Doc[])).some(r => !r.deleted && String(r.method || '').toUpperCase() === 'PEC');
+    const ms = await conditionMeasurements(store, asset);
+    res.json({ measurements: pec ? [...ms, { key: 'pecWallPercent', label: 'PEC wall (% of nominal)', unit: '%', worse: 'down', decimals: 1 }] : ms,
+               limits: await classLimits(store, asset), tags: own });
   }));
   tags.put('/:id/limits', handler(async (req, res) => {
     const id = req.params.id;

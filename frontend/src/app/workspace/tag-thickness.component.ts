@@ -32,8 +32,13 @@ export function utByTag(d: any): Map<string, UtGlance> {
     const state = a.state === 'ok' && life !== null && life < 2 ? 'low-life' : (a.state || 'no-reading');
     const rates = [a.shortRate, a.longRate].filter((v: any) => v !== null && v !== undefined);
     const rate = rates.length ? Math.max(...rates) : null;
-    out.set(c.id, { state, value: last?.value ?? null, date: last?.date ?? null, colour: UT_COLOUR[state] || null, rate, life,
-                    text: `UT ${last ? last.value + ' mm' : '—'}${rate !== null ? `, ${rate} mm/y` : ''}: ${UT_WORDS[state] || state}` });
+    // its latest PEC screening (issue #4): said beside the UT; a UT follow-up colours a CML without a verdict of its own
+    const ps = (d.pec || []).filter((p: any) => p.tagId === c.id);
+    const pec = ps[ps.length - 1] || null;
+    const pecText = pec ? ` · PEC ${pec.wallPercent ?? '—'} %${pec.screen ? ': UT follow-up' : ''}` : '';
+    const colour = UT_COLOUR[state] || (pec?.screen ? '#e0a100' : null);
+    out.set(c.id, { state, value: last?.value ?? null, date: last?.date ?? null, colour, rate, life,
+                    text: `UT ${last ? last.value + ' mm' : '—'}${rate !== null ? `, ${rate} mm/y` : ''}: ${UT_WORDS[state] || state}${pecText}` });
   }
   return out;
 }
@@ -70,6 +75,12 @@ export function utByTag(d: any): Map<string, UtGlance> {
               @if (r.life !== null) { <span class="tt__life" [class.bad]="r.life < 2">{{ r.life }} y left</span> }
               @if (r.state === 'below-tmin') { <span class="tt__life bad">at or below tmin</span> }
             </div>
+            @if (r.pec) {
+              <!-- PEC screening (issue #4): an average wall through insulation, apart from the readings and rates above -->
+              <div class="tt__pec" data-part="tt-pec" [attr.data-screen]="r.pec.screen" [title]="'Pulsed eddy current, ' + r.pec.date + ': an average wall over ' + (r.pec.footprint ? r.pec.footprint + ' mm' : 'its footprint') + ', not used in the rates'">
+                PEC {{ r.pec.wallPercent ?? '—' }} % ({{ r.pec.value }} mm avg, {{ r.pec.date }})@if (r.pec.screen) { <span class="tt__life"> · UT follow-up</span> }
+              </div>
+            }
             <svg class="tt__spark" viewBox="0 0 160 36" [attr.aria-label]="r.name + ' readings'">
               @if (r.tminY !== null) { <line x1="0" x2="160" [attr.y1]="r.tminY" [attr.y2]="r.tminY" class="tmin"></line> }
               <polyline [attr.points]="r.line" class="line"></polyline>
@@ -87,6 +98,7 @@ export function utByTag(d: any): Map<string, UtGlance> {
     .tt__row { display: grid; grid-template-columns: 1fr 160px; gap: 2px 10px; align-items: center; border-top: 1px solid var(--dd-line); padding-top: 6px; }
     .tt__name { font-size: 0.84rem; } .tt__vals { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; grid-column: 1; }
     .tt__spark { grid-column: 2; grid-row: 1 / span 2; width: 160px; height: 36px; }
+    .tt__pec { grid-column: 1; font-size: 0.78rem; color: var(--dd-ink-2); }
     .tt__latest { font-weight: 700; } .muted { color: var(--dd-ink-2); } .tt__life { font-weight: 600; color: #b06200; } .tt__life.bad { color: #c62828; }
     .line { fill: none; stroke: var(--dd-primary); stroke-width: 1.5; } .tmin { stroke: #c62828; stroke-dasharray: 3 3; }
     circle { fill: var(--dd-primary); } circle.here { fill: #c2410c; stroke: #fff; stroke-width: 1; }`],
@@ -124,7 +136,9 @@ export class TagThicknessComponent implements OnChanges {
           const x = (i: number) => rs.length > 1 ? Math.round(6 + i * 148 / (rs.length - 1)) : 80;
           const points = rs.map((r: any, i: number) => ({ x: x(i), y: y(r.value), value: r.value, date: r.date, here: !!this.projectId && r.projectId === this.projectId }));
           const rate = [a.shortRate, a.longRate].filter((v: any) => v !== null && v !== undefined);
-          return { id: c.id, name: c.name, component: c.component, latest: rs[rs.length - 1] || null, tmin,
+          const ps = (d.pec || []).filter((p: any) => p.tagId === c.id);
+          const pec = (this.projectId ? ps.filter((p: any) => p.projectId === this.projectId).pop() : null) || ps[ps.length - 1] || null;
+          return { id: c.id, name: c.name, component: c.component, latest: rs[rs.length - 1] || null, tmin, pec,
                    here: this.projectId ? rs.find((r: any) => r.projectId === this.projectId) || null : null, state: a.state || 'no-reading',
                    rate: rate.length ? Math.max(...rate) : null, life: a.remainingLife ?? null, points,
                    line: points.map((p: any) => `${p.x},${p.y}`).join(' '), tminY: tmin !== null ? y(tmin) : null };

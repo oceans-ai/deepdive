@@ -41,7 +41,7 @@ Wind: **A section per blade**, **Blade damage register**, **Support structure an
 Offshore: **Anomaly register**, **Wall thickness**, **Cathodic protection**, and the **Jacket map** block.
 :::
 :::industry process
-Oil & gas and process: **Equipment specification**, **Thickness readings**, **Thickness at each CML**, **Corrosion under insulation**, **Damage mechanisms**, **Inspection intervals and next due**, **Conclusions and recommendations**.
+Oil & gas and process: **Equipment specification**, **Thickness readings**, **Thickness at each CML** (with each reading's method, and a **PEC screening** table when the inspection has PEC readings), **Corrosion under insulation**, **Damage mechanisms**, **Inspection intervals and next due**, **Conclusions and recommendations**.
 :::
 
 ## Good to know

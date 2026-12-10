@@ -311,7 +311,7 @@ export const COLLECTIONS: CollectionDef[] = [
   },
   {
     // UT thickness at each CML as of the inspection (the Thickness module: functions/src/thickness.ts)
-    key: 'cmls', label: 'Thickness at each CML (UT)', item: 'cml', kinds: ['inspection'], sort: { field: 'name', dir: 'asc' },
+    key: 'cmls', label: 'Thickness at each CML (UT, PAUT)', item: 'cml', kinds: ['inspection'], sort: { field: 'name', dir: 'asc' },
     fields: [
       { key: 'name', label: 'CML', type: 'text' },
       { key: 'component', label: 'Component', type: 'text' },
@@ -326,6 +326,22 @@ export const COLLECTIONS: CollectionDef[] = [
       { key: 'remainingLife', label: 'Remaining life (years)', type: 'number' },
       { key: 'next', label: 'Next measurement', type: 'date' },
       { key: 'state', label: 'State', type: 'text' },
+      { key: 'method', label: 'Method of this inspection\'s reading (UT, PAUT)', type: 'text' },
+    ],
+  },
+  {
+    // PEC screening at each CML in the inspection (issue #4): an average wall through insulation, never in a rate
+    key: 'pec', label: 'PEC screening at each CML', item: 'pec', kinds: ['inspection'], sort: { field: 'name', dir: 'asc' },
+    fields: [
+      { key: 'name', label: 'CML', type: 'text' },
+      { key: 'component', label: 'Component', type: 'text' },
+      { key: 'wallPercent', label: 'Wall (% of nominal)', type: 'number' },
+      { key: 'wall', label: 'Wall, average (mm)', type: 'number' },
+      { key: 'nominal', label: 'Nominal (mm)', type: 'number' },
+      { key: 'tmin', label: 'tmin (mm)', type: 'number' },
+      { key: 'footprint', label: 'Footprint (mm)', type: 'number' },
+      { key: 'insulation', label: 'Insulation (mm)', type: 'number' },
+      { key: 'followUp', label: 'UT follow-up', type: 'text' },
     ],
   },
   {

@@ -30,7 +30,7 @@ When the {{asset}}'s industry pack (or your organisation) defines measurements f
 ## Tags
 - {needs: edit} **Add a tag…** links the finding to a part of the {{asset}} (it also takes its image's tags). The × on a chip removes one.
 - **Sensors here, at capture:** the sensors at the finding's tags and the parts they are in, with their reading at the moment the image was taken.
-- **UT at this place:** the CMLs at the finding's tags and under them, with their readings over the inspections, tmin, the corrosion rate and remaining life; this inspection's reading is marked.
+- **UT at this place:** the CMLs at the finding's tags and under them, with their readings over the inspections, tmin, the corrosion rate and remaining life; this inspection's reading is marked. A CML's PEC screening shows on a line of its own, apart from the rates.
 - **Operations before it was found:** what the {{asset}} was doing and the alarms on its part since the inspection before (when its operating data is sent to deepdive).
 
 ## Review and check

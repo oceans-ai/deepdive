@@ -217,7 +217,7 @@ async function utCases(store: Store, asset: any, recs: any[], tagNames: Map<stri
     const last = rs[rs.length - 1];
     const condOf = (r: any) => a.tmin !== null && a.tmin !== undefined && r.value <= a.tmin ? 'severe' : r === last && low ? 'moderate' : 'minor';
     const history = rs.map((r: any) => ({ findingId: null, projectId: r.projectId, date: String(r.date).slice(0, 10), defectClass: 'Wall thinning (UT)',
-                                          severity: 0, severityLabel: `${r.value} mm`, condition: condOf(r), method: 'ut', reviewStatus: 'checked',
+                                          severity: 0, severityLabel: `${r.value} mm`, condition: condOf(r), method: r.method === 'PAUT' ? 'paut' : 'ut', reviewStatus: 'checked',
                                           aiPending: false, imageId: null, evidenceId: null, views: 0, value: r.value }));
     const caseId = `ut-${a.tagId}`;
     const rec = recs.find((x: any) => (x.caseIds || []).includes(caseId)) || null;
@@ -230,9 +230,40 @@ async function utCases(store: Store, asset: any, recs: any[], tagNames: Map<stri
     out.push({ id: caseId, kind: 'ut', decision, defectClass: 'Wall thinning (UT)', condition: latest.condition, severity: 0,
                severityLabel: below ? `At or below tmin: ${last.value} mm (tmin ${a.tmin} mm)` : `${last.value} mm, about ${Math.round(life * 10) / 10} years left (tmin ${a.tmin} mm)`,
                latestFindingId: null, latestProjectId: last.projectId, firstSeen: history[0].date, lastSeen: latest.date, visits: history.length,
-               methods: ['ut'], place: {}, placeText: name, component: `tag:${a.tagId}`, tagIds: [a.tagId], flags,
+               methods: [...new Set(history.map((h: any) => h.method))], place: {}, placeText: name, component: `tag:${a.tagId}`, tagIds: [a.tagId], flags,
                rank: RANK[latest.condition] * 100 + (flags.worse ? 40 : 0) + (flags.undecided ? 3 : 0),
                ut: { tmin: a.tmin ?? null, rate: Math.max(...[a.shortRate, a.longRate].filter((v: any) => v !== null && v !== undefined), 0) || null, remainingLife: life, next: a.next || null },
+               history });
+  }
+  // PEC screening (issue #4): a CML whose latest PEC wall asks for UT follow-up, and has had no UT or PAUT reading since,
+  // is a case of its own ("measure the wall here"); it never enters the rates above
+  const byTag = new Map((d.assessment?.cmls || []).map((a: any) => [a.tagId, a]));
+  const pecByTag = new Map<string, any[]>();
+  (d.pec || []).forEach((p: any) => pecByTag.set(p.tagId, [...(pecByTag.get(p.tagId) || []), p]));
+  for (const [tagId, ps] of pecByTag) {
+    const last = ps[ps.length - 1];
+    if (!last?.screen) { continue; }
+    const measuredSince = (d.readings || []).some((r: any) => r.tagId === tagId && String(r.date) >= String(last.date));
+    if (measuredSince) { continue; }
+    const a: any = byTag.get(tagId) || {};
+    const atTmin = a.tmin !== null && a.tmin !== undefined && last.value <= a.tmin;
+    const history = ps.map((p: any) => ({ findingId: null, projectId: p.projectId, date: String(p.date).slice(0, 10), defectClass: 'Wall loss indicated (PEC)',
+                                          severity: 0, severityLabel: `${p.wallPercent ?? '—'} % of nominal (${p.value} mm average)`,
+                                          condition: p.screen ? (atTmin && p === last ? 'severe' : 'moderate') : 'minor', method: 'pec', reviewStatus: 'checked',
+                                          aiPending: false, imageId: null, evidenceId: null, views: 0, value: p.value }));
+    const caseId = `pec-${tagId}`;
+    const rec = recs.find((x: any) => (x.caseIds || []).includes(caseId)) || null;
+    const decision = rec ? { id: rec.id, action: rec.action, method: rec.method || null, status: rec.status, urgency: rec.urgency, critical: !!rec.critical,
+                             outcome: rec.outcome ? { kind: rec.outcome.kind, completedAt: rec.outcome.completedAt } : null } : null;
+    const latest = history[history.length - 1], prev = history.length > 1 ? history[history.length - 2] : null;
+    const flags = { new: history.length === 1, worse: !!prev && RANK[latest.condition] > RANK[prev.condition], better: false, multiMethod: false, aiOnly: false,
+                    unreviewed: false, notPlaced: false, notSeenLast: false, undecided: !decision, cameBack: false, ut: true, pec: true };
+    out.push({ id: caseId, kind: 'ut', decision, defectClass: 'Wall loss indicated (PEC)', condition: latest.condition, severity: 0,
+               severityLabel: `PEC ${last.wallPercent ?? '—'} % of nominal (${last.value} mm average): measure the wall here with UT`,
+               latestFindingId: null, latestProjectId: last.projectId, firstSeen: history[0].date, lastSeen: latest.date, visits: history.length,
+               methods: ['pec'], place: {}, placeText: tagNames.get(tagId) || 'A CML', component: `tag:${tagId}`, tagIds: [tagId], flags,
+               rank: RANK[latest.condition] * 100 + (flags.worse ? 40 : 0) + (flags.undecided ? 3 : 0),
+               ut: { tmin: a.tmin ?? null, rate: null, remainingLife: null, next: null, pec: { wallPercent: last.wallPercent, footprint: last.footprint, insulation: last.insulation } },
                history });
   }
   return out;

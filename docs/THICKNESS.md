@@ -29,6 +29,12 @@ The Oil & gas and process pack, step 2 (2026-11-22). Wall thickness measured by 
   of the nominal (the reference it was calibrated on) without a value in mm. `screen` is true under `PEC_SCREEN`
   (90 %) of the nominal or at or below tmin: UT follow-up. The seal keeps `pec` only on readings that have it, so
   earlier seals verify unchanged. `DELETE …/readings/:tagId?method=PEC` removes one method's reading.
+- **PEC in the other views**, always apart from the wall readings: UT at this place (`tag-thickness.component.ts`: a
+  PEC line; markers' words and, for a CML without a UT verdict, amber on follow-up); Trends (`GET /v1/assets/:id/limits`
+  adds `pecWallPercent` when the asset has PEC readings; `asset-tag-trends` feeds them); reports (collection `pec`,
+  `cmls.method`, `inspection.pecFollowUp`; the process-cml recipe's PEC screening table); Assess (`assess.ts`: a case
+  `pec-{tagId}`, kind `ut`, methods `['pec']`, while the latest PEC asks for follow-up and no UT or PAUT reading is at or
+  after its date).
 - **Import:** a CSV or Excel export from a gauge or a spreadsheet, one row per CML. The tab reads the file in the
   browser and guesses the columns from their headers: CML, component, nominal, tmin, note, and one or more reading
   columns. The person checks or changes the match, then imports. CMLs and components the asset doesn't have yet become

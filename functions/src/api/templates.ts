@@ -286,8 +286,18 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
     const before = mine ? a.previous : a.latest;
     return { name: c.name, component: c.component || '', nominal: a.nominal ?? null, tmin: a.tmin ?? null, previous: before?.value ?? null,
              previousDate: before?.date || '', reading: mine ? mine.value : null, points: (mine?.points || []).join(', '), longRate: a.longRate ?? null,
-             shortRate: a.shortRate ?? null, remainingLife: a.remainingLife ?? null, next: a.next || '', state: STATE_TEXT[a.state] || '' };
+             shortRate: a.shortRate ?? null, remainingLife: a.remainingLife ?? null, next: a.next || '', state: STATE_TEXT[a.state] || '',
+             method: mine?.method || '' };
   });
+  // PEC screening (issue #4): this inspection's PEC readings, kept apart from the wall readings and their rates
+  const names = new Map((th?.cmls || []).map((c: any) => [c.id, c]));
+  const pec = (th?.pec || []).filter((p: any) => p.projectId === project.id).map((p: any) => {
+    const c: any = names.get(p.tagId) || {};
+    const a: any = th!.assessment.cmls.find((x: any) => x.tagId === p.tagId) || {};
+    return { name: c.name || '', component: c.component || '', wallPercent: p.wallPercent ?? null, wall: p.value ?? null, nominal: a.nominal ?? null,
+             tmin: a.tmin ?? null, footprint: p.footprint ?? null, insulation: p.insulation ?? null, followUp: p.screen ? 'UT follow-up' : '' };
+  }).sort((x: any, y: any) => String(x.name).localeCompare(String(y.name), undefined, { numeric: true }));
+  if (pec.length) { values['inspection.pecFollowUp'] = pec.filter((p: any) => p.followUp).length; }
   // the asset's schedule as of the inspection: what was done up to its date, and when each kind is next due
   let schedule: any[] = [];
   if (asset) {
@@ -336,7 +346,7 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
              outcome: r.outcome ? `${OUT[r.outcome.kind] || r.outcome.kind}${r.outcome.completedAt ? ` on ${String(r.outcome.completedAt).slice(0, 10)}` : ''}` : '' };
   }).sort((a, b) => a.order - b.order);
   return { values: { ...values, ...cmp.summary },
-           collections: { findings, recommendations, team, revisions, resolved: cmp.resolved, history: cmp.history, classes, standards: standardsList, equipment, dataSets, conditions, cmls, schedule,
+           collections: { findings, recommendations, team, revisions, resolved: cmp.resolved, history: cmp.history, classes, standards: standardsList, equipment, dataSets, conditions, cmls, pec, schedule,
                           tags: tagGroups, views: viewGroups }, media: cmp.media, bladeMap, towerMap, nacelleMap, jacketMap, subseaMap };
 }
 

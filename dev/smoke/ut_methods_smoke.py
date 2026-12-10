@@ -117,6 +117,24 @@ try:
     p = next((q for q in t.get("pec", []) if q["tagId"] == f"{RUN}-w03"), {})
     check(f"never in a rate: still 0.2 mm/y, latest 8.9 ({x.get('shortRate')}, {(x.get('latest') or {}).get('value')})", x.get("shortRate") == 0.2 and (x.get("latest") or {}).get("value") == 8.9)
     check(f"listed as PEC, 84 %, screened for UT ({p.get('wallPercent')}, {p.get('screen')})", p.get("wallPercent") == 84 and p.get("screen") is True)
+    print("#4: PEC in every view")
+    lim = api("GET", f"/v1/assets/{VES}/limits")[1]
+    check("Trends: a series of its own, PEC wall (% of nominal)", any(m.get("key") == "pecWallPercent" and m.get("worse") == "down" for m in lim.get("measurements", [])))
+    api("POST", f"/v1/inspections/{P2}/thickness/readings", {"rows": [{"cml": "CML-P1", "method": "PEC", "wallPercent": 80, "nominal": 10}]})
+    s, a = api("GET", f"/v1/assets/{VES}/assess")
+    cases = {c.get("id"): c for c in a.get("cases", [])} if s == 200 else {}
+    p1 = (tags_named("CML-P1") or [[None]])[0][0]
+    pc = cases.get(f"pec-{p1}")
+    check(f"Assess: a PEC case where nothing measured the wall since, UT follow-up ({s}, {(pc or {}).get('severityLabel')})",
+          pc is not None and pc.get("methods") == ["pec"] and "UT" in pc.get("severityLabel", "") and pc["history"][-1]["method"] == "pec")
+    check("none where PAUT measured the wall at the same visit (W-03)", f"pec-{RUN}-w03" not in cases)
+    import re
+    cat = api("GET", "/v1/templates/catalogue")[1]
+    recipe = next((r for r in cat.get("recipes", []) if r["key"] == "process-cml"), {})
+    check("Reports: a PEC screening collection", any(c["key"] == "pec" for c in cat.get("collections", [])))
+    s, r = api("POST", "/v1/templates/render", {"template": {"title": "x", "body": recipe.get("blocks", [])}, "inspectionId": P2, "format": "html"})
+    txt = " ".join(re.sub(r"<[^>]+>", " ", r.get("html", "")).split())
+    check(f"Reports: the CML table says PAUT, the PEC table 84 % with UT follow-up ({s})", s == 200 and "PEC screening" in txt and "84" in txt and "UT follow-up" in txt and "PAUT" in txt)
     s, r = api("POST", f"/v1/inspections/{P2}/thickness/readings", {"rows": [{"cml": "W-04", "method": "PEC"}]})
     check(f"a PEC reading needs a wall ({s})", s == 400)
     s, _ = api("DELETE", f"/v1/inspections/{P2}/thickness/readings/{RUN}-w03?method=PEC")
@@ -140,10 +158,22 @@ try:
             form.locator("[data-in=wallPercent]").fill("95")
             form.locator("[data-in=nominal]").fill("10")
             form.locator("[data-act=ut-add-go]").click()
-            check("the weld picked, PEC saved to it: no new tag", wait(lambda: get("ut_readings", f"{P2}__{RUN}-w04__pec"), 15) and len(tags_named("W-04")) == 1)
+            check("the weld picked, PEC saved to it: no new tag", wait(lambda: (get("ut_readings", f"{P2}__{RUN}-w04__pec") or {}).get("pec", {}).get("wallPercent") == 95, 15) and len(tags_named("W-04")) == 1)
             row = page.locator("[data-part=pec-table] [data-pec='W-04']")
             check("the PEC screening table, 95 % not screened", wait(lambda: row.count() == 1, 15) and row.locator("[data-state=pec-screen]").count() == 0)
             page.screenshot(path="/out/ut-methods.png", full_page=True)
+
+            print("Timeline: UT at this place and Trends")
+            page.goto(f"{APP}/dashboard/assets/{VES}/timeline", wait_until="load")
+            row = page.locator("[data-part=trends] .tt-row", has_text="W-04")
+            wait(lambda: row.count() >= 1, 40)
+            row.first.click()
+            box = page.locator("[data-part=trends] [data-part=tt-pec]")
+            check(f"UT at this place: its PEC, apart ({box.first.inner_text() if box.count() else None!r})", wait(lambda: box.count() == 1 and "PEC 95" in box.inner_text(), 20))
+            check("Trends: the PEC wall series", wait(lambda: "PEC wall" in page.locator("[data-part=trends]").inner_text(), 20))
+            page.screenshot(path="/out/ut-methods-timeline.png", full_page=True)
+            page.goto(f"{APP}/dashboard/projects/{P2}/thickness", wait_until="load")
+            wait(lambda: page.locator("[data-act=ut-import]").count() == 1, 40)
 
             print("Import: the method detected")
             csv = "CML,Wall (% of nominal),Footprint (mm),Insulation (mm)\nW-03,88,90,50\n"

@@ -174,8 +174,14 @@ const RAW: Recipe[] = [
       { id: 'r-pm-r', type: 'text', html: '<p>{{inspection.thicknessRules}}</p>', when: 'inspection.thicknessRules' } as Block,
       { id: 'r-pm', type: 'table', source: 'cmls', empty: '', columns: [{ label: 'CML', field: 'name', width: 8 }, { label: 'Component', field: 'component', width: 10 },
         { label: 'Nominal (mm)', field: 'nominal', width: 8 }, { label: 'tmin (mm)', field: 'tmin', width: 7 }, { label: 'Previous (mm)', field: 'previous', width: 8 },
-        { label: 'This (mm)', field: 'reading', width: 7 }, { label: 'LT rate (mm/y)', field: 'longRate', width: 8 }, { label: 'ST rate (mm/y)', field: 'shortRate', width: 8 },
+        { label: 'This (mm)', field: 'reading', width: 7 }, { label: 'Method', field: 'method', width: 6 }, { label: 'LT rate (mm/y)', field: 'longRate', width: 8 }, { label: 'ST rate (mm/y)', field: 'shortRate', width: 8 },
         { label: 'Remaining life (y)', field: 'remainingLife', width: 9 }, { label: 'Next', field: 'next', width: 10 }, { label: 'State', field: 'state' }] } as Block,
+      // PEC screening (issue #4): apart from the wall readings, never in their rates
+      h('r-pm-ph', 'PEC screening', 2, { when: 'pec' }),
+      { id: 'r-pm-pt', type: 'text', when: 'pec', html: '<p>Pulsed eddy current, measured through the insulation: an average wall over each footprint, as a share of the nominal. It screens for wall loss and is not used in the corrosion rates above; a wall under 90 % of the nominal, or at tmin, is followed up with UT.</p>' } as Block,
+      { id: 'r-pm-p', type: 'table', source: 'pec', when: 'pec', columns: [{ label: 'CML', field: 'name', width: 10 }, { label: 'Component', field: 'component', width: 12 },
+        { label: 'Wall (%)', field: 'wallPercent', width: 8 }, { label: 'Wall, average (mm)', field: 'wall', width: 10 }, { label: 'Nominal (mm)', field: 'nominal', width: 9 },
+        { label: 'Footprint (mm)', field: 'footprint', width: 9 }, { label: 'Insulation (mm)', field: 'insulation', width: 9 }, { label: 'Follow-up', field: 'followUp' }] } as Block,
     ] },
   { key: 'process-cui', title: 'Corrosion under insulation', description: 'What was found under or at the insulation: its condition and the wall where measured',
     kind: 'inspection', pack: 'process', defaultFor: ['client'], blocks: [

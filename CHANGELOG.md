@@ -23,6 +23,9 @@ show as UT readings, and PEC ones join the rates).
   has its method: **UT**, **PAUT** (a corrosion map's least wall) or **PEC** (pulsed eddy current). UT and PAUT make the
   CML's wall history and rates; PAUT is labelled beside its value. PEC readings are kept apart, under **PEC screening**
   (wall %, wall, footprint, insulation), never in a rate, with **UT follow-up** under 90 % of the nominal or at tmin.
+  PEC shows wherever UT does, always apart: a line of its own in **UT at this place**, its own series in Timeline ›
+  Trends, a **PEC screening** table in reports' **Thickness at each CML** (whose table also says each reading's method),
+  a case **Wall loss indicated (PEC)** in Assess until UT or PAUT measures the wall, and the CML markers' words.
   The import detects the method (a Method or Technique column row by row, the workbook's words, a cover sheet
   included, or PEC's own columns) and says why; it can be changed. **Add a reading** asks for it. A PEC wall can be given
   as a % of the nominal.
