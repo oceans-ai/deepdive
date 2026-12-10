@@ -14,7 +14,7 @@ order: 30
 
 ## What you can do here
 - {needs: edit} **Start an inspection:** **New inspection**. See [Starting an inspection](help:inspection-new).
-- {needs: edit} **Bring in an old report:** **Import a report** reads a PDF or Word report into readings or findings, checked beside its pages. See [Importing an old report](help:report-import).
+- {needs: edit} **Bring in an old report:** **Import a report** reads a PDF or Word report into readings or findings, checked beside its pages; its photo captions, recommendations and notes can be kept too. See [Importing an old report](help:report-import).
 - **Open an inspection:** click its card. It opens in Review, with its data sets and findings.
 
 ## The first time

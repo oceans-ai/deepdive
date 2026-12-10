@@ -39,7 +39,9 @@ a page break; `remarksPrompt` / `remarksFrom` for pages with such a heading the 
 the page) are in `remarks`, without a finding's own action or words. The reviewer keeps or leaves each (captions of
 photographs with a finding always kept); `save { texts }` puts them on the image of their photograph (imported even
 without a finding) or page as `importedReport.texts: [{ kind: caption | recommendation | conclusion | note, text }]`,
-which Review shows as **From the report**; the import's `saved.remarks` lists the remarks kept. Next (1.1): marks the
+which Review shows as **From the report**; the import's `saved.remarks` lists the remarks kept. A photo log caption is read with the lines it wraps onto
+(`photoCaptions`); under a mixed heading a remark is a recommendation when it asks for something (`ADVISES`: repair,
+measure, repeat, add …); a table heading split mid-word in a narrow column is read again without its spaces (`roleOf`). Next (1.1): marks the
 inspector drew on photographs found and boxed, a caption linked to its mark, notes as grey boxes, a new defect class
 from a caption.
 
