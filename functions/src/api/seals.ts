@@ -78,7 +78,9 @@ export async function fingerprint(store: Store, projectId: string, report: Doc, 
     const [readings, images, videos] = await Promise.all([store.records.list('ut_readings', { projectId }), store.records.list('images', { projectId }),
                                                          store.records.list('videos', { projectId })]);
     body.readings = readings.filter((r: Doc) => !r.deleted).map((r: Doc) => ({ id: r.id, tagId: r.tagId ?? null, value: r.value ?? null, points: r.points ?? null,
-                                                                              method: r.method ?? null, note: r.note ?? null })).sort((a: any, b: any) => a.id.localeCompare(b.id));
+                                                                              method: r.method ?? null, note: r.note ?? null,
+                                                                              // PEC's own values (#4): only when there, so earlier seals verify as they were
+                                                                              ...(r.pec ? { pec: r.pec } : {}) })).sort((a: any, b: any) => a.id.localeCompare(b.id));
     body.items = [...images, ...videos].filter((x: Doc) => !x.deleted).map((x: Doc) => ({ id: x.id, file: x.upload?.path || x.fileUrl || null,
                                                                                           fingerprint: x.fingerprint ?? null })).sort((a: any, b: any) => a.id.localeCompare(b.id));
   }

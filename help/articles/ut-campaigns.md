@@ -31,5 +31,5 @@ If your profile for that kind of {{asset}} has no such type (one adopted from an
 - The readings themselves belong to the {{asset}}'s CMLs, whatever the inspection type: the {{asset}}'s **Thickness** tab shows them all.
 
 ## Related
-- [Thickness (UT readings)](help:thickness)
+- [Thickness (UT, PAUT and PEC readings)](help:thickness)
 - [Assess](help:assess)

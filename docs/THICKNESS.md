@@ -18,8 +18,17 @@ The Oil & gas and process pack, step 2 (2026-11-22). Wall thickness measured by 
 - **A CML** is an asset tag of kind `cml`, under its component's tag (Shell, Head…). Its nominal wall thickness is the
   tag's `nominals.wallThickness`. Its minimum required thickness (tmin) is the tag's `limits.wallThickness.limit`, so
   the asset's Trends show tmin as the limit too.
-- **A reading** is one record per CML and inspection (`ut_readings/{projectId}__{tagId}`). It keeps the points
-  measured at the CML, and its value is the least of them. Its date is the inspection's.
+- **A reading** is one record per CML, inspection and method (`ut_readings/{projectId}__{tagId}` for UT,
+  `…__paut` and `…__pec` for the others). It keeps the points measured at the CML, and its value is the least of them.
+  Its date is the inspection's. `method` is `UT`, `PAUT` or `PEC` (UT when not given; before 1.0.3 every reading was
+  saved as UT).
+- **Methods** (1.0.3, issues #4 and #5): UT and PAUT (a corrosion map's least wall) measure the wall itself and make
+  one history per CML, its rates and remaining life; the tab shows PAUT beside the value. PEC gives an average wall
+  over its footprint, through insulation: its readings keep `pec: { wallPercent, footprint, insulation }`, are
+  returned apart (`pec` in `GET …/thickness`, with `screen`), and are never in a rate. A PEC wall may be given as a %
+  of the nominal (the reference it was calibrated on) without a value in mm. `screen` is true under `PEC_SCREEN`
+  (90 %) of the nominal or at or below tmin: UT follow-up. The seal keeps `pec` only on readings that have it, so
+  earlier seals verify unchanged. `DELETE …/readings/:tagId?method=PEC` removes one method's reading.
 - **Import:** a CSV or Excel export from a gauge or a spreadsheet, one row per CML. The tab reads the file in the
   browser and guesses the columns from their headers: CML, component, nominal, tmin, note, and one or more reading
   columns. The person checks or changes the match, then imports. CMLs and components the asset doesn't have yet become
@@ -34,14 +43,16 @@ The Oil & gas and process pack, step 2 (2026-11-22). Wall thickness measured by 
 
   A report drawn as a sketch (one value per side of a vessel, no table) is typed in instead.
 - **Which CML a row goes to:** the asset's CML of that name, else the one with that code (a client's CML register
-  numbers them: set the code on the tag), ignoring case and spacing; else a new CML. The preview shows every row with
+  numbers them: set the code on the tag), ignoring case and spacing; else another tag of that name or code (a weld, a
+  label), which becomes the CML, as if picked (1.0.3, issue #1: before, a second tag of the same name was made); a tag
+  with parts under it is refused; else a new CML. **Add a reading** picks the CML from the same tag tree. The preview shows every row with
   where it goes ("by name", "by its code", "New CML"), and a tag can be picked for any row from the asset's tag tree
   (a label made on a drawing or by hand, say): the reading goes there, and that tag becomes a CML. A tag with parts
   under it can't be picked. Components are found by name or code the same way. The API's `dryRun` answers the same
   question without saving (`POST /v1/inspections/:id/thickness/readings { rows, dryRun: true }`; a row may carry
   `tagId` in place of, or with, `cml`).
 - **All rows are checked before anything is written:** a CML, thicknesses between 0 and 500 mm, tmin not above the
-  nominal, each CML once.
+  nominal, a known method, each CML once per method; a PEC row needs a wall in mm, or a % with a nominal.
 - A sealed inspection's readings change only in an amendment. An inspection with readings can't be deleted until
   they are removed.
 
@@ -93,8 +104,11 @@ Checked by `dev/smoke/cml_links_smoke.py`.
 ## Not yet
 
 - Corrosion rates per circuit or per group of CMLs, and statistical methods.
-- Readings from PEC, or from gauges' own files directly (only CSV and Excel today).
+- A PAUT corrosion map's full grid (its least wall per CML is a reading; the map an image), and gauges' and
+  instruments' own files directly (only CSV and Excel today).
+- The PEC screening share (90 %) as an organisation's rule.
 - A finding's wall-thickness measurement filled from its CML's reading in the same inspection.
 - A finding doesn't take on its photo's own tags (only those from drawing and model links).
 
-Checked by `dev/smoke/thickness_smoke.py`, and the reading of report workbooks by `dev/smoke/ut_table_smoke.js`.
+Checked by `dev/smoke/thickness_smoke.py`, methods and tag matching by `dev/smoke/ut_methods_smoke.py`, and the
+reading of report workbooks by `dev/smoke/ut_table_smoke.js`.

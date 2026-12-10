@@ -61,8 +61,9 @@ with sync_playwright() as pw:
         summary = ho.locator("[data-part=scope-summary]").inner_text()
         total = int(re.search(r"(\d+) assets", summary).group(1))
         check(f"the scope's summary adds up to every asset ({summary.splitlines()[0] if summary else ''})", sum(nums(summary)) == total)
-        cards = ho.locator("[data-group^='site:']")
-        n = cards.count()
+        # sites with no assets yet show as cards too ("Open it to add its first asset"), with no counts: left out here
+        cards = ho.locator("[data-group^='site:']:has(.counts)")
+        n, n_all = cards.count(), ho.locator("[data-group^='site:']").count()
         per = [cards.nth(i).locator(".counts").inner_text() for i in range(n)]
         assets_per = [int(re.search(r"(\d+) assets?", cards.nth(i).locator(".gcard__names span").inner_text()).group(1)) for i in range(n)]
         check(f"a card per site ({n}), each rolling up its assets ({[sum(nums(t)) for t in per]} = {assets_per})",
@@ -97,7 +98,7 @@ with sync_playwright() as pw:
             check(f"the healthy folded, shown on asking ({before} → {ho.locator('a.acard').count()})", ho.locator("a.acard").count() > before)
         page.screenshot(path="/out/home-2-site.png", full_page=True)
         ho.locator("[data-crumb=top]").click(); page.wait_for_timeout(1000)
-        check("All sites goes back", "site=" not in page.url and ho.locator("[data-group^='site:']").count() == n)
+        check("All sites goes back", "site=" not in page.url and ho.locator("[data-group^='site:']").count() == n_all)
 
         print("Search and filters")
         ho.locator("[data-filter=overdue]").check(); page.wait_for_timeout(500)
@@ -116,7 +117,7 @@ with sync_playwright() as pw:
         ho.locator("[data-view=map]").click(); page.wait_for_selector("app-home-overview .leaflet-interactive", timeout=30000); page.wait_for_timeout(1500)
         pins = ho.locator("path.leaflet-interactive")
         unplaced = ho.locator("[data-part=unplaced] a").count()
-        check(f"a pin per placed site ({pins.count()}) and the others listed ({unplaced})", pins.count() + unplaced == n and pins.count() >= 1)
+        check(f"a pin per placed site ({pins.count()}) and the others listed ({unplaced})", pins.count() + unplaced == n_all and pins.count() >= 1)
         fills = set(pins.evaluate_all("els => els.map(e => e.getAttribute('fill'))"))
         check(f"pins coloured by condition ({fills})", fills <= {"#d03b3b", "#ec835a", "#fab219", "#0ca30c", "#9aa3a6"})
         pins.first.click(force=True); page.wait_for_timeout(800)

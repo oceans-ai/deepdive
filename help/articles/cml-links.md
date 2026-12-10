@@ -31,5 +31,5 @@ Nothing shows until the {{asset}} has CMLs with readings: import them first ([Im
 - Up to 12 CMLs are shown at one place.
 
 ## Related
-- [Thickness (UT readings)](help:thickness)
+- [Thickness (UT, PAUT and PEC readings)](help:thickness)
 - [Importing UT readings](help:thickness-import)

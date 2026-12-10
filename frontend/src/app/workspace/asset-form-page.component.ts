@@ -183,29 +183,36 @@ const FOUNDATIONS = [['', 'Not said'], ['onshore', 'Onshore'], ['monopile', 'Mon
             <section class="ws-form__section">
               <h2>Where it is</h2>
               <div class="ws-form__grid">
-                @if (ui.allCompanies.length || canEdit) {
-                  <div class="field"><label class="dlg-label">{{ org.label('client') }}</label>
+                @if (!assetKey && hasPlaces) {
+                  <!-- a new asset's place was given (Home drilled into a client or site, its page) or chosen first: shown, changed
+                       with Change, not asked again here (issue #2) -->
+                  <div class="field wide given" data-part="asset-place-given"><label class="dlg-label">For</label>
+                    <span>{{ placeText }} · <button type="button" class="link-btn" (click)="placeChosen = false" data-act="change-place-here">Change</button></span></div>
+                } @else {
+                  @if (ui.allCompanies.length || canEdit) {
+                    <div class="field"><label class="dlg-label">{{ org.label('client') }}</label>
+                    <mat-form-field appearance="outline">
+                      <mat-select id="asset-client" name="companyId" [(ngModel)]="form.companyId" (ngModelChange)="clientChanged()" placeholder="None" [disabled]="!canEdit" [attr.aria-label]="org.label('client')">
+                        <mat-option [value]="null">None</mat-option>
+                        @for (c of ui.allCompanies; track c) {
+                          <mat-option [value]="c.id">{{ c.companyName }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                    @if (canEdit) {
+                      <a class="field-link" routerLink="/dashboard/clients/new">New {{ org.label('client').toLowerCase() }}</a>
+                    }</div>
+                  }
+                  <div class="field"><label class="dlg-label">{{ siteWord }}</label>
                   <mat-form-field appearance="outline">
-                    <mat-select id="asset-client" name="companyId" [(ngModel)]="form.companyId" (ngModelChange)="clientChanged()" placeholder="None" [disabled]="!canEdit" [attr.aria-label]="org.label('client')">
+                    <mat-select id="asset-site" name="siteId" [(ngModel)]="form.siteId" (ngModelChange)="siteChanged()" placeholder="None" [disabled]="!canEdit" [attr.aria-label]="siteWord">
                       <mat-option [value]="null">None</mat-option>
-                      @for (c of ui.allCompanies; track c) {
-                        <mat-option [value]="c.id">{{ c.companyName }}</mat-option>
+                      @for (s of sites; track s) {
+                        <mat-option [value]="s.id">{{ s.name }}</mat-option>
                       }
                     </mat-select>
-                  </mat-form-field>
-                  @if (canEdit) {
-                    <a class="field-link" routerLink="/dashboard/clients/new">New {{ org.label('client').toLowerCase() }}</a>
-                  }</div>
+                  </mat-form-field></div>
                 }
-                <div class="field"><label class="dlg-label">{{ siteWord }}</label>
-                <mat-form-field appearance="outline">
-                  <mat-select id="asset-site" name="siteId" [(ngModel)]="form.siteId" (ngModelChange)="siteChanged()" placeholder="None" [disabled]="!canEdit" [attr.aria-label]="siteWord">
-                    <mat-option [value]="null">None</mat-option>
-                    @for (s of sites; track s) {
-                      <mat-option [value]="s.id">{{ s.name }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field></div>
                 <div class="field"><label class="dlg-label">Location</label>
                 <mat-form-field appearance="outline"><input matInput name="location" [(ngModel)]="form.location" maxlength="200" [readonly]="!canEdit"></mat-form-field></div>
                 <div class="field"><label class="dlg-label">Country</label>
@@ -301,6 +308,7 @@ const FOUNDATIONS = [['', 'Not said'], ['onshore', 'Onshore'], ['monopile', 'Mon
           }
         </div>`,
     styles: [`
+    .given span { display: block; padding: 6px 0 18px; }
     h1 .for { font-weight: 400; color: var(--dd-ink-2); }
     .link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--dd-primary); cursor: pointer; }
     .link-btn:hover { text-decoration: underline; }

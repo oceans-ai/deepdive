@@ -17,7 +17,7 @@ To add many at once, see [Importing many assets from a spreadsheet](help:import-
 ## What you can do here
 Owners, admins and engineers open it from Home, a {{client}}'s or {{site}}'s page (**New {{asset}}**).
 
-1. **Where does it go?** (shown once you have {{clients}} or {{sites}}; skipped when you start from a {{site}}'s or {{client}}'s page): pick a {{site}}, or **Not in a {{site}}** (straight under a {{client}}, or your own organisation). **New {{site}} here…** makes a {{site}} first and comes back. With many places, search them at the top.
+1. **Where does it go?** (shown once you have {{clients}} or {{sites}}; skipped when you start from inside a {{site}} or {{client}}: its page, or Home opened at it): pick a {{site}}, or **Not in a {{site}}** (straight under a {{client}}, or your own organisation). **New {{site}} here…** makes a {{site}} first and comes back. With many places, search them at the top.
 2. **What are you adding?** Pick the kind of {{asset}}: your organisation's kinds are shown; **Something else** shows every kind there is.
 3. **Fill in what you know.** The heading line says which profile the {{asset}} will take (its defect classes, severity scale and parts), or that **No profile covers** this kind here yet, and which {{client}}'s standards its inspections start with. Then **Create**.
 
@@ -26,7 +26,7 @@ Owners, admins and engineers open it from Home, a {{client}}'s or {{site}}'s pag
 ## The details
 - **What it is:** **Name** (needed), **Type**, **Asset code** (your own code, e.g. a turbine number), **Asset number**, **Commissioned** (date), **Industry** (follows its type), and the **deepdive asset tag** (made for you).
 - **Specification:** **Subclass** (decides which of its profile's standards its inspections are offered), **Client's class** (as the client's maintenance system names it), and, for some kinds, **Design and service** fields.
-- **Where it is:** **{{Client}}**, **{{Site}}**, **Location**, **Country**, **Latitude**, **Longitude**, or **Pick on map**.
+- **Where it is:** **For** (the {{site}} or {{client}} from step 1, with **Change**), **Location**, **Country**, **Latitude**, **Longitude**, or **Pick on map**. On an existing {{asset}}'s **Details**, **{{Client}}** and **{{Site}}** are chosen here.
 - **Inspections:** **Every (months)**, how often it should be inspected (12 to start).
 - **Contact:** who to talk to about it (optional).
 - **Picture:** **Add a picture** of it.

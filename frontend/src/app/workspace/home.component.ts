@@ -245,7 +245,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   constructor(public org: OrgContextService, public ui: UiService, private router: Router, private dialog: MatDialog,
               private backend: BackendService, private toastr: ToastrService) { }
 
-  newAsset(): void { startNewAsset(this.router, this.backend); }
+  /** Inside a client or site (the overview drilled into), the new asset is for it (issue #2). */
+  newAsset(): void { if (this.overview) { this.overview.newAssetHere(); } else { startNewAsset(this.router, this.backend); } }
 
   /** Managers (owners, admins) see the overview first; people doing the work see their work first; clients have no work list. */
   get workFirst(): boolean { return !['owner', 'admin', 'client'].includes(this.org.role || ''); }
@@ -386,7 +387,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   newClient(): void { this.router.navigate(['/dashboard/clients/new']); }
-  newSite(): void { this.router.navigate(['/dashboard/sites/new']); }
+  newSite(): void { if (this.overview) { this.overview.newSiteHere(); } else { this.router.navigate(['/dashboard/sites/new']); } }
   addFirst(): void {
     const level = this.org.startLevel;
     if (level === 'client') { this.newClient(); } else if (level === 'site') { this.newSite(); } else { this.newAsset(); }

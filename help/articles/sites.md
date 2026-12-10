@@ -26,7 +26,7 @@ A {{site}} is a place where {{assets}} are: a wind farm, a solar plant, a proces
 Home › **New {{site}}**, a {{client}}'s page › **New {{site}}**, or, while adding an {{asset}}, **New {{site}} here…** (owners, admins and engineers).
 
 **About the {{site}}**
-- **Whose {{site}} is it?** (when you have {{clients}}): a {{client}}, or **Our own organisation**. From a {{client}}'s page it is that {{client}}'s already.
+- **Whose {{site}} is it?** (when you have {{clients}}): a {{client}}, or **Our own organisation**. Started from inside a {{client}} (its page, or Home opened at that {{client}}), it is that {{client}}'s: the form shows it with **Change**, and only asks if you click **Change**.
 - **Name** (needed).
 - **Type** (when your organisation works in more than one industry): a wind farm, a solar plant, a plant … It sets the words used for the {{site}} and the kind of {{assets}} it holds.
 - **Description (optional)**.

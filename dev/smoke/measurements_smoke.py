@@ -89,7 +89,7 @@ try:
     keys = lambda k: [m["key"] for m in by[k]["measurements"]]
     check("Wind, Offshore, Solar, and the common ones", {"distanceFromRoot", "bladeSide", "chordPosition", "receptorOk"} <= set(keys("wind"))
           and {"wallThickness", "metalLoss", "pitDepth", "cpPotential", "elevation"} <= set(keys("offshore")) and {"deltaT", "irradiance"} <= set(keys("solar"))
-          and [m["key"] for m in by["wind"]["common"]] == ["width", "depth"])
+          and [m["key"] for m in by["wind"]["common"]] == ["width", "depth", "indicationLength", "throughWallHeight", "depthBelowSurface", "amplitudeFsh"])
     erosion = next(a for a in by["wind"]["asks"] if "erosion" in a["match"] and not a.get("parts"))
     check("what a class asks for (wind erosion: blade, distance, side, area)", erosion["keys"] == ["blade", "distanceFromRoot", "bladeSide", "areaCm2"])
 

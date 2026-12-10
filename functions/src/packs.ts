@@ -197,10 +197,22 @@ const LINE: AssetSpec[] = [
   { key: 'coating', label: 'Coating', type: 'text', hint: 'e.g. 3LPE, FBE, concrete weight coat' },
 ];
 
+/** An indication found by ultrasonic weld inspection (PAUT, TOFD, manual UT): sized and its echo (issue #5). */
+const WELD_UT_MEASUREMENTS: Measurement[] = [
+  { key: 'indicationLength', label: 'Indication length', unit: 'mm', type: 'number', min: 0, max: 10000, decimals: 0, worse: 'up' },
+  { key: 'throughWallHeight', label: 'Through-wall height', unit: 'mm', type: 'number', min: 0, max: 500, decimals: 1, worse: 'up' },
+  { key: 'depthBelowSurface', label: 'Depth below surface', unit: 'mm', type: 'number', min: 0, max: 500, decimals: 1 },
+  { key: 'amplitudeFsh', label: 'Amplitude (% FSH)', unit: '%', type: 'number', min: 0, max: 200, decimals: 0 },
+];
+/** The weld indications' measurements, asked for in every pack (after its own rules). */
+const WELD_UT_ASK: Ask = { match: ['indication', 'lack of fusion', 'porosity', 'slag', 'incomplete penetration', 'weld'],
+                           keys: WELD_UT_MEASUREMENTS.map(m => m.key) };
+
 /** Measurements every pack has (length and area come from the drawn outline and the image's scale). */
 export const COMMON_MEASUREMENTS: Measurement[] = [
   { key: 'width', label: 'Width', unit: 'mm', type: 'number', min: 0, max: 100000, decimals: 1, worse: 'up' },
   { key: 'depth', label: 'Depth', unit: 'mm', type: 'number', min: 0, max: 100000, decimals: 1, worse: 'up' },
+  ...WELD_UT_MEASUREMENTS,
 ];
 
 export const PACK_LIST: Pack[] = [
@@ -366,6 +378,8 @@ export const PACK_LIST: Pack[] = [
     modules: STRUCTURE, classModules: {}, specFields: {},
   },
 ];
+// every pack asks for the weld indications' measurements, after its own rules (issue #5)
+PACK_LIST.forEach(p => { p.asks = [...p.asks, WELD_UT_ASK]; });
 export const PACK_OF = new Map(PACK_LIST.map(p => [p.key, p]));
 
 /** The pack an asset class belongs to: the first that lists it (a subsea cable: Offshore's, Wind lists it too); generic when none says. */
@@ -509,10 +523,12 @@ export function additionsOf(...orgs: any[]): Additions {
   return out;
 }
 
-/** The measurements findings of an asset class can carry: its pack's, every pack's common ones, and the organisation's own. */
+/** The measurements findings of an asset class can carry: its pack's, every pack's common ones, and the organisation's own
+ *  (each key once: a built-in one first). */
 export function measurementsOf(assetClass?: string | null, add: Additions = NO_ADDITIONS): Measurement[] {
-  const pack = packOfClass(assetClass).key;
-  return [...packOfClass(assetClass).measurements, ...COMMON_MEASUREMENTS, ...add.measurements.filter(m => !m.pack || m.pack === pack)];
+  const pack = packOfClass(assetClass).key, seen = new Set<string>();
+  return [...packOfClass(assetClass).measurements, ...COMMON_MEASUREMENTS, ...add.measurements.filter(m => !m.pack || m.pack === pack)]
+    .filter(m => !seen.has(m.key) && !!seen.add(m.key));
 }
 
 /** Every pack's measurements (and the organisation's own), each key once (the reports' and the export's labels). */

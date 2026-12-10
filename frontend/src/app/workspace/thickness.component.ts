@@ -17,7 +17,7 @@ import { ToastrService } from 'ngx-toastr';
 import * as XLSX from 'xlsx';
 import { BackendService } from '../services/backend.service';
 import { OrgContextService } from '../services/org-context.service';
-import { guessColumns, numberOf, tableOf } from '../models/ut-table';
+import { detectMethod, guessColumns, methodIn, numberOf, PEC_PERCENT, tableOf, UtMethod } from '../models/ut-table';
 import { TagPickerComponent } from '../shared/tag-picker.component';
 import { downloadCsv, fileSafe } from '../shared/csv-download';
 import { EmptyStateComponent } from '../shared/empty-state.component';
@@ -39,8 +39,8 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
     <div class="th__head">
       <div>
         <h2>Thickness</h2>
-        <p class="hint">{{ projectId ? 'UT readings at each CML in this inspection, and the assessment as of its date (' + (data?.date || '—') + ').'
-          : 'Each CML\\'s readings over the inspections, its corrosion rates, remaining life and next measurement.' }}</p>
+        <p class="hint">{{ projectId ? 'Wall readings (UT, PAUT) at each CML in this inspection, and the assessment as of its date (' + (data?.date || '—') + '). PEC screening is kept apart, below.'
+          : 'Each CML\\'s readings over the inspections, its corrosion rates, remaining life and next measurement. PEC screening is kept apart, below.' }}</p>
       </div>
       @if (!projectId && mayEdit && (data?.assetId || assetId)) {
         <div class="th__acts">
@@ -80,6 +80,12 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
           </p>
         }
         <div class="th__map">
+          <!-- what measured them (issues #4, #5): UT and PAUT go into the CMLs' wall history; PEC is kept apart, never in a rate -->
+          <label>Method
+            <mat-select [ngModel]="importMethod" (ngModelChange)="chooseMethod($event)" data-map="method" aria-label="Method">
+              @for (m of methods; track m.key) { <mat-option [value]="m.key">{{ m.label }}{{ methodColumn !== null ? ' (rows that say none)' : '' }}</mat-option> }
+            </mat-select>
+            <span class="th__why" data-part="ut-method-why" [attr.data-method]="importMethod" [title]="methodWhy">{{ methodWhy }}</span></label>
           @for (f of fields; track f.key) {
             <label>{{ f.label }}
               <mat-select [(ngModel)]="mapping.map[f.key]" [attr.data-map]="f.key" [placeholder]="f.key === 'cml' ? 'Pick one' : 'None'">
@@ -87,23 +93,24 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
                 @for (h of mapping.headers; track $index) { <mat-option [value]="$index">{{ h || ('Column ' + ($index + 1)) }}</mat-option> }
               </mat-select></label>
           }
-          <label>Readings (the points at a CML)
+          <label>{{ importMethod === 'PEC' ? 'Wall (mm), if given' : 'Readings (the points at a CML)' }}
             <mat-select multiple [(ngModel)]="mapping.readings" data-map="readings" placeholder="Pick one or more">
               @for (h of mapping.headers; track $index) { <mat-option [value]="$index">{{ h || ('Column ' + ($index + 1)) }}</mat-option> }
             </mat-select></label>
         </div>
         <p class="hint" data-part="ut-match-sum">{{ matchSummary }}</p>
         <div class="th__prev">
-        <table class="th__grid small" data-part="ut-preview"><thead><tr><th>CML in the file</th><th>Component</th><th>Points</th><th>Nominal</th><th>tmin</th><th>Goes to</th></tr></thead><tbody>
+        <table class="th__grid small" data-part="ut-preview"><thead><tr><th>CML in the file</th><th>Component</th><th>Method</th><th>Points</th><th>Nominal</th><th>tmin</th><th>Goes to</th></tr></thead><tbody>
           @for (p of preview; track $index; let i = $index) {
             <tr [attr.data-row]="p.cml" [attr.data-by]="matchOf(i)?.by || ''">
-              <td>{{ p.cml }}</td><td>{{ p.component }}</td><td>{{ p.readings.join(', ') }}</td><td>{{ p.nominal }}</td><td>{{ p.tmin }}</td>
+              <td>{{ p.cml }}</td><td>{{ p.component }}</td><td [attr.data-row-method]="p.method">{{ p.method }}{{ p.wallPercent ? ' · ' + p.wallPercent + ' %' : '' }}</td><td>{{ (p.readings || []).join(', ') }}</td><td>{{ p.nominal }}</td><td>{{ p.tmin }}</td>
               <td class="th__to">
                 @if (matchOf(i); as m) {
                   <span class="th__by" [attr.data-by]="m.by" [title]="byTip(m)">{{ m.by === 'new' ? 'New CML' : m.tagName }}<small>{{ byWord(m) }}</small></span>
                 }
                 @if (tags.length) {
                   <app-tag-picker [tags]="tags" [value]="picks[i] || null" (valueChange)="pickFor(i, $event)" [showNone]="!!picks[i]"
+                                  [exclude]="withParts" [excludeNote]="partsNote"
                                   noneLabel="As the file names it" placeholder="Pick a tag…" data-part="ut-row-pick"></app-tag-picker>
                 }
               </td>
@@ -111,7 +118,7 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
           }
         </tbody></table></div>
         <div class="th__row">
-          <button mat-flat-button color="primary" type="button" [disabled]="busy || mapping.map.cml === null || !mapping.readings.length" (click)="importRows()" data-act="ut-import-go">
+          <button mat-flat-button color="primary" type="button" [disabled]="busy || mapping.map.cml === null || !rowsOf().length" (click)="importRows()" data-act="ut-import-go">
             {{ busy ? 'Importing…' : 'Import ' + rowsOf().length + ' readings' }}</button>
           <button mat-button type="button" (click)="mapping = null">Cancel</button>
           <span class="hint">Each row goes to the CML of that name, else of that code (a client's CML register); pick a tag for any row to put it there instead.
@@ -123,16 +130,32 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
     @if (adding) {
       <section class="th__box" data-part="ut-add-form">
         <div class="th__map">
-          <label>CML <input class="th__in" [(ngModel)]="one.cml" list="th-cmls" placeholder="e.g. CML-12" data-in="cml"></label>
-          <datalist id="th-cmls">@for (c of data?.cmls || []; track c.id) { <option [value]="c.name"></option> }</datalist>
+          <!-- any of the asset's tags (CMLs, welds, parts: the tree, as everywhere), or a new CML typed in; a tag that
+               isn't a CML becomes one when it holds a reading -->
+          <!-- not a <label>: a click inside one would open the picker again -->
+          <div class="th__lab" role="group" aria-label="CML">CML <app-tag-picker [tags]="tags" [value]="one.tagId" (valueChange)="pickOne($event)" [showNone]="!!one.tagId"
+                                     [exclude]="withParts" [excludeNote]="partsNote" noneLabel="A new CML (type its name)"
+                                     placeholder="Pick a CML or tag…" data-part="ut-add-pick"></app-tag-picker></div>
+          @if (!one.tagId) {
+            <label>or a new CML <input class="th__in" [(ngModel)]="one.cml" placeholder="e.g. CML-12" data-in="cml"></label>
+          }
           <label>Component <input class="th__in" [(ngModel)]="one.component" placeholder="e.g. Shell" data-in="component"></label>
-          <label>Points (mm) <input class="th__in" [(ngModel)]="one.readings" placeholder="e.g. 9.8, 9.6, 9.7" data-in="readings"></label>
+          <label>Method <select class="th__in" [(ngModel)]="one.method" data-in="method" aria-label="Method">
+            @for (m of methods; track m.key) { <option [value]="m.key">{{ m.key }}</option> }</select></label>
+          @if (one.method === 'PEC') {
+            <label>Wall (% of nominal) <input class="th__in num" type="number" step="any" [(ngModel)]="one.wallPercent" data-in="wallPercent"></label>
+            <label>or wall (mm) <input class="th__in num" [(ngModel)]="one.readings" placeholder="e.g. 7.1" data-in="readings"></label>
+            <label>Footprint (mm) <input class="th__in num" type="number" step="any" [(ngModel)]="one.footprint" data-in="footprint"></label>
+            <label>Insulation (mm) <input class="th__in num" type="number" step="any" [(ngModel)]="one.insulation" data-in="insulation"></label>
+          } @else {
+            <label>Points (mm) <input class="th__in" [(ngModel)]="one.readings" placeholder="e.g. 9.8, 9.6, 9.7" data-in="readings"></label>
+          }
           <label>Nominal (mm) <input class="th__in num" type="number" step="any" [(ngModel)]="one.nominal" data-in="nominal"></label>
           <label>tmin (mm) <input class="th__in num" type="number" step="any" [(ngModel)]="one.tmin" data-in="tmin"></label>
           <label>Note <input class="th__in" [(ngModel)]="one.note" data-in="note"></label>
         </div>
         <div class="th__row">
-          <button mat-flat-button color="primary" type="button" [disabled]="busy || !one.cml.trim() || !one.readings.trim()" (click)="addOne()" data-act="ut-add-go">Save the reading</button>
+          <button mat-flat-button color="primary" type="button" [disabled]="busy || !(one.tagId || one.cml.trim()) || !(one.readings.trim() || (one.method === 'PEC' && one.wallPercent))" (click)="addOne()" data-act="ut-add-go">Save the reading</button>
           <button mat-button type="button" (click)="adding = false">Close</button>
         </div>
       </section>
@@ -176,7 +199,7 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
                        matTooltip="Open on Tags & data: its images, findings and place"><b>{{ r.name }}</b></a></td><td>{{ r.component || '—' }}</td>
                 <td>{{ mm(r.a.nominal) }}</td><td>{{ mm(r.a.tmin) }}</td>
                 <td data-col="previous">{{ r.before ? mm(r.before.value) + ' (' + r.before.date + ')' : '—' }}</td>
-                <td [attr.data-col]="'latest'" [matTooltip]="r.points">{{ r.shown ? mm(r.shown.value) : '—' }}</td>
+                <td [attr.data-col]="'latest'" [matTooltip]="r.points">{{ r.shown ? mm(r.shown.value) : '—' }}@if (methodWord(r.method); as w) { <small class="th__method" [attr.data-method]="w" matTooltip="Measured by {{ w }}">{{ w }}</small> }</td>
                 <td data-col="spark">
                   @if (r.spark.points.length) {
                     <button type="button" class="th__sparkbtn" (click)="toggle(r.id)" [attr.aria-expanded]="open.has(r.id)" data-act="ut-chart"
@@ -228,6 +251,27 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
             @if (!rows.length) { <tr><td colspan="13" class="muted" data-part="ut-none">No CML matches this choice.</td></tr> }
           </tbody>
         </table>
+        @if (pecRows.length) {
+          <!-- PEC (issue #4): an average wall through insulation, kept apart from the wall history above and never in a rate;
+               a wall under the screening share of the nominal, or at tmin, asks for UT there -->
+          <h3 class="th__pech" data-part="pec-head">PEC screening <small class="muted">pulsed eddy current, through insulation · never used in the rates above</small></h3>
+          <table class="th__grid" data-part="pec-table">
+            <thead><tr><th>CML</th><th>Date</th><th matTooltip="Average wall as a share of the nominal">Wall %</th><th matTooltip="Average wall over the footprint">Wall</th>
+              <th>Footprint</th><th>Insulation</th><th></th>@if (projectId && mayEdit) { <th></th> }</tr></thead>
+            <tbody>
+              @for (p of pecRows; track p.tagId + p.projectId) {
+                <tr [attr.data-pec]="p.name" [class.st-due]="p.screen">
+                  <td><b>{{ p.name }}</b></td><td>{{ p.date }}</td><td>{{ p.wallPercent === null ? '—' : p.wallPercent + ' %' }}</td><td>{{ mm(p.value) }}</td>
+                  <td>{{ p.footprint === null ? '—' : p.footprint + ' mm' }}</td><td>{{ p.insulation === null ? '—' : p.insulation + ' mm' }}</td>
+                  <td>@if (p.screen) { <span class="chip warn" data-state="pec-screen" [matTooltip]="'Under ' + (data?.pecScreen || 90) + ' % of the nominal, or at tmin: measure the wall here with UT'"><mat-icon>search</mat-icon> UT follow-up</span> }</td>
+                  @if (projectId && mayEdit) {
+                    <td>@if (p.projectId === projectId) { <button mat-icon-button type="button" (click)="remove(p)" aria-label="Remove this PEC reading" data-act="pec-remove"><mat-icon>delete</mat-icon></button> }</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       } @else {
         <div data-part="ut-empty"><app-empty-state icon="straighten" title="No CMLs yet" help="thickness"
           [text]="emptyText"></app-empty-state></div>
@@ -237,6 +281,9 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
     }
   </div>`,
   styles: [`
+    .th__method { margin-left: 6px; padding: 0 5px; border-radius: 3px; background: var(--dd-raised); color: var(--dd-ink-2); font-size: 0.7rem; font-weight: 600; }
+    .th__why { font-size: 0.72rem; color: var(--dd-ink-3); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .th__pech { margin: 20px 0 8px; font-size: 1rem; } .th__pech small { font-weight: 400; margin-left: 6px; }
     .th__prev { max-height: 420px; overflow: auto; margin: 6px 0; } .th__to { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .th__by { font-weight: 600; } .th__by small { font-weight: 400; color: var(--dd-ink-2); } .th__by[data-by=new] { color: #b06200; } .th__by[data-by=code] { color: var(--dd-primary); }
     .th { padding: 16px 20px; max-width: 1200px; }
@@ -251,7 +298,7 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
     .th__box h3 { margin: 0 0 10px; font-size: 0.92rem; }
     .th__sheet { display: inline-block; width: 180px; margin: 0 6px; vertical-align: middle; }
     .th__map { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
-    .th__map label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--dd-ink-2); min-width: 160px; }
+    .th__map label, .th__map .th__lab { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--dd-ink-2); min-width: 160px; }
     .th__in { font: inherit; font-size: 0.88rem; padding: 6px 8px; border: 1px solid var(--dd-line-strong); border-radius: var(--dd-radius-sm); background: var(--dd-surface); color: var(--dd-ink); }
     .th__in.num { width: 100px; }
     .th__row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -319,7 +366,11 @@ export class ThicknessComponent implements OnInit, OnDestroy {
   summary: any = null;
   busy = false;
   adding = false;
-  one = { cml: '', component: '', readings: '', nominal: null as any, tmin: null as any, note: '' };
+  one = this.blankOne();
+  private blankOne(keep: any = {}): any {
+    return { tagId: null as string | null, cml: '', component: '', readings: '', nominal: null, tmin: null, note: '', method: 'UT',
+             wallPercent: null, footprint: null, insulation: null, ...keep };
+  }
   mapping: { name: string, sheet: string, headers: string[], rows: any[][], map: Record<string, number | null>, readings: number[], halves: number } | null = null;
   private book: { name: string, sheets: { name: string, rows: any[][] }[] } | null = null;
   /** The asset's tags (to pick one for a row), the rows' matches (the API's dry run) and the tags picked by row. */
@@ -328,8 +379,25 @@ export class ThicknessComponent implements OnInit, OnDestroy {
   picks: Record<number, string> = {};
   private matchKey = '';
   get sheets(): string[] { return this.book?.sheets.map(x => x.name) || []; }
-  fields = [{ key: 'cml', label: 'CML' }, { key: 'component', label: 'Component' }, { key: 'nominal', label: 'Nominal (mm)' },
-            { key: 'tmin', label: 'tmin (mm)' }, { key: 'note', label: 'Note' }];
+  private readonly baseFields = [{ key: 'cml', label: 'CML' }, { key: 'component', label: 'Component' }, { key: 'nominal', label: 'Nominal (mm)' },
+                                  { key: 'tmin', label: 'tmin (mm)' }, { key: 'note', label: 'Note' }];
+  private readonly pecFields = [{ key: 'wallPercent', label: 'Wall (% of nominal)' }, { key: 'footprint', label: 'Footprint (mm)' },
+                                { key: 'insulation', label: 'Insulation (mm)' }];
+  get fields(): { key: string, label: string }[] { return this.hasPec ? [...this.baseFields, ...this.pecFields] : this.baseFields; }
+  /** Any row read as PEC (the file's method, or a row's own in a Method column). */
+  get hasPec(): boolean {
+    const m = this.mapping;
+    return this.importMethod === 'PEC' || (!!m && this.methodColumn !== null && m.rows.some(r => methodIn(r[this.methodColumn!]) === 'PEC'));
+  }
+  /** Why the import's method is what it is (detected from the file, or chosen), and the file's Method column if any. */
+  methodWhy = '';
+  methodColumn: number | null = null;
+  chooseMethod(m: UtMethod): void { this.importMethod = m; this.methodWhy = this.methodColumn !== null ? 'Chosen by you, for rows whose Method says none' : 'Chosen by you'; this.cd.markForCheck(); }
+  /** What measured the readings (issues #4, #5). */
+  readonly methods = [{ key: 'UT', label: 'UT (spot thickness)' }, { key: 'PAUT', label: 'PAUT (corrosion map, least wall)' },
+                      { key: 'PEC', label: 'PEC (pulsed eddy current, through insulation)' }];
+  importMethod: 'UT' | 'PAUT' | 'PEC' = 'UT';
+  methodWord(m: string | null | undefined): string { return m && m !== 'UT' ? m : ''; }
   private destroy$ = new Subject<void>();
 
   constructor(private route: ActivatedRoute, private backend: BackendService, public org: OrgContextService, private toastr: ToastrService,
@@ -367,7 +435,8 @@ export class ThicknessComponent implements OnInit, OnDestroy {
       const a: any = byTag.get(c.id) || {};
       const mine: any = own.get(c.id) || null;
       const shown = this.projectId ? mine : a.latest;
-      const pts = (d.readings || []).find((r: any) => r.tagId === c.id && r.projectId === (shown?.projectId || mine?.projectId))?.points || [];
+      const read = (d.readings || []).find((r: any) => r.tagId === c.id && r.projectId === (shown?.projectId || mine?.projectId));
+      const pts = read?.points || [];
       // before: on an inspection that didn't measure it, its latest reading so far; else the one before its latest
       const before = this.projectId && !mine ? a.latest : a.previous;
       // every reading over the visits, for the small chart (this inspection's marked on an inspection)
@@ -381,7 +450,7 @@ export class ThicknessComponent implements OnInit, OnDestroy {
       const t0 = rs.length ? t(rs[0]) : 0, t1 = rs.length ? t(rs[rs.length - 1]) : 0;
       const x = (i: number) => rs.length > 1 && t1 > t0 ? Math.round(4 + (t(rs[i]) - t0) / (t1 - t0) * 112) : 60;
       const sp = rs.map((r: any, i: number) => ({ x: x(i), y: y(r.value), value: r.value, date: String(r.date).slice(0, 10), here: !!this.projectId && r.projectId === this.projectId }));
-      return { id: c.id, name: c.name, component: c.component, a, mine: !!mine, shown, before, state: a.state || 'no-reading',
+      return { id: c.id, name: c.name, component: c.component, a, mine: !!mine, mineMethod: mine?.method || 'UT', method: read?.method || 'UT', shown, before, state: a.state || 'no-reading',
                points: pts.length > 1 ? `Points: ${pts.join(', ')} mm (the least counts)` : '',
                spark: { points: sp, line: sp.map((q: any) => `${q.x},${q.y}`).join(' '), tminY: tmin !== null ? y(tmin) : null },
                detail: this.detailOf(rs, a) };
@@ -390,6 +459,12 @@ export class ThicknessComponent implements OnInit, OnDestroy {
     const gov = this.allRows.find(r => r.id === d.assessment?.governing);
     this.summary = { cmls: this.allRows.length, below: d.assessment?.belowTmin || 0,
                      governing: gov && gov.a.remainingLife !== null ? `${gov.name} (${gov.a.remainingLife} y)` : null, next: d.assessment?.next || null };
+  }
+
+  /** PEC readings (issue #4): this inspection's on an inspection, every one on the asset; with their CML's name. */
+  get pecRows(): any[] {
+    const names = new Map((this.data?.cmls || []).map((c: any) => [c.id, c.name]));
+    return (this.data?.pec || []).filter((p: any) => !this.projectId || p.projectId === this.projectId).map((p: any) => ({ ...p, name: names.get(p.tagId) || '—' }));
   }
 
   /** Which CMLs show their larger chart. */
@@ -456,7 +531,13 @@ export class ThicknessComponent implements OnInit, OnDestroy {
     const t = sh && tableOf(sh.rows);
     if (!this.book || !t) { this.toastr.error(`No table with a CML (or point) column and a reading column on ${name}`, 'Nothing to import'); return; }
     const g = guessColumns(t.headers);
-    this.mapping = { name: this.book.name, sheet: name, headers: t.headers, rows: t.rows, map: g.map, readings: g.readings, halves: t.halves };
+    const pecCol = (re: RegExp) => { const i = t.headers.findIndex((h, j) => re.test(String(h)) && !Object.values(g.map).includes(j) && !g.readings.includes(j)); return i >= 0 ? i : null; };
+    const map = { ...g.map, wallPercent: pecCol(PEC_PERCENT), footprint: pecCol(/footprint/i), insulation: pecCol(/insulation|lift.?off/i) };
+    // what measured them, detected from the file (its Method column, its words anywhere, its columns): changeable
+    const det = detectMethod(this.book.name, this.book.sheets, t.headers, t.rows);
+    this.importMethod = det.method; this.methodColumn = det.column;
+    this.methodWhy = `Detected: ${det.method} · ${det.why}`;
+    this.mapping = { name: this.book.name, sheet: name, headers: t.headers, rows: t.rows, map, readings: g.readings, halves: t.halves };
     this.picks = {}; this.matches = []; this.matchKey = '';
     this.adding = false;
     this.cd.markForCheck();
@@ -467,15 +548,22 @@ export class ThicknessComponent implements OnInit, OnDestroy {
     const m = this.mapping;
     if (!m || m.map.cml === null) { return []; }
     const cell = (r: any[], i: number | null) => i === null || i === undefined ? '' : String(r[i] ?? '').trim();
-    return m.rows.map(r => ({
-      cml: cell(r, m.map.cml), component: cell(r, m.map.component), nominal: numberOf(cell(r, m.map.nominal)), tmin: numberOf(cell(r, m.map.tmin)),
-      note: cell(r, m.map.note), readings: m.readings.map(i => numberOf(cell(r, i))).filter((v): v is string => !!v),
-    })).filter(x => x.cml && x.readings.length).map((x, i) => this.picks[i] ? { ...x, tagId: this.picks[i] } : x);
+    // each row's method: its own in a Method column, else the file's
+    const methodOf = (r: any[]): UtMethod => (this.methodColumn !== null ? methodIn(r[this.methodColumn]) : null) || this.importMethod;
+    return m.rows.map(r => {
+      const method = methodOf(r), pec = method === 'PEC';
+      return {
+        cml: cell(r, m.map.cml), component: cell(r, m.map.component), nominal: numberOf(cell(r, m.map.nominal)), tmin: numberOf(cell(r, m.map.tmin)),
+        note: cell(r, m.map.note), readings: m.readings.map(i => numberOf(cell(r, i))).filter((v): v is string => !!v), method,
+        ...(pec ? { wallPercent: numberOf(cell(r, m.map['wallPercent'])), footprint: numberOf(cell(r, m.map['footprint'])), insulation: numberOf(cell(r, m.map['insulation'])) } : {}),
+      };
+    }).filter((x: any) => x.cml && (x.readings.length || (x.method === 'PEC' && x.wallPercent))).map((x, i) => this.picks[i] ? { ...x, tagId: this.picks[i] } : x)
+      .map((x: any) => x.method === 'PEC' && !x.readings.length ? (({ readings, ...rest }) => rest)(x) : x);
   }
   /** Every row, with where it goes (asked again when the columns or the picks change). */
   get preview(): any[] {
     const rows = this.rowsOf();
-    const key = JSON.stringify(rows.map(r => [r.cml, r.component, r.tagId || '']));
+    const key = JSON.stringify(rows.map((r: any) => [r.cml, r.component, r.tagId || '', r.method]));
     if (key !== this.matchKey && this.projectId && rows.length) {
       this.matchKey = key;
       this.backend.platformApi.thickness.matchReadings(this.projectId, rows.map(({ readings, ...r }) => r))
@@ -519,10 +607,26 @@ export class ThicknessComponent implements OnInit, OnDestroy {
     downloadCsv(`deepdive-ut-readings-${fileSafe(this.data?.assetId || 'asset')}.csv`,
       [['CML', 'Component', 'Nominal (mm)', 'tmin (mm)', 'Reading 1 (mm)', 'Reading 2 (mm)', 'Note'], ...rows]);
   }
+  /** Tags with parts under them hold no readings (their CMLs do): greyed in the pickers. */
+  get withParts(): string[] {
+    const parents = new Set(this.tags.filter(t => t.parentId && !t.deleted).map(t => t.parentId));
+    return this.tags.filter(t => t.kind !== 'cml' && parents.has(t.id)).map(t => t.id);
+  }
+  readonly partsNote = 'Has parts under it: pick the CML itself';
+  /** A tag picked for the reading: a CML's nominal and tmin filled in from it. */
+  pickOne(id: string | null): void {
+    const t = id ? this.tags.find(x => x.id === id) : null;
+    this.one = { ...this.one, tagId: id, cml: t ? '' : this.one.cml,
+                 nominal: t?.nominals?.wallThickness ?? this.one.nominal, tmin: t?.limits?.wallThickness?.limit ?? this.one.tmin };
+    this.cd.markForCheck();
+  }
   addOne(): void {
     const o = this.one;
-    this.save([{ cml: o.cml.trim(), component: o.component.trim(), readings: o.readings, nominal: o.nominal, tmin: o.tmin, note: o.note }],
-              () => { this.one = { cml: '', component: o.component, readings: '', nominal: null, tmin: null, note: '' }; });
+    const row: any = { cml: o.tagId ? '' : o.cml.trim(), component: o.component.trim(), nominal: o.nominal, tmin: o.tmin, note: o.note, method: o.method };
+    if (String(o.readings || '').trim()) { row.readings = o.readings; }
+    if (o.method === 'PEC') { Object.assign(row, { wallPercent: o.wallPercent, footprint: o.footprint, insulation: o.insulation }); }
+    if (o.tagId) { row.tagId = o.tagId; }
+    this.save([row], () => { this.one = this.blankOne({ component: o.component, method: o.method }); this.tags = []; });
   }
 
   private save(rows: any[], done: () => void): void {
@@ -538,7 +642,7 @@ export class ThicknessComponent implements OnInit, OnDestroy {
 
   remove(r: any): void {
     if (!this.projectId) { return; }
-    this.backend.platformApi.thickness.removeReading(this.projectId, r.id).then(() => this.load())
+    this.backend.platformApi.thickness.removeReading(this.projectId, r.tagId || r.id, r.tagId ? r.method : r.mineMethod).then(() => this.load())
       .catch(e => this.toastr.error(e?.message || 'Could not remove it'));
   }
 }

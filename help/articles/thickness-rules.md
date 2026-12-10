@@ -39,4 +39,4 @@ Admin › **Standards values** also shows whether the thickness rules are drafts
 - One set of rules applies to all the organisation's {{assets}}.
 
 ## Related
-- [Thickness (UT readings)](help:thickness)
+- [Thickness (UT, PAUT and PEC readings)](help:thickness)

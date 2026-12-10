@@ -5,7 +5,7 @@
 //     --outDir /tmp/ut --module commonjs --target es2022 && node dev/smoke/ut_table_smoke.js"
 const path = require('path');
 const XLSX = require(path.resolve('frontend/node_modules/xlsx'));
-const { tableOf, guessColumns, numberOf } = require('/tmp/ut/ut-table.js');
+const { tableOf, guessColumns, numberOf, detectMethod, methodIn } = require('/tmp/ut/ut-table.js');
 
 let ok = 0, bad = 0;
 const check = (what, cond, extra = '') => { if (cond) { ok++; } else { bad++; console.log('FAIL', what, extra); } };
@@ -48,6 +48,29 @@ const lg = guessColumns(loc.headers);
 check('sides as reading columns', JSON.stringify(lg.readings) === '[1,2,3,4]', JSON.stringify(lg.readings));
 check('repeated header rows left out', loc.rows.filter(r => lg.readings.map(i => numberOf(r[i])).some(Boolean)).length === 2);
 check('plain table still read', (() => { const p = tableOf([['CML', 'Component', 'T1', 'T2'], ['C1', 'Shell', 10.2, 10.1]]); return p && p.headerRow === 0 && p.halves === 1 && p.rows.length === 1; })());
+
+// what measured the readings (1.0.3), detected from the file
+const sh = (name, rows) => ({ name, rows });
+const det = (file, sheets, table) => { const tt = tableOf(table); return detectMethod(file, sheets, tt.headers, tt.rows); };
+const utCover = det('survey.xlsx', [sh('UT', cover), sh('TM Form', tm)], tm);
+check('a UT report: UT, from its sheets', utCover.method === 'UT' && /UT|ULTRASONIC/.test(utCover.why), JSON.stringify(utCover));
+check('its "%" (reduction) column is not PEC', utCover.method !== 'PEC');
+const pautCover = [['PAUT CORROSION MAPPING REPORT'], ['TECHNIQUE:'], ['PAUT corrosion mapping, 0° linear scan, 1 mm grid']];
+const pautRes = [['Point No.', 'Original Thickness (mm)', 'Measured Thickness (mm)', 'Reduction (mm)', '%', 'Accept / Reject'], ['B-01', 25, 24.5, 0.5, 2, 'ACCEPT']];
+const paut = det('NDT-2611-BR12.xlsx', [sh('Cover', pautCover), sh('Results', pautRes)], pautRes);
+check('a PAUT corrosion map: PAUT, from its cover sheet', paut.method === 'PAUT' && /Cover/.test(paut.why), JSON.stringify(paut));
+const pecRows = [['CML', 'Wall (% of nominal)', 'Footprint (mm)', 'Insulation (mm)'], ['P-2101-03', 84, 90, 50], ['P-2101-04', 97, 90, 50]];
+check('a PEC grid with only a wall % is a table', !!tableOf(pecRows));
+check('a PEC wall % of nominal is not the nominal', guessColumns(pecRows[0]).map.nominal === null, JSON.stringify(guessColumns(pecRows[0]).map));
+const pecCols = det('line-p2101.xlsx', [sh('Grid', pecRows)], pecRows);
+check('a PEC file without the word: PEC, from its columns', pecCols.method === 'PEC' && /column/.test(pecCols.why), JSON.stringify(pecCols));
+const pecName = det('PEC screening P-2101.csv', [sh('Sheet1', [['CML', 'Reading'], ['A', 7.1]])], [['CML', 'Reading'], ['A', 7.1]]);
+check('PEC from the file name', pecName.method === 'PEC' && /file name/.test(pecName.why), JSON.stringify(pecName));
+const mixed = [['CML', 'Method', 'Reading'], ['A', 'UT', 9.1], ['B', 'Phased array', 8.7], ['C', 'UT', 9.0]];
+const mx = det('mixed.xlsx', [sh('S', mixed)], mixed);
+check('a Method column: each row its own, the most common for the file', mx.method === 'UT' && mx.column === 1 && methodIn('Phased array') === 'PAUT' && /each row its own/.test(mx.why), JSON.stringify(mx));
+const plain = det('readings.csv', [sh('S', [['CML', 'T1'], ['A', 9]])], [['CML', 'T1'], ['A', 9]]);
+check('nothing said: UT', plain.method === 'UT' && /nothing/.test(plain.why), JSON.stringify(plain));
 
 for (const f of (process.env.UT_FILES || '').split(',').filter(Boolean)) {
   const b = XLSX.read(require('fs').readFileSync(f), { type: 'buffer' });

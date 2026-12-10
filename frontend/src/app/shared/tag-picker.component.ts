@@ -45,7 +45,7 @@ interface Node { tag: any; depth: number; children: number; open: boolean; match
                   <button type="button" class="tp__fold" (click)="fold(n)" [attr.aria-label]="(n.open ? 'Fold ' : 'Open ') + n.tag.name">{{ n.open ? '▾' : '▸' }}</button>
                 } @else { <span class="tp__fold sp"></span> }
                 @if (multiple) { <input type="checkbox" class="tp__tick" [checked]="values.includes(n.tag.id)" (change)="pick(n.tag)" [attr.aria-label]="n.tag.name"> }
-                <button type="button" class="tp__name" (click)="pick(n.tag)" [class.match]="n.match" [disabled]="isExcluded(n.tag.id)" [title]="isExcluded(n.tag.id) ? 'Already there' : ''">
+                <button type="button" class="tp__name" (click)="pick(n.tag)" [class.match]="n.match" [disabled]="isExcluded(n.tag.id)" [title]="isExcluded(n.tag.id) ? excludeNote : ''">
                   <span [innerHTML]="label(n.tag)"></span>
                   @if (n.children) { <span class="tp__n">{{ n.children }}</span> }
                 </button>
@@ -93,6 +93,8 @@ export class TagPickerComponent implements OnChanges {
   @Input() action = false;
   /** Tags already there (an action's): shown greyed, not picked again. */
   @Input() exclude: string[] | null = null;
+  /** Why an excluded tag can't be picked (its tooltip). */
+  @Input() excludeNote = 'Already there';
   /** Several: values ticked in the tree (valuesChange). */
   @Input() multiple = false;
   @Input() values: string[] = [];

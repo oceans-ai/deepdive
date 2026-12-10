@@ -10,6 +10,30 @@ named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; th
 
 Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
 
+## 1.0.3 (not released yet)
+
+A patch: fixes to thickness readings and to adding sites and assets from Home. No data conversion: readings saved
+before stay UT readings, as they were; going back to 1.0.2 loses nothing (PAUT and PEC readings made in 1.0.3 then
+show as UT readings, and PEC ones join the rates).
+
+### All editions
+
+- **Thickness readings say what measured them** (#4, #5). Until now every reading was saved as UT, so PAUT corrosion
+  maps and PEC screening couldn't be told apart, and PEC averages could have entered corrosion rates. Each reading now
+  has its method: **UT**, **PAUT** (a corrosion map's least wall) or **PEC** (pulsed eddy current). UT and PAUT make the
+  CML's wall history and rates; PAUT is labelled beside its value. PEC readings are kept apart, under **PEC screening**
+  (wall %, wall, footprint, insulation), never in a rate, with **UT follow-up** under 90 % of the nominal or at tmin.
+  The import detects the method (a Method or Technique column row by row, the workbook's words, a cover sheet
+  included, or PEC's own columns) and says why; it can be changed. **Add a reading** asks for it. A PEC wall can be given
+  as a % of the nominal.
+- **Weld indications' measurements are built in** (#5): indication length, through-wall height, depth below surface and
+  amplitude (% FSH), in every pack, asked for by weld indication classes (lack of fusion, porosity, slag …).
+- **Add a reading picks the CML from the tag tree** (#1). It listed only CMLs, and typing the name of another tag (a
+  weld, say) made a second tag of the same name. Any tag can now be picked and becomes the CML; a typed name that is
+  already a tag goes to that tag, on import too; a tag with parts under it can't be chosen.
+- **New site and New asset on Home use where you are** (#2). Opened at a client, **New site** is for that client;
+  opened at a site, **New asset** goes in it. The forms show it with **Change** instead of asking again.
+
 ## 1.0.2 (2026-12-06)
 
 A patch: security hardening from the first code scan of the public repository. No data conversion; going back to

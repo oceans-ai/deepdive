@@ -128,7 +128,8 @@ export class OrgContextService {
     const p = this.packOfClass(classId);
     const own = this.additions.measurements.filter((m: any) => !m.pack || m.pack === p?.key);
     const key = `${p?.key}|${own.map((m: any) => m.key).join()}`;
-    if (key !== this.mKey) { this.mKey = key; this.mList = p ? [...(p.measurements || []), ...(p.common || []), ...own] : own; }
+    // each key once, a built-in one first (an organisation's own of the same key, made before it was built in: issue #5)
+    if (key !== this.mKey) { this.mKey = key; this.mList = (p ? [...(p.measurements || []), ...(p.common || []), ...own] : own).filter((m: any, i: number, all: any[]) => all.findIndex(x => x.key === m.key) === i); }
     return this.mList;
   }
   private mKey = ''; private mList: any[] = [];

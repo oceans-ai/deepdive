@@ -23,7 +23,7 @@ In the finding panel on the right, changes save as you make them:
 - **Measured:** the outline's length or area, in millimetres once the image's scale is known, else in pixels.
 
 ## Measurements
-When the {{asset}}'s industry pack (or your organisation) defines measurements for the class, they appear under **Measurements**: numbers with units, choices, yes / no. Those the class asks for come first; **More measurements (n)** shows the rest. A value marked "photo" or "3D" was worked out from where the photo looks on the {{asset}} or from its 3D model; type your own to replace it.
+When the {{asset}}'s industry pack (or your organisation) defines measurements for the class, they appear under **Measurements**: numbers with units, choices, yes / no. Those the class asks for come first; **More measurements (n)** shows the rest. Every pack has the weld indications' measurements of ultrasonic weld inspection (PAUT, TOFD, manual UT): **Indication length**, **Through-wall height**, **Depth below surface** and **Amplitude (% FSH)**, asked for by classes such as lack of fusion, porosity, slag or a weld indication. A value marked "photo" or "3D" was worked out from where the photo looks on the {{asset}} or from its 3D model; type your own to replace it.
 
 {needs: edit} **CML / TML:** when the {{asset}} has CMLs (thickness locations) as tags, the CML field is a picker of the tag tree: choosing a CML records it and puts the finding at it, so its UT readings show under the finding.
 

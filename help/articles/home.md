@@ -46,7 +46,7 @@ The weather cards come with after-event alerts and forecast warnings: see [After
 :::
 
 ## What you can do here
-- {needs: edit} **Add a {{client}}, {{site}} or {{asset}}:** the buttons at the top right. **New {{client}}** shows when your organisation inspects for others; **New {{site}}** once you work with {{sites}}.
+- {needs: edit} **Add a {{client}}, {{site}} or {{asset}}:** the buttons at the top right. **New {{client}}** shows when your organisation inspects for others; **New {{site}}** once you work with {{sites}}. Opened at a {{client}} or {{site}}, they add to it: **New {{site}}** is for that {{client}}, **New {{asset}}** goes in that {{site}} (or under that {{client}}), and the form doesn't ask again.
 - **First steps:** on a new organisation, the checklist from your industries to the first report, ticked by itself; **Guided setup** in it reopens the guided setup while that isn't done. See [First steps](help:first-steps).
 - **Accept a handover:** when someone leaving hands a {{site}} or {{asset}} over to you, a banner asks you to **Accept** (you become its Accountable Owner) or **Decline** (you can say why).
 - **Open anything:** click a card, a pin or a row to go down to a {{client}}, a {{site}} or an {{asset}}.

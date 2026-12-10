@@ -1287,7 +1287,9 @@ export class ThicknessApi {
   matchReadings(projectId: string, rows: any[]): Promise<{ rows: { cml: string, tagId: string | null, tagName: string | null, by: string, componentTagId: string | null, componentNew: boolean }[] }> {
     return this.api.call('POST', `/inspections/${seg(projectId)}/thickness/readings`, { rows, dryRun: true });
   }
-  removeReading(projectId: string, tagId: string): Promise<any> { return this.api.call('DELETE', `/inspections/${seg(projectId)}/thickness/readings/${seg(tagId)}`); }
+  removeReading(projectId: string, tagId: string, method = 'UT'): Promise<any> {
+    return this.api.call('DELETE', `/inspections/${seg(projectId)}/thickness/readings/${seg(tagId)}${method && method !== 'UT' ? '?method=' + encodeURIComponent(method) : ''}`);
+  }
   rules(orgId: string): Promise<{ rules: any, own: boolean }> { return this.api.call('GET', `/orgs/${seg(orgId)}/thickness-rules`); }
   setRules(orgId: string, rules: any): Promise<{ rules: any, own: boolean }> { return this.api.call('PUT', `/orgs/${seg(orgId)}/thickness-rules`, rules); }
 }

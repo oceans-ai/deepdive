@@ -21,7 +21,11 @@ import { startNewAsset } from './asset-form-page.component';
         <section class="ws-form__section">
           <h2>About the {{ word.toLowerCase() }}</h2>
           <div class="ws-form__grid">
-            @if (ui.allCompanies.length) {
+            @if (ui.allCompanies.length && clientGiven) {
+              <!-- made from inside a client (Home drilled into it, its page, a breadcrumb): it is for that one; asked only on Change (issue #2) -->
+              <div class="field wide given" data-part="site-client-given"><label class="dlg-label">Whose {{ word.toLowerCase() }} is it?</label>
+                <span>{{ forText }} · <a href="" (click)="$event.preventDefault(); clientGiven = false" data-act="change-client">Change</a></span></div>
+            } @else if (ui.allCompanies.length) {
               <!-- whose site it is, asked first (2026-11-27): a named choice, not a silent "None" -->
               <div class="field wide"><label class="dlg-label">Whose {{ word.toLowerCase() }} is it?</label>
               <mat-form-field appearance="outline">
@@ -84,13 +88,15 @@ import { startNewAsset } from './asset-form-page.component';
         </div>
       </form>
     </div>`,
-    styles: [`h1 .for { font-weight: 400; color: var(--dd-ink-2); } .pick-field { display: flex; flex-direction: column; } .pick-btn { height: 48px; align-self: flex-start; } .save-button { background: var(--dd-primary); color: var(--dd-on-primary); border-radius: var(--dd-radius-sm); min-width: 110px; } .save-button[disabled] { background: var(--dd-raised); }`],
+    styles: [`h1 .for { font-weight: 400; color: var(--dd-ink-2); } .given span { display: block; padding: 6px 0 18px; } .pick-field { display: flex; flex-direction: column; } .pick-btn { height: 48px; align-self: flex-start; } .save-button { background: var(--dd-primary); color: var(--dd-on-primary); border-radius: var(--dd-radius-sm); min-width: 110px; } .save-button[disabled] { background: var(--dd-raised); }`],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SiteFormPageComponent implements OnInit, OnDestroy {
   id: string = null;
   site: any;
+  /** A new site whose client was given (?clientId=, ?client=own): shown, not asked, until Change. */
+  clientGiven = false;
   form: any = { name: '', clientId: null, siteType: null, location: '', latitude: null, longitude: null, description: '' };
   saving = false;
   error = '';
@@ -129,6 +135,7 @@ export class SiteFormPageComponent implements OnInit, OnDestroy {
         // the question is shown only when there are clients, and with none it is the organisation's own)
         const q = this.route.snapshot.queryParamMap;
         this.form.clientId = q.get('clientId') || (q.get('client') === 'own' ? 'own' : undefined);
+        this.clientGiven = !!this.form.clientId;
         this.form.siteType = this.org.presets[0]?.id || null;
       }
       this.loaded = true;

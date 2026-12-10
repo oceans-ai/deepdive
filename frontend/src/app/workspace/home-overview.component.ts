@@ -549,6 +549,12 @@ export class HomeOverviewComponent implements OnInit, OnChanges, OnDestroy, Afte
     const site = this.ui.allSites.find(x => x.id === siteId);
     startNewAsset(this.router, this.backend, { siteId: siteId === '-' ? undefined : siteId, companyId: site?.clientId || (this.clientId && this.clientId !== '-' ? this.clientId : undefined) });
   }
+  /** Home's own New site / New asset buttons: for the client or site drilled into, as the banner's are (issue #2). */
+  newSiteHere(): void { this.router.navigate(['/dashboard/sites/new'], { queryParams: this.clientId && this.clientId !== '-' ? { clientId: this.clientId } : {} }); }
+  newAssetHere(): void {
+    if (this.siteId && this.siteId !== '-') { this.newAsset(this.siteId); return; }
+    startNewAsset(this.router, this.backend, this.clientId && this.clientId !== '-' ? { companyId: this.clientId } : {});
+  }
   /** Give someone at this client read access to its sites, assets and inspections (as the client's page does). */
   inviteClient(clientId: string): void {
     this.dialog.open(InviteDialogComponent, { width: '480px', data: { role: 'client', clientIds: [clientId] } }).afterClosed()

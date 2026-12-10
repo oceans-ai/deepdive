@@ -46,11 +46,11 @@ Each pack defines measurements in `packs.ts`. A measurement is a number with its
 | Solar | ΔT (K, from the thermal data), irradiance at capture (W/m²), module temperature (°C), affected cells | hot spots, cells, diodes; strings and modules |
 | Wind | distance from root (m), blade side (pressure, suction, leading edge, trailing edge), chord position (%), damaged area (cm²), lightning receptor intact (yes/no) | erosion; lightning; cracks, delamination, damage; any other: distance and side |
 | Offshore | wall thickness, nominal thickness (mm), metal loss (%, worked out), pit depth (mm), CP potential (mV vs Ag/AgCl), marine growth (mm), water depth or elevation (m), clock position (h) | corrosion and wall loss; CP and anodes; marine growth; dents, cracks, welds; any other: elevation |
-| Every pack | width (mm), depth (mm) | (more measurements) |
+| Every pack | width (mm), depth (mm); the weld indications of ultrasonic weld inspection (1.0.3, issue #5): indication length (mm), through-wall height (mm), depth below surface (mm), amplitude (% FSH) | width, depth: (more measurements); weld indications: indication, lack of fusion, porosity, slag, incomplete penetration, weld (after the pack's own rules) |
 
 Length and area still come from the drawn outline and the image's scale.
 
-- **Storage and checking:** a finding's measurements are kept as `finding.values` (`PATCH /v1/findings/:id { values: { key: value | null } }`). They're checked against the pack of the finding's asset (`checkedValues`): a number must be in range and is rounded, a choice must be one of its options, yes/no is stored as Yes or No, another pack's measurements and worked-out ones are refused, and `null` removes one. Metal loss is worked out from the wall and nominal thickness.
+- **Storage and checking:** a finding's measurements are kept as `finding.values` (`PATCH /v1/findings/:id { values: { key: value | null } }`). Each key is listed once: an organisation's own measurement with a built-in key is shadowed by the built-in one. They're checked against the pack of the finding's asset (`checkedValues`): a number must be in range and is rounded, a choice must be one of its options, yes/no is stored as Yes or No, another pack's measurements and worked-out ones are refused, and `null` removes one. Metal loss is worked out from the wall and nominal thickness.
 - **In Review:** the finding panel lists what the class asks for, then *More measurements* for the rest. Worked-out values are shown but can't be edited.
 - **In the findings export:** under *Measurements*, labelled with units (`values.<key>`).
 - **In reports:** each is a finding field (`{{finding.wallThickness}}`, labelled "Wall thickness (mm)").
@@ -219,7 +219,7 @@ refining, chemical and process plants. Offshore stays for platforms, jackets, su
 - **Qualification types:** API 510, 570, 653, API 580 (RBI), API 571, ISO 9712 UT Level 2, CSWIP 3.1.
 - **Standards:** API 510, 570, 653, 571, 572, 574, 575, 576, 580, API 579-1/ASME FFS-1, EEMUA 159, EN 14015, EN 13445,
   ASME B31.3. Generic keeps ISO 55001.
-- **Equipment and data:** a new PEC (pulsed eddy current) gauge; UT and PEC readings wait for data streams.
+- **Equipment and data:** a new PEC (pulsed eddy current) gauge; UT, PAUT and PEC readings on the Thickness tab, each with its method (1.0.3; PEC kept apart from the rates: docs/THICKNESS.md).
 - **Measurements:** CML / TML, wall and nominal thickness, metal loss (worked out), pit depth, tmin, clock position,
   insulation and cladding. Corrosion under insulation asks for the insulation first, corrosion for the CML and
   thicknesses, cracks and welds for the CML and clock position.

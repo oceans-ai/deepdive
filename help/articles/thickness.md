@@ -1,25 +1,28 @@
 ---
 id: thickness
-title: Thickness (UT readings)
-summary: CMLs, UT readings, corrosion rates, remaining life and the next measurement, for an asset and for one inspection.
+title: Thickness (UT, PAUT and PEC readings)
+summary: CMLs, UT, PAUT and PEC readings, corrosion rates, remaining life and the next measurement, for an asset and for one inspection.
 area: inspections
 screens:
   - /dashboard/assets/:assetId/thickness
   - /dashboard/projects/:projectId/thickness
 industries: process, offshore
-keywords: UT, TML, CML, wall thickness, corrosion rate, remaining life, tmin, ultrasonic, thickness survey, next measurement
+keywords: UT, PAUT, phased array, corrosion mapping, PEC, pulsed eddy current, CUI, TML, CML, wall thickness, corrosion rate, remaining life, tmin, ultrasonic, thickness survey, next measurement
 order: 40
 ---
 ## What this screen is for
-Wall thickness measured by ultrasonic testing (UT) at condition monitoring locations (**CMLs**), and from it each CML's corrosion rates, remaining life and when to measure it next.
+Wall thickness at condition monitoring locations (**CMLs**), and from it each CML's corrosion rates, remaining life and when to measure it next. Each reading says what measured it:
+- **UT** (spot thickness gauge) and **PAUT** (phased array; a corrosion map's least wall) measure the wall itself. Together they make the CML's wall history, its rates and remaining life. A PAUT reading shows **PAUT** beside its value.
+- **PEC** (pulsed eddy current) measures through insulation and gives an average wall over its footprint. PEC readings are kept apart, under **PEC screening**, and are never used in a rate.
 - An **inspection's Thickness tab** holds that inspection's readings, and shows the assessment as of its date. Readings are imported or typed in here.
 - An **{{asset}}'s Thickness tab** shows every CML as of today, with its readings over all inspections.
 
 ## What you can do here
-- {needs: edit} **Import readings:** on an inspection, **Import readings** › a CSV or Excel file › check the matched columns and where each row goes › **Import … readings**. See [Importing UT readings](help:thickness-import).
+- {needs: edit} **Import readings:** on an inspection, **Import readings** › a CSV or Excel file › check the **Method** (UT, PAUT or PEC; guessed from the file's name and columns), the matched columns and where each row goes › **Import … readings**. For PEC, map **Wall (% of nominal)** or the wall in mm, and **Footprint** and **Insulation** if the file has them. See [Importing UT readings](help:thickness-import).
 - {needs: edit} **Import a UT report:** on the {{asset}}, **Import a UT report** (on an inspection, **From a report**) reads an old survey report (PDF or Word) into readings, checked beside its pages. See [Importing an old report](help:report-import).
-- {needs: edit} **Add a reading by hand:** on an inspection, **Add a reading** › **CML**, **Component**, **Points (mm)** (several, separated by commas), **Nominal (mm)**, **tmin (mm)**, **Note** › **Save the reading**.
-- {needs: edit} **Remove a reading:** on an inspection, the bin icon on the CML's row (only that inspection's reading).
+- {needs: edit} **Add a reading by hand:** on an inspection, **Add a reading** › **CML**: pick it from the {{asset}}'s tag tree (a CML, or another tag such as a weld, which then becomes a CML), or type a new one under **or a new CML**; a typed name that is already a tag of the {{asset}} goes to that tag, never a second one of the same name. Tags with parts under them are greyed: pick the CML itself. Then **Component**, **Method**, **Points (mm)** (several, separated by commas), **Nominal (mm)**, **tmin (mm)**, **Note** › **Save the reading**. For **PEC**: **Wall (% of nominal)** or the wall in mm, **Footprint (mm)**, **Insulation (mm)**.
+- {needs: edit} **Remove a reading:** on an inspection, the bin icon on the CML's row, or on its PEC row (only that inspection's reading).
+- **PEC screening:** the table under the CMLs: each PEC reading's **Wall %**, **Wall**, **Footprint** and **Insulation**. **UT follow-up** marks a wall under 90 % of the nominal, or at or below tmin: measure the wall there with UT (or PAUT).
 - **Read the table:** **CML**, **Component**, **Nominal**, **tmin**, **Previous**, **This inspection** (or **Latest** on the {{asset}}), **LT rate** (long-term, from the first value), **ST rate** (short-term, from the previous reading), **Remaining life**, **Next**, and an icon for its state. Point at a reading to see its points: the least of them counts.
 - **See the whole picture:** the line above the table gives the number of CMLs, how many are **at or below tmin**, the **Shortest remaining life** (the CML that governs) and the earliest **Next measurement**.
 - **See the rules used:** the line under the title says how the next measurement is worked out, and whether they are your organisation's confirmed rules or **Draft rules**. See [The thickness rules](help:thickness-rules).
@@ -65,7 +68,9 @@ Offshore: the Thickness module is on for pipelines and risers.
 - A reading's date is its inspection's date. A CML read again in the same inspection is replaced.
 - A CML's nominal and tmin are kept on the CML (a tag of the {{asset}}), so Timeline › Trends shows tmin as the limit beside its readings.
 - A sealed inspection's readings change only in an amendment; an inspection with readings can't be deleted until they are removed.
-- Not done today: corrosion rates per circuit or group of CMLs, statistical methods, and PEC readings.
+- A CML can have a UT or PAUT reading and a PEC reading in the same inspection; a second reading of the same method replaces the first.
+- A PEC wall given only as a % needs the CML's nominal (the reference it was calibrated on): give it on the row, or once on the CML.
+- Not done today: corrosion rates per circuit or group of CMLs, statistical methods, and loading a PAUT corrosion map's full grid (give its least wall per CML; add the map itself as an image).
 
 ## Related
 - [Importing UT readings](help:thickness-import)
