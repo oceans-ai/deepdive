@@ -189,6 +189,152 @@ export function textInBox(p: ReportPage, box: number[]): string {
   return lines.map(l => l.sort((a, b) => a[0] - b[0]).map(w => w[4]).join(' ')).join('\n').slice(0, 1000);
 }
 
+/** The text written just under a photograph on its page (its caption when the report has no numbered photo log): the
+ *  text layer's lines starting close under it and overlapping it sideways, each line across its column (up to the
+ *  photographs beside it, so side-by-side captions stay apart), continued while the next line follows on (a paragraph
+ *  break or a gap ends it), at most 3 lines. */
+export function textUnder(p: ReportPage, i: number): string {
+  const ph = p.photos[i];
+  if (!ph || !(p.words || []).length) { return ''; }
+  const [x0, y0, x1, y1] = ph.box;
+  // its column: between the photographs left and right of it on the same row
+  const row = p.photos.filter((o, k) => k !== i && o.box[1] < y1 && o.box[3] > y0);
+  const left = Math.max(0, ...row.filter(o => o.box[2] <= x0 + 0.01).map(o => o.box[2]));
+  const right = Math.min(1, ...row.filter(o => o.box[0] >= x1 - 0.01).map(o => o.box[0]));
+  // the next photograph below in its column ends it
+  const below = p.photos.filter((o, k) => k !== i && o.box[1] >= y1 - 0.005 && o.box[0] < x1 && o.box[2] > x0).map(o => o.box[1]);
+  const end = Math.min(y1 + 0.1, ...below);
+  const ws = (p.words || []).filter((w: any[]) => { const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2; return cx > left && cx < right && cy > y1 && cy < end; })
+    .sort((a: any[], b: any[]) => a[1] - b[1] || a[0] - b[0]);
+  const lines: any[][] = [];
+  for (const w of ws) {
+    const l = lines.find(x => Math.abs(x[0][1] - w[1]) < (w[3] - w[1]) * 0.6);
+    if (l) { l.push(w); } else { lines.push([w]); }
+  }
+  const out: string[] = [];
+  let last = y1;
+  for (const l of lines) {
+    const top = Math.min(...l.map(w => w[1])), h = Math.max(...l.map(w => w[3] - w[1]));
+    // the first line close under the photograph (a caption left-aligned under a centred picture too); then only lines
+    // that follow on
+    if (!out.length && top - last > Math.max(h * 2.5, 0.03)) { break; }
+    if (out.length && top - last > h * 0.6) { break; }
+    out.push(l.sort((a, b) => a[0] - b[0]).map(w => w[4]).join(' '));
+    last = Math.max(...l.map(w => w[3]));
+    if (out.length >= 3) { break; }
+  }
+  return out.join(' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+}
+
+/** Each photograph's caption: the photo log's (when it matches the photographs), else the text just under it, else ''. */
+export function photoTexts(p: ReportPage): string[] {
+  const log = captionsByPhoto(p);
+  return p.photos.map((_, i) => (log[i] || textUnder(p, i) || '').trim());
+}
+
+/** What a report says besides its findings: its recommendations, conclusions and notes, each with its page. */
+export interface Remark { page: number | null; kind: 'recommendation' | 'conclusion' | 'note'; text: string; from: 'rules' | 'model'; }
+export const REMARK_KINDS = ['recommendation', 'conclusion', 'note'] as const;
+
+const REMARK_HEAD = /^((?:\d{1,2}(?:\.\d{1,2})*\.?|[A-Z]\.|[IVX]{1,4}\.)\s*)?((?:general\s+)?(?:recommendations?|recommended actions?|conclusions?|summary|remarks|comments|notes|observations?)(?:\s+(?:and|&)\s+(?:recommendations?|conclusions?|remarks|comments|observations?|notes))?)\s*([:.\-–])?\s*(.*)$/i;
+/** A heading on its own line ("6. Recommendations"), or one with its text after a colon ("Remarks: ..."); not a sentence
+ *  that starts with the word ("Comments were received ..."). */
+const remarkHead = (l: string) => { const m = l.length <= 400 ? l.match(REMARK_HEAD) : null; return m && (!m[4] ? l.length <= 80 : /[:\-–]/.test(m[3] || '')) ? m : null; };
+const BULLET = /^\s*(?:[-•*▪●◦–·]|\(?\d{1,2}[.)]|\(?[a-hA-H][.)]|\(?[ivx]{1,4}\))\s+/;
+const ADVISES = /\brecommend|\bshould\b|\bshall\b|\bmust\b|\bto be\b|\brequire|\brepair|\breplace|\bmonitor|\bre-?inspect|\bre-?coat|\bclean|\bconsider/i;
+const kindOfHead = (h: string, item: string): Remark['kind'] => {
+  const r = /recommend/i.test(h), c = /conclu|summary/i.test(h);
+  if (r && !c) { return 'recommendation'; }
+  if (c && !r) { return 'conclusion'; }
+  if (r && c) { return ADVISES.test(item) ? 'recommendation' : 'conclusion'; }
+  return ADVISES.test(item) ? 'recommendation' : 'note';
+};
+
+/**
+ * The report's recommendations, conclusions and notes by rules: under a heading such as "6. Recommendations",
+ * "Conclusions and recommendations", "Remarks" or "General notes:", up to the next section (the next number when the
+ * heading has one, a heading in capitals, a table, a photograph, a signature block), over a page break if need be.
+ * Bulleted or numbered lines are one item each; else the section is one item.
+ */
+export function remarksByRules(r: ReportRead): Remark[] {
+  const out: Remark[] = [];
+  const pages = r.pageItems.map(p => ({ page: p.page, lines: p.text.split('\n').map(l => l.trim()).filter(Boolean) }));
+  const STOP = /^(\[table|\s*(?:photo(?:graph)?|figure|fig\.?|sketch|plate)\s*(?:no\.?|nr\.?|#)?\s*\d)|^(prepared|inspected|checked|reviewed|approved|verified)\s+by\b|^signature|^(appendix|annex|attachment)\b/i;
+  // a table of contents names the sections without being them
+  const contents = (ls: string[]) => ls.some(l => /^(table of )?contents$/i.test(l)) && ls.filter(l => /^\d{1,2}(\.\d{1,2})*\.?\s+\S/.test(l) && !/[.;]$/.test(l)).length >= 3;
+  for (let pi = 0; pi < pages.length; pi++) {
+    const lines = pages[pi].lines;
+    if (contents(lines)) { continue; }
+    for (let li = 0; li < lines.length; li++) {
+      const m = remarkHead(lines[li]);
+      if (!m) { continue; }
+      const head = m[2], num = m[1] ? Number(String(m[1]).match(/^\d+/)?.[0]) : NaN;
+      const endsAt = (l: string) => {
+        if (STOP.test(l) || remarkHead(l)) { return true; }
+        if (Number.isFinite(num)) { const n = l.match(/^(\d{1,2})(?:\.\d{1,2})*\.?\s+[A-Z]/); if (n && Number(n[1]) > num && !/[.;]$/.test(l)) { return true; } }
+        return l.length >= 4 && l.length <= 60 && /[A-Z]{3}/.test(l) && l === l.toUpperCase();
+      };
+      const body: { page: number | null, text: string }[] = m[4] ? [{ page: pages[pi].page, text: m[4] }] : [];
+      let pj = pi, lj = li + 1, ended = false;
+      while (!ended && pj < pages.length && pj <= pi + 2 && body.length < 60) {
+        const ls = pages[pj].lines;
+        for (; lj < ls.length && body.length < 60; lj++) {
+          if (endsAt(ls[lj])) { ended = true; break; }
+          body.push({ page: pages[pj].page, text: ls[lj] });
+        }
+        if (!ended) { pj++; lj = 0; }
+      }
+      // items: one per bullet, else the section as one
+      const items: { page: number | null, text: string }[] = [];
+      const bulleted = body.some(b => BULLET.test(b.text));
+      for (const b of body) {
+        if (!items.length || (bulleted && BULLET.test(b.text))) { items.push({ page: b.page, text: b.text.replace(BULLET, '') }); }
+        else { items[items.length - 1].text += ' ' + b.text; }
+      }
+      for (const it of items) {
+        const t = it.text.replace(/\s+/g, ' ').trim().slice(0, 2000);
+        if (t.length < 3 || /^(n\/?a|nil|none|-)$/i.test(t)) { continue; }
+        if (!out.some(o => o.text === t)) { out.push({ page: it.page, kind: kindOfHead(head, t), text: t, from: 'rules' }); }
+      }
+      if (ended && pj === pi) { li = lj - 1; } else if (pj > pi) { li = lines.length; }
+    }
+  }
+  return out.slice(0, 200);
+}
+
+/** Pages with a line that starts like a recommendations, conclusions or remarks section (not a finding's "Recommended
+ *  action: ..."): the ones the model is asked about when rules found none there. */
+export const speaksOfRemarks = (p: ReportPage) => /^\s*(?:\d{1,2}(?:\.\d{1,2})*\.?\s*)?(?:general\s+)?(?:recommendations|conclusions?|remarks|comments|notes|summary)\b/im.test(p.text);
+
+export function remarksPrompt(pages: ReportPage[]) {
+  return {
+    system: 'You read old industrial inspection reports and answer only with JSON.',
+    user: `${pages.map(p => pageText(p)).join('\n\n')}
+
+List the report's recommendations, conclusions and general notes or remarks on these pages (not the findings themselves,
+not the method, not headers): the page, the kind ("recommendation", "conclusion" or "note") and the text in the report's
+own words.
+
+Answer with one JSON object and nothing else:
+{"remarks": [{"page": 7, "kind": "recommendation", "text": ""}]}
+If there are none, answer {"remarks": []}.`,
+  };
+}
+
+/** The model's remarks, checked: on one of the pages, in its words. */
+export function remarksFrom(said: any, pages: ReportPage[]): Remark[] {
+  const list: any[] = Array.isArray(said?.remarks) ? said.remarks : [];
+  const out: Remark[] = [];
+  for (const x of list.slice(0, 100)) {
+    const pg = pages.find(p => (p.page ?? 1) === Number(x?.page)) || (pages.length === 1 ? pages[0] : null);
+    const t = clip(x?.text, 2000);
+    if (!pg || t.length < 3 || !onPage(t, pageText(pg, 1e6), 0.7)) { continue; }
+    const kind = (REMARK_KINDS as readonly string[]).includes(x?.kind) ? x.kind : 'note';
+    if (!out.some(o => o.text === t)) { out.push({ page: pg.page, kind, text: t, from: 'model' }); }
+  }
+  return out;
+}
+
 /**
  * Findings by rules, for the two shapes most inspection reports have:
  *   a photo log   "Photo No.4 | Side shell plating, port side: corrosion noted": each caption that records a defect, on

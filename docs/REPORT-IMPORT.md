@@ -31,6 +31,18 @@ says the same (never one that has a finding). A class the finding's words don't 
 Tried with Apertus 1.5B on a real 17-page report: under 1 s a page; reworded repeats dropped; a finding taken out
 came back on a hint, on its photograph, with the right class.
 
+The report's words besides its findings (2026-12-10, 1.0.3): each photograph's caption (`photoTexts`: the photo
+log's when it matches, else `textUnder`, the text layer's lines just under the picture, within its column, while the
+next line follows on) is in `pages[].captions`; the report's recommendations, conclusions and notes (`remarksByRules`:
+under a heading such as "6. Conclusions and recommendations" or "Remarks:", a bullet each, up to the next section, over
+a page break; `remarksPrompt` / `remarksFrom` for pages with such a heading the rules found nothing under, checked as on
+the page) are in `remarks`, without a finding's own action or words. The reviewer keeps or leaves each (captions of
+photographs with a finding always kept); `save { texts }` puts them on the image of their photograph (imported even
+without a finding) or page as `importedReport.texts: [{ kind: caption | recommendation | conclusion | note, text }]`,
+which Review shows as **From the report**; the import's `saved.remarks` lists the remarks kept. Next (1.1): marks the
+inspector drew on photographs found and boxed, a caption linked to its mark, notes as grey boxes, a new defect class
+from a caption.
+
 ## Flow
 
 1. `POST /v1/assets/:assetId/report-imports { kind }`, then `PUT /v1/report-imports/:id/file` (PDF or .docx, 60 MB).
@@ -60,7 +72,7 @@ came back on a hint, on its photograph, with the right class.
 5. The person checks it beside the pages (`frontend workspace/report-import.component.ts`, the asset's
    `import-report` route), picks a class and level for each finding, and chooses a new inspection (the app creates it
    with the asset's profile, as the inspection form does) or one the asset has.
-6. `POST /v1/report-imports/:id/save { projectId, readings | findings }`: checked first (readings as `saveReadings`
+6. `POST /v1/report-imports/:id/save { projectId, readings | findings, texts? }`: checked first (readings as `saveReadings`
    with `dryRun`; classes and levels against the inspection's), then work `save-report-import` writes the data set,
    the readings or the annotations (one box per finding: the whole photograph, or the page inside its margins) and
    marks each finding `reviewStatus: unreviewed`, `origin: report-import`, `reportImport: { importId, page, photo, ... }`.

@@ -356,6 +356,15 @@ import { paletteCanvas, paletteGradient, rangeText, statsIn, tempAt, TempMap, Te
                                           <button mat-stroked-button color="warn" class="del" (click)="deleteCurrent()">
                                             <mat-icon>delete_outline</mat-icon> Delete {{ kindWord.toLowerCase() || 'item' }}</button>
                                           }
+                                          @if (current.source.collection === 'images' && record?.importedReport?.texts?.length) {
+                                            <!-- an imported report's words on this photograph or page: its caption, recommendations, conclusions, notes -->
+                                            <div class="from-report" data-part="from-report">
+                                              <label class="lbl"><mat-icon>picture_as_pdf</mat-icon> From the report</label>
+                                              @for (t of record.importedReport.texts; track $index) {
+                                                <p [attr.data-kind]="t.kind"><b>{{ reportTextWord(t.kind) }}</b> {{ t.text }}</p>
+                                              }
+                                            </div>
+                                          }
                                           @if (current.source.collection === 'images' && record) {
                                             <div class="people" data-part="people">
                                               <label><input type="checkbox" [checked]="!!record.showsPeople" (change)="setShowsPeople($any($event.target).checked)"
@@ -477,6 +486,8 @@ import { paletteCanvas, paletteGradient, rangeText, statsIn, tempAt, TempMap, Te
                                 }
                               }`,
     styles: [`
+    .from-report { margin: 8px 0; padding: 6px 8px; border-left: 3px solid var(--dd-line); } .from-report p { margin: 4px 0; font-size: .86rem; }
+    .from-report .lbl { display: inline-flex; align-items: center; gap: 4px; } .from-report mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; } .people label { display: inline-flex; gap: 6px; align-items: center; }
     :host { display: block; height: 100%; }
     .turbine-over { position: fixed; top: 72px; right: 24px; bottom: 24px; width: min(1040px, calc(100vw - 48px)); overflow: auto; z-index: 60;
@@ -1072,6 +1083,8 @@ export class ReviewWorkspaceComponent implements OnInit, AfterViewInit, OnDestro
   }
   get legend(): string { return paletteGradient(this.palette === 'grey' ? 'grey' : 'iron'); }
 
+  /** An imported report's words on an image, by kind (report-imports.ts texts). */
+  reportTextWord(k: string): string { return ({ caption: 'Caption', recommendation: 'Recommendation', conclusion: 'Conclusion', note: 'Note' } as any)[k] || 'Note'; }
   setPalette(p: 'camera' | 'iron' | 'grey'): void { this.palette = p; this.refreshOverlay(); }
 
   refreshOverlay(): void {

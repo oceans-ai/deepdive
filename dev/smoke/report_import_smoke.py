@@ -11,6 +11,8 @@ reports (services/documents/tests/make_report.py) and a made-up vessel:
   - a visual report: its findings found by the language model, the one it made up dropped, each on its own photograph;
     saved only with one of the inspection's classes and levels; saved as findings to review (origin report-import),
     each on its photograph, its words and the report's severity and action in its note;
+  - the report's words besides its findings: each photograph's caption (read from under it), its conclusions,
+    recommendations and remarks (not a finding's own action); kept ones saved on their photograph or page;
   - found items deleted before saving; each finding at its part (an existing one, or a new one made once); the
     inspection marked as from a report; the photographs and the pages in their own data sets;
   - the saved findings marked reviewed; a later visit's finding at the same part suggested as the same defect, linked;
@@ -182,7 +184,7 @@ try:
     FI, _, _ = start("findings", "visual-2019.pdf", file("findings.pdf"))
     d = until_status(FI, ("ready", "failed"))
     sm = (d or {}).get("summary") or {}
-    check(f"read by the model ({d and d.get('status')} {d and d.get('error')}): {sm}", sm.get("findings") == 3 and sm.get("photos") == 3 and sm.get("method") == "model")
+    check(f"read by the model ({d and d.get('status')} {d and d.get('error')}): {sm}", sm.get("findings") == 3 and sm.get("photos") == 4 and sm.get("method") == "model")
     print("Missed items: the text in a box, one added by hand, the model asked again")
     s, full = api("GET", f"/report-imports/{FI}")
     pages = (full.get("result") or {}).get("pages") or []
@@ -207,6 +209,18 @@ try:
     check(f"classes suggested from the asset's profile where one fits: {[f['className'] for f in fs]}",
           [f["className"] for f in fs] == ["Coating breakdown", "Pitting", ""])
     check(f"each on its own photograph, with its page: {[(f['page'], f['photo']) for f in fs]}", [(f["page"], f["photo"]) for f in fs] == [(2, 1), (3, 1), (4, 1)])
+    print("The report's words besides its findings: captions, recommendations, notes")
+    res = full.get("result") or {}
+    caps = [p.get("captions") for p in res.get("pages") or []]
+    check(f"each photograph's caption, read from under it: {caps}",
+          caps == [[f"General view of {make_report.ASSET} from the east"], ["Bottom head, south side"], ["Nozzle N1 from below"], ["Platform handrail at the ladder"]])
+    rm = [(x.get("kind"), x.get("text"), x.get("page")) for x in res.get("remarks") or []]
+    check(f"its conclusions, recommendations and remarks, each with its kind and page: {rm}",
+          rm == [("conclusion", "The vessel is in fair condition for its age.", 4), ("recommendation", "Re-inspect the bottom head coating at the next outage.", 4),
+                 ("note", "access to the top platform was restricted by scaffolding.", 4)] and sm.get("remarks") == 3)
+    check(f"no finding's own recommended action among them", not any("Repaint" in (t or "") or "UT the nozzle" in (t or "") for _, t, _ in rm))
+    texts = [{"page": p["page"], "photo": 1, "kind": "caption", "text": p["captions"][0]} for p in res.get("pages") or []] \
+          + [{"page": x["page"], "kind": x["kind"], "text": x["text"]} for x in res.get("remarks") or []] + [{"page": 2, "kind": "caption", "text": "no photo: dropped"}]
     s, e = api("POST", f"/report-imports/{FI}/save", {"projectId": PF, "findings": fs})
     check(f"not saved without a class and level the inspection has ({s}: {e.get('message')})", s == 400)
     fs[0]["level"], fs[1]["level"] = 2, 3
@@ -216,7 +230,7 @@ try:
     fs[0]["tagId"] = HEAD
     fs[1]["newTag"] = "Nozzle N1"
     fs[2]["newTag"] = "nozzle n1"
-    s, e = api("POST", f"/report-imports/{FI}/save", {"projectId": PF, "findings": fs})
+    s, e = api("POST", f"/report-imports/{FI}/save", {"projectId": PF, "findings": fs, "texts": texts})
     d = until_status(FI, ("saved",), 300)
     check(f"saved ({s} {e.get('message')}): {d and d.get('saved')}", d and d.get("saved", {}).get("findings") == 3)
     got = [{**r[1], "id": r[0]} for r in db.execute("select id, data from records where kind = 'findings' and data->>'projectId' = %s order by data->>'defectClass'", (PF,)).fetchall()]
@@ -230,7 +244,13 @@ try:
     sv = (d or {}).get("saved") or {}
     n_ph = db.execute("select count(*) from records where kind = 'images' and data->>'folderPath' = %s", (sv.get("dataSet"),)).fetchone()[0]
     n_pg = db.execute("select count(*) from records where kind = 'images' and data->>'folderPath' = %s", (sv.get("pagesDataSet"),)).fetchone()[0]
-    check(f"the photographs in Report photos ({n_ph}), the pages in Report pages ({n_pg})", n_ph == 3 and n_pg == 4)
+    check(f"the photographs in Report photos ({n_ph}: the general view too, its caption kept), the pages in Report pages ({n_pg})", n_ph == 4 and n_pg == 4)
+    img_t = lambda key: ((get("images", f"{PF}_ri{FI[:8]}_{key}") or {}).get("importedReport") or {}).get("texts")
+    check(f"captions on their photographs: {img_t('1_1')}, {img_t('3_1')}",
+          img_t("1_1") == [{"kind": "caption", "text": f"General view of {make_report.ASSET} from the east"}] and img_t("3_1") == [{"kind": "caption", "text": "Nozzle N1 from below"}])
+    check(f"the recommendations and notes on their page: {[t['kind'] for t in img_t('4') or []]}",
+          [t["kind"] for t in img_t("4") or []] == ["conclusion", "recommendation", "note"] and not img_t("2"))
+    check(f"the import says what was kept ({sv.get('texts')}, {len(sv.get('remarks') or [])} remarks)", sv.get("texts") == 7 and len(sv.get("remarks") or []) == 3)
     nozzle = [r[0] for r in db.execute("select id from records where kind = 'asset_tags' and data->>'assetId' = %s and lower(data->>'name') = 'nozzle n1'", (VES,)).fetchall()]
     by_cls = {g.get("defectClass"): g for g in got}
     check(f"each at its part: an existing one, a new one made once for two ({nozzle})",

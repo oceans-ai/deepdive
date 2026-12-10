@@ -54,6 +54,13 @@ as other data, and classes' UT, PAUT and PEC are dropped from what they apply to
   whose template has no thickness section says so, with where to add it. **Thickness at each CML** is a ready-made
   section in every industry, not only process. Reports name the asset's class ("General asset", not
   "generic-asset"), and a template's preview shows the revision the report would have instead of "—".
+- **Imported reports keep their captions, recommendations and notes.** Reading an old report kept only its
+  findings or readings: the words under photographs without a finding, and the report's recommendations,
+  conclusions and remarks, were lost. Captions are now read from under each photograph (a numbered photo log is no
+  longer needed), and the report's **Recommendations**, **Conclusions**, **Remarks** and **Notes** sections item by
+  item, each with its page. The import's review lists them to keep or leave out (a recommendation, conclusion or note,
+  its words editable; a caption can become a finding), and those kept stay with their photograph or page in the
+  inspection, shown in Review under **From the report**.
 - **Weld indications' measurements are built in** (#5): indication length, through-wall height, depth below surface and
   amplitude (% FSH), in every pack, asked for by weld indication classes (lack of fusion, porosity, slag …).
 - **Add a reading picks the CML from the tag tree** (#1). It listed only CMLs, and typing the name of another tag (a

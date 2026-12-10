@@ -6,7 +6,7 @@ area: inspections
 screens:
   - /dashboard/assets/:assetId/import-report
 industries: all
-keywords: old report, legacy report, import report, PDF report, Word report, history, UT report, thickness report, findings, migrate, backlog
+keywords: old report, legacy report, import report, PDF report, Word report, history, UT report, thickness report, findings, migrate, backlog, captions, recommendations, conclusions, remarks, notes
 order: 45
 ---
 ## What this screen is for
@@ -24,6 +24,8 @@ Other kinds of report (radiography, drone surveys, ROV and others) can be import
 - **See what nothing was found for:** above the page, how many findings it has and how many of its photographs have none; those photographs are outlined in orange. **Next with nothing found** goes to the next page with a photograph without a finding, or with nothing found at all.
 - {needs: edit} **Add one the reading missed:** **+** on a photograph adds a finding on it, with the report's caption for that photograph as its words. **Add a finding here**, then drag a box on the page, adds one in that box, with the report's text inside the box as its words (a scanned page has no text to take: describe it yourself).
 - {needs: edit} **Ask the model to look again:** type what to look for (optional, e.g. "coating damage on the handrails") › **Look again**. The language model reads this page again; what it finds that isn't in the list yet is added, marked **second look**, after the same checks (its words on the page, recording a defect). Nothing it says is kept otherwise.
+- {needs: edit} **Keep the report's captions:** the words under each photograph are read (a numbered photo log's, or the line just under the picture). A photograph with a finding keeps its caption. **Photo captions without a finding** lists the rest: ticked ones are kept as the photograph's caption, with the photograph, in the inspection; untick the ones you don't want, or **Make a finding** when a caption records a defect.
+- {needs: edit} **Keep its recommendations and notes:** **Recommendations and notes** lists what the report recommends, concludes or notes besides its findings or readings (a section headed Recommendations, Conclusions, Remarks or Notes), each with its page. Choose whether each is a **Recommendation**, **Conclusion** or **Note**, change its words, and untick the ones you don't want. Ticked ones are kept on the report's page in the inspection.
 - {needs: edit} **Delete what you don't want:** the bin on a finding or reading deletes it from what was found; **Delete the … unticked** deletes every one you untick. Unticked ones you keep are simply not saved.
 - {needs: edit} **Say where on the {{asset}} each finding is:** **Part** picks one of its tags (a part the report names is suggested), or type **a new part** and it is added to the {{asset}}'s tags when you save. Placed findings show on **Tags & data map**, in **Compare** and **Assess** at their part, and can be followed to later visits.
 - {needs: edit} **Choose classes and levels (findings):** a class is suggested where one of your profile's classes fits, with the report's own severity words beside it. **Save** waits until every finding you keep has a class and a level.
@@ -37,6 +39,7 @@ Other kinds of report (radiography, drone surveys, ROV and others) can be import
 ## What happens when you save
 - The photographs your findings are on go into a **Report photos** data set of the inspection, and the report's pages into **Report pages**, so each finding has its picture and each reading its page to go back to, without full pages among the photos in Review.
 - The inspection is marked **From a report** (with the report's number) on Activities, Overview, Timeline and Compare; each finding says which page and photograph of which report it came from.
+- The captions and the recommendations and notes you kept stay with their photograph or page: in **Review**, **From the report** shows them beside that photograph or page, and the saved import lists the recommendations and notes under **Kept from the report**.
 - Findings are saved as **to review**, marked as coming from the report, with the report's words, its severity and its recommended action in their note.
 - Readings are checked as an import from a gauge is (a reading that isn't a thickness is refused before anything is saved); each says which page of which report it came from. CMLs the {{asset}} doesn't have yet are added as its tags.
 
@@ -44,6 +47,8 @@ Other kinds of report (radiography, drone surveys, ROV and others) can be import
 - **Tables of readings** are read by rules: a table with a CML (or TML, or location) column and one or more reading columns, continued over pages. Readings in inches are turned into millimetres.
 - **The report's date and number** come from its running header or first page; the asset named in it, the company and a summary come from the language model.
 - **Photo logs** are read by rules: each caption ("Photo No.12 … corrosion noted") that records a defect becomes a finding on that photograph. Captions that record none ("appears to be in good condition") are left out.
+- **Captions without a photo log** are read from where they are: the text just under a photograph, across its column (beside photographs keep their captions apart), up to a gap or the next paragraph.
+- **Recommendations, conclusions and remarks** are read by rules under their heading (for example "6. Conclusions and recommendations" or "Remarks:"), one per bullet or numbered line, up to the next section; with a language model, pages that have such a heading the rules couldn't read are asked about too. A finding's own recommended action is not listed again.
 - **Condition summaries** are read by rules too: a heading such as **Deformation:** followed by what was noted becomes a finding on its page; "None noted" is none.
 - **Other findings** are found by the language model, a few pages at a time, on the pages the rules found nothing on. A finding is kept only when its words are on its page and record a defect, and a reading only when its value is on its page.
 - The asset, company and inspector the model names are kept only when they are written in the report.

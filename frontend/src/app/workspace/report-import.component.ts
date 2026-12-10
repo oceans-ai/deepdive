@@ -99,6 +99,15 @@ const STATUS: Record<string, string> = { 'waiting-file': 'Waiting for its file',
           }
         </app-empty-state>
         @if (reviewedText) { <p class="hint" data-part="ri-reviewed">{{ reviewedText }}</p> }
+        @if (imp.saved?.texts) {
+          <section class="ri__box" data-part="ri-kept">
+            <h3>Kept from the report</h3>
+            <p class="hint">{{ imp.saved.texts }} caption{{ imp.saved.texts === 1 ? '' : 's' }}, recommendation{{ imp.saved.texts === 1 ? '' : 's' }} and notes, on the report's photographs and pages in the {{ org.terms.inspection.singular.toLowerCase() }}: Review shows them with each.</p>
+            @for (x of imp.saved.remarks || []; track $index) {
+              <p class="ri__kept" [attr.data-kept]="x.kind"><b>{{ remarkWord(x.kind) }}</b> <span class="ri__pg">page {{ x.page ?? '—' }}</span> {{ x.text }}</p>
+            }
+          </section>
+        }
         @if (later.length) {
           <section class="ri__box" data-part="ri-later">
             <h3>The same defects at later visits?</h3>
@@ -214,6 +223,44 @@ const STATUS: Record<string, string> = { 'waiting-file': 'Waiting for its file',
                 }
               </section>
             }
+
+            @if (imp.kind === 'findings') {
+              <section class="ri__box" data-part="ri-captions">
+                <h3>Photo captions without a finding ({{ looseCaptions.length }})</h3>
+                <p class="hint">The report's words under its photographs. Ticked ones are kept as the photograph's caption in the {{ org.terms.inspection.singular.toLowerCase() }} (with the photograph); captions of photographs with a finding are always kept.</p>
+                @if (!looseCaptions.length) { <p class="hint">None: every captioned photograph has a finding, or the report has no captions.</p> }
+                @for (c of looseCaptions; track c.page + ':' + c.photo) {
+                  <div class="ri__text" [class.off]="!c.on" [class.sel]="sel === c" (click)="show(c)" [attr.data-caption]="c.page + ':' + c.photo">
+                    <input type="checkbox" [(ngModel)]="c.on" (click)="$event.stopPropagation()" matTooltip="Keep it as the photograph's caption" data-field="keep">
+                    <span class="ri__pg">page {{ c.page ?? '—' }}, photo {{ c.photo }}</span>
+                    <input [(ngModel)]="c.text" class="ri__ttext" (click)="$event.stopPropagation()">
+                    @if (org.canEdit) {
+                      <button mat-stroked-button type="button" (click)="addFromCaption(c); $event.stopPropagation()" data-act="ri-caption-finding"
+                        matTooltip="It records a defect: make it a finding on its photograph">Make a finding</button>
+                    }
+                  </div>
+                }
+              </section>
+            }
+
+            <section class="ri__box" data-part="ri-remarks">
+              <h3>Recommendations and notes ({{ included(remarks) }} of {{ remarks.length }})</h3>
+              <p class="hint">What the report recommends, concludes or notes besides its {{ imp.kind === 'thickness' ? 'readings' : 'findings' }}. Ticked ones are kept on the report's page in the {{ org.terms.inspection.singular.toLowerCase() }} (Review shows them with the page).</p>
+              @if (!remarks.length) { <p class="hint">None found. A section headed Recommendations, Conclusions, Remarks or Notes reads best.</p> }
+              @for (x of remarks; track $index) {
+                <div class="ri__text ri__text--r" [class.off]="!x.on" [class.sel]="sel === x" (click)="show(x)" [attr.data-remark]="$index">
+                  <div class="ri__frow">
+                    <input type="checkbox" [(ngModel)]="x.on" (click)="$event.stopPropagation()" data-field="keep">
+                    <mat-select [(ngModel)]="x.kind" class="ri__sel ri__sel--s" (click)="$event.stopPropagation()" data-map="remark-kind">
+                      @for (k of remarkKinds; track k.key) { <mat-option [value]="k.key">{{ k.label }}</mat-option> }
+                    </mat-select>
+                    <span class="ri__pg">page {{ x.page ?? '—' }}</span>
+                    @if (x.from === 'model') { <span class="ri__chip" [matTooltip]="'Found by ' + (result.model || 'the language model') + ': check it against its page'">model</span> }
+                  </div>
+                  <textarea [(ngModel)]="x.text" rows="2" (click)="$event.stopPropagation()"></textarea>
+                </div>
+              }
+            </section>
 
             <section class="ri__box" data-part="ri-target">
               <h3>Save into</h3>
@@ -362,6 +409,12 @@ const STATUS: Record<string, string> = { 'waiting-file': 'Waiting for its file',
   .ri__sheet { position: relative; border: 1px solid var(--dd-line); background: #fff; } .ri__sheet img { display: block; width: 100%; }
   .ri__photo { position: absolute; border: 2px dashed rgba(107, 79, 187, .5); color: #fff; font-size: .7rem; }
   .ri__photo.on { border: 3px solid var(--mat-sys-primary, #6b4fbb); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .12); }
+  .ri__text { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--dd-line); cursor: pointer; }
+  .ri__text:last-child { border-bottom: 0; } .ri__text.off { opacity: .45; }
+  .ri__text.sel { background: color-mix(in srgb, var(--mat-sys-primary, #6b4fbb) 9%, transparent); }
+  .ri__text--r { display: block; } .ri__text--r textarea { width: 100%; box-sizing: border-box; margin-top: 4px; }
+  .ri__ttext { flex: 1; min-width: 0; }
+  .ri__kept { font-size: .86rem; margin: 4px 0; }
   @media (max-width: 1000px) { .ri__review { grid-template-columns: 1fr; } .ri__right { position: static; } }
   `],
 })
@@ -379,6 +432,10 @@ export class ReportImportComponent implements OnInit, OnDestroy {
   fileUrl: string | null = null;
   readings: any[] = [];
   findings: any[] = [];
+  /** the report's photo captions ({ page, photo, text, on }) and its recommendations, conclusions and notes */
+  captions: any[] = [];
+  remarks: any[] = [];
+  readonly remarkKinds = [{ key: 'recommendation', label: 'Recommendation' }, { key: 'conclusion', label: 'Conclusion' }, { key: 'note', label: 'Note' }];
   sel: any = null;
   pageIdx = 0;
   busy = false;
@@ -481,7 +538,7 @@ export class ReportImportComponent implements OnInit, OnDestroy {
 
   // ------------------------------------------------------------------ what nothing was found for, and adding it
 
-  private ofPage(p: any) { return this.findings.filter(f => f.on && f.page === p.page); }
+  private ofPage(p: any) { return p ? this.findings.filter(f => f.on && f.page === p.page) : []; }
   foundOn(p: any): number { return this.ofPage(p).length; }
   usedPhoto(p: any, n: number): boolean { return this.ofPage(p).some(f => f.photo === n); }
   unusedOn(p: any): number[] { return (p.photos || []).map((_: any, i: number) => i + 1).filter((n: number) => !this.usedPhoto(p, n)); }
@@ -508,6 +565,18 @@ export class ReportImportComponent implements OnInit, OnDestroy {
     this.suggestParts();
     this.sel = item;
     this.cd.markForCheck();
+  }
+
+  remarkWord(k: string): string { return this.remarkKinds.find(x => x.key === k)?.label || 'Note'; }
+
+  /** Captions of photographs no (ticked) finding is on: the reviewer keeps or leaves each, or makes it a finding. */
+  get looseCaptions(): any[] {
+    const pages = new Map((this.result?.pages || []).map((p: any) => [p.page, p]));
+    return this.captions.filter(c => !this.usedPhoto(pages.get(c.page), c.photo));
+  }
+  addFromCaption(c: any): void {
+    const p = (this.result?.pages || []).find((x: any) => x.page === c.page);
+    if (p) { p.captions[c.photo - 1] = c.text; this.addFromPhoto(p, c.photo); }
   }
 
   /** A finding on a photograph that has none: its caption as its words, a class where one fits. */
@@ -653,6 +722,9 @@ export class ReportImportComponent implements OnInit, OnDestroy {
     if (!r) { return; }
     this.readings = (r.readings || []).map((x: any) => ({ ...x, on: true, text: (x.readings || []).join(', ') }));
     this.findings = (r.findings || []).map((x: any) => ({ ...x, on: true, className: x.className || null, level: x.level ?? null, tagId: null, newTag: '' }));
+    this.captions = (r.pages || []).flatMap((p: any) => (p.captions || []).map((t: string, i: number) => ({ page: p.page, photo: i + 1, text: t || '', on: true })))
+      .filter((c: any) => c.text.trim());
+    this.remarks = (r.remarks || []).map((x: any) => ({ ...x, on: true }));
     this.suggestParts();
     const d = r.details || {};
     this.newDate = d.date || this.newDate || '';
@@ -713,6 +785,13 @@ export class ReportImportComponent implements OnInit, OnDestroy {
       } else {
         body.findings = this.findings.filter(f => f.on);
       }
+      // the report's words kept besides: every caption of a photograph with a finding, the ticked others, the ticked remarks
+      const pages = new Map((this.result?.pages || []).map((p: any) => [p.page, p]));
+      body.texts = [
+        ...(this.imp.kind === 'findings' ? this.captions.filter(c => c.text.trim() && (c.on || this.usedPhoto(pages.get(c.page), c.photo)))
+                                                       .map(c => ({ page: c.page, photo: c.photo, kind: 'caption', text: c.text.trim() })) : []),
+        ...this.remarks.filter(x => x.on && String(x.text || '').trim()).map(x => ({ page: x.page, kind: x.kind, text: String(x.text).trim() })),
+      ];
       await this.api.save(this.imp.id, body);
       this.load(this.imp.id);
     } catch (e: any) {

@@ -2,7 +2,9 @@
 
   ut-report.pdf / ut-report.docx    a thickness survey: the vessel and date in the running header, a company logo on
                                     every page, a readings table across two pages
-  findings-report.pdf               a visual inspection: three findings, each with a photograph, severity and action
+  findings-report.pdf               a visual inspection: three findings, each with a photograph (its caption under it),
+                                    severity and action; a general view on the first page; its conclusions and
+                                    recommendations, and a remark
 
     python make_report.py <out dir>
 """
@@ -20,6 +22,9 @@ READINGS = [('CML-01', 'Shell, north, 1.0 m', '12.0', '11.4'), ('CML-02', 'Shell
 FINDINGS = [('F-1', 'Coating breakdown with surface rust on the bottom head, about 300 x 200 mm', 'Medium', 'Repaint within 12 months', (150, 90, 60)),
             ('F-2', 'Pitting at nozzle N1 weld, deepest pit 1.2 mm', 'High', 'UT the nozzle and assess within 3 months', (110, 70, 50)),
             ('F-3', 'Missing bolt on the platform handrail clamp', 'Low', 'Replace at next maintenance', (90, 100, 110))]
+
+CAPTIONS = {'F-1': 'Bottom head, south side', 'F-2': 'Nozzle N1 from below', 'F-3': 'Platform handrail at the ladder'}
+CONCLUSIONS = ['The vessel is in fair condition for its age.', 'Re-inspect the bottom head coating at the next outage.']
 
 
 def logo():
@@ -110,14 +115,21 @@ def make_findings_pdf(path):
         c.drawString(110, A4[1] - 50, f'Northwind Engineering · Visual inspection · {ASSET} · {DATE}')
         c.drawRightString(A4[0] - 40, 30, f'Page {doc.page}')
         c.restoreState()
+    # a general view on the first page, its caption under it (no finding: kept as the photograph's caption if wanted)
     story = [Paragraph('Visual inspection report', st['Title']),
-             Paragraph(f'Asset: {ASSET} (tag {TAG}). External visual inspection from the ground and the platforms.', st['Normal'])]
+             Paragraph(f'Asset: {ASSET} (tag {TAG}). External visual inspection from the ground and the platforms.', st['Normal']), Spacer(1, 8),
+             Image(_png(photo((120, 120, 130), 'general view')), width=240, height=160), Paragraph(f'General view of {ASSET} from the east', st['Normal'])]
     for no, text, sev, action, colour in FINDINGS:
+        # each photograph with a plain caption under it (no "Photo No." log)
         story += [PageBreak(), Paragraph(f'Finding {no}', st['Heading2']), Paragraph(text, st['Normal']),
                   Paragraph(f'Severity: {sev}. Recommended action: {action}.', st['Normal']), Spacer(1, 8),
-                  Image(_png(photo(colour, f'{no} photo')), width=240, height=160)]
+                  Image(_png(photo(colour, f'{no} photo')), width=240, height=160), Paragraph(CAPTIONS[no], st['Normal'])]
         if no == 'F-3':      # a defect the report mentions only in passing: found when the reviewer asks for it
             story += [Spacer(1, 8), Paragraph('Note: paint flaking on the stair stringer next to the platform.', st['Normal'])]
+    # what the report says besides its findings: its conclusions and recommendations, and a remark
+    story += [Spacer(1, 14), Paragraph('5. Conclusions and recommendations', st['Heading2'])]
+    story += [Paragraph(f'- {t}', st['Normal']) for t in CONCLUSIONS]
+    story += [Paragraph('6. Limitations', st['Heading2']), Paragraph('Remarks: access to the top platform was restricted by scaffolding.', st['Normal'])]
     SimpleDocTemplate(path, pagesize=A4, topMargin=80, bottomMargin=60).build(story, onFirstPage=furniture, onLaterPages=furniture)
 
 

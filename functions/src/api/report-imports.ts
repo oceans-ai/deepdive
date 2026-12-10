@@ -15,7 +15,10 @@
  *   PUT    /v1/report-imports/:id/file?name=   (PDF/.docx)  its file; then it is read (work import-report)
  *   GET    /v1/report-imports/:id                           the import; when read, what was found and links to its pages
  *   POST   /v1/report-imports/:id/read                      read again (after a failure, or with a language model now)
- *   POST   /v1/report-imports/:id/save  { projectId, readings | findings }   into that inspection (work save-report-import)
+ *   POST   /v1/report-imports/:id/save  { projectId, readings | findings, texts? }   into that inspection (work save-report-import);
+ *                                                     texts: the report's words kept besides (photo captions; its
+ *                                                     recommendations, conclusions and notes), on the photograph or page
+ *                                                     they're on (the image's importedReport.texts; Review shows them)
  *   POST   /v1/report-imports/:id/region { page, box }       the text inside a box drawn on a page
  *   POST   /v1/report-imports/:id/add-item { page, photo? | box?, title, description, className?, level? }   one added by hand
  *   POST   /v1/report-imports/:id/look-again { pages, hint? } the language model asked again about those pages
@@ -178,11 +181,27 @@ export async function readImport(store: Store, uid: string, input: any, ctx?: Wo
         notes.push('Findings from the report\'s photo captions and condition headings only: no language model is set up to read the rest');
       }
     }
-    const result = { version: 1, kind: d.kind, details, readings, findings, notes, method, model: lm ? `${lm.name} (${lm.model})` : null,
-                     pages: read.pageItems.map(p => ({ page: p.page, image: p.image || null, photos: p.photos, captions: ri.captionsByPhoto(p), hasText: !!(p.words || []).length })) };
+    // what the report says besides: its recommendations, conclusions and notes (rules; the model for pages that speak
+    // of them where rules found none), kept for the reviewer to keep or leave out
+    await step('Looking for its recommendations and notes', 96);
+    // (not a finding's own recommended action or words again)
+    const ofFinding = (t: string) => findings.some(f => (f.action && ri.sameFinding(f.action, t, 0.8)) || ri.sameFinding(f.description, t, 0.8));
+    const remarks = ri.remarksByRules(read).filter(x => !ofFinding(x.text));
+    if (lm) {
+      const had = new Set(remarks.map(x => x.page));
+      const more = ri.chunks({ ...read, pageItems: read.pageItems.filter(p => ri.speaksOfRemarks(p) && !had.has(p.page)) }, room.chars).slice(0, 3);
+      for (const g of more) {
+        try {
+          for (const x of ri.remarksFrom(jsonIn(await ask(ri.remarksPrompt(g), room.answer)), g)) { if (!ofFinding(x.text) && !remarks.some(o => ri.sameFinding(o.text, x.text, 0.8))) { remarks.push(x); } }
+        } catch { notes.push(`Recommendations on pages ${g[0].page ?? 1}–${g[g.length - 1].page ?? 1}: ${lm.name} couldn't be asked`); }
+      }
+      remarks.sort((x, y) => (x.page ?? 0) - (y.page ?? 0));
+    }
+    const result = { version: 1, kind: d.kind, details, readings, findings, remarks, notes, method, model: lm ? `${lm.name} (${lm.model})` : null,
+                     pages: read.pageItems.map(p => ({ page: p.page, image: p.image || null, photos: p.photos, captions: ri.photoTexts(p), hasText: !!(p.words || []).length })) };
     const resultPath = `${folderOf(d)}result.json`;
     await writeFile(resultPath, JSON.stringify(result));
-    const summary = { pages: read.pages, readings: readings.length, findings: findings.length, photos: read.pageItems.reduce((n, p) => n + p.photos.length, 0),
+    const summary = { pages: read.pages, readings: readings.length, findings: findings.length, remarks: remarks.length, photos: read.pageItems.reduce((n, p) => n + p.photos.length, 0),
                       method, model: result.model, notes: notes.slice(0, 10) };
     await store.records.update(K, id, () => ({ status: 'ready', step: null, error: null, readPath: out, resultPath, summary, details }));
     return summary;
@@ -249,10 +268,21 @@ export async function queueSave(store: Store, uid: string, id: string, b: any) {
     const bad = items.findIndex(f => f.tagId && !tagIds.has(f.tagId));
     if (bad >= 0) { throw fail(400, `Finding ${bad + 1}: no such part of this asset`); }
   }
+  const texts = textsOf(b?.texts, d.kind);
   const q = await enqueue(store, { type: 'save-report-import', uid, orgId: d.orgId, assetId: d.assetId, projectId: project.id, subject: `${K}/${id}`,
-                                   key: `save-report-import:${id}`, title: `Saving ${d.file?.fileName || 'a report'}`, input: { importId: id, projectId: project.id, items } });
+                                   key: `save-report-import:${id}`, title: `Saving ${d.file?.fileName || 'a report'}`, input: { importId: id, projectId: project.id, items, texts } });
   if (!q.existing) { await store.records.update(K, id, () => ({ status: 'saving', step: 'Waiting to start', error: null, taskId: q.taskId })); }
   return { ...q, import: view((await store.records.get(K, id))!) };
+}
+
+export const TEXT_KINDS = ['caption', ...ri.REMARK_KINDS] as const;
+/** The report's words the reviewer keeps besides its findings or readings: photo captions and its recommendations,
+ *  conclusions and notes, each on its page (a caption on its photograph). Captions with the findings kind only. */
+function textsOf(v: any, kind: string): { page: number | null, photo: number | null, kind: string, text: string }[] {
+  return (Array.isArray(v) ? v : []).slice(0, 3000).map((t: any) => ({
+    page: Number.isInteger(t?.page) ? t.page : null, photo: kind === 'findings' && Number.isInteger(t?.photo) && t.photo >= 1 ? t.photo : null,
+    kind: (TEXT_KINDS as readonly string[]).includes(t?.kind) ? t.kind : 'note', text: text(t?.text, 2000) }))
+    .filter(t => t.text && (t.kind !== 'caption' || t.photo));
 }
 
 async function until<T>(f: () => Promise<T | null | undefined>, ms: number): Promise<T | null> {
@@ -272,6 +302,7 @@ export async function saveImport(store: Store, uid: string, input: any, ctx?: Wo
   const d = await importFor(store, uid, id, true);
   const project = await projectFor(store, projectId, uid, true);
   const items: any[] = Array.isArray(input?.items) ? input.items : [];
+  const texts: any[] = Array.isArray(input?.texts) ? input.texts : [];
   const step = (t: string, pct: number) => Promise.all([ctx?.progress(t, pct), store.records.update(K, id, () => ({ status: 'saving', step: t }))]);
   try {
     const result = JSON.parse((await readFile(d.resultPath)).toString('utf8'));
@@ -293,7 +324,9 @@ export async function saveImport(store: Store, uid: string, input: any, ctx?: Wo
     // the pages, and the photographs the findings are on, as the data set's images
     const imageOf = new Map<string, string>();
     const pages: any[] = result.pages || [];
-    const wanted = new Set(items.filter(f => f.photo).map(f => `${f.page}:${f.photo}`));
+    // (and those whose captions are kept: the report's words stay with the photograph they're under)
+    const wanted = new Set([...items.filter(f => f.photo), ...texts.filter(t => t.photo)].map(f => `${f.page}:${f.photo}`));
+    const textsAt = (key: string) => texts.filter(t => (t.photo ? `${t.page}:${t.photo}` : `${t.page}`) === key).map(t => ({ kind: t.kind, text: t.text }));
     let n = 0;
     for (const p of pages) {
       const files: { key: string, file: string, name: string }[] = [];
@@ -305,7 +338,8 @@ export async function saveImport(store: Store, uid: string, input: any, ctx?: Wo
           const data = await readFile(base + f.file);
           await writeFile(path, data, 'image/jpeg');
           await store.records.create('images', imgId, { projectId, assetId: d.assetId, folderPath: f.key.includes(':') ? set : pagesSet, deleted: false, domain: project.domain || d.orgId,
-            fileName: `${f.name} of ${d.file?.fileName || 'the report'}.jpg`, importedReport: { importId: id, page: p.page, photo: f.key.includes(':') ? Number(f.key.split(':')[1]) : null },
+            fileName: `${f.name} of ${d.file?.fileName || 'the report'}.jpg`, importedReport: { importId: id, page: p.page, photo: f.key.includes(':') ? Number(f.key.split(':')[1]) : null,
+                                                                                                   ...(textsAt(f.key).length ? { texts: textsAt(f.key) } : {}) },
             ...(result.details?.date ? { metaData: { DateTimeOriginal: `${result.details.date.replace(/-/g, ':')} 12:00:00` } } : {}),
             uploadStartedAt: new Date(), upload: { state: 'stored', path, contentType: 'image/jpeg', size: data.length, by: uid, at: store.now(), storedAt: store.now() } });
         }
@@ -359,7 +393,8 @@ export async function saveImport(store: Store, uid: string, input: any, ctx?: Wo
       }
     }
     await store.records.update(K, id, () => ({ status: 'saved', step: null, error: null,
-      saved: { projectId, dataSet: set, pagesDataSet: pagesSet, partsAdded: made.size, at: store.now(), by: uid, byName: nameOf(user), [d.kind === 'thickness' ? 'readings' : 'findings']: saved } }));
+      saved: { projectId, dataSet: set, pagesDataSet: pagesSet, partsAdded: made.size, texts: texts.length,
+              remarks: texts.filter(t => t.kind !== 'caption').slice(0, 300), at: store.now(), by: uid, byName: nameOf(user), [d.kind === 'thickness' ? 'readings' : 'findings']: saved } }));
     return { saved, dataSet: set };
   } catch (e: any) {
     await store.records.update(K, id, () => ({ status: 'ready', step: null, error: `Saving stopped: ${text(e?.message, 260)}` }));
@@ -435,7 +470,7 @@ export async function lookAgain(store: Store, uid: string, id: string, b: any) {
       if (f.photo && taken(f.photo)) { f.photo = null; }
       // else on a free photograph whose caption says the same
       if (!f.photo) {
-        const caps = ri.captionsByPhoto(g.find(p => p.page === f.page)!);
+        const caps = ri.photoTexts(g.find(p => p.page === f.page)!);
         const n = caps.findIndex((c, i) => c && !taken(i + 1) && ri.sameFinding(c, `${f.title} ${f.description}`));
         if (n >= 0) { f.photo = n + 1; }
       }

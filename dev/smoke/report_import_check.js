@@ -115,6 +115,39 @@ check(`pages grouped to fit (${ch.map(c => c.length)}), none left out`, ch.lengt
 check('a page with photographs says how many', ri.pageText(fp[0]).startsWith('=== Page 2 (photographs on this page: 1) ==='));
 check('tables written into the page where they sit', ri.pageText(t1.pageItems[0]).includes('TML | Description'));
 
+console.log('The report\'s words besides its findings: captions, recommendations, notes');
+const h = 0.012, L = (x, y, t) => t.split(' ').map((w, i) => [x + i * 0.06, y, x + i * 0.06 + 0.05, y + h, w]);
+const cp = { page: 1, text: '', tables: [], photos: [{ file: 'a', box: [0.3, 0.2, 0.7, 0.4] }],
+  words: [...L(0.07, 0.405, 'General view of the vessel'), ...L(0.07, 0.42, 'from the east'), ...L(0.07, 0.445, 'Note: paint flaking')] };
+check(`a caption under a centred photograph, its second line too, not the paragraph after: ${ri.photoTexts(cp)}`, ri.photoTexts(cp)[0] === 'General view of the vessel from the east');
+const sb = { page: 2, text: '', tables: [], photos: [{ file: 'a', box: [0.1, 0.2, 0.45, 0.4] }, { file: 'b', box: [0.55, 0.2, 0.9, 0.4] }],
+  words: [...L(0.12, 0.405, 'Left one'), ...L(0.57, 0.405, 'Right one')] };
+check(`side-by-side captions kept apart: ${JSON.stringify(ri.photoTexts(sb))}`, JSON.stringify(ri.photoTexts(sb)) === '["Left one","Right one"]');
+const far = { ...cp, words: L(0.07, 0.6, 'Page footer text') };
+check('text far under a photograph is not its caption', ri.photoTexts(far)[0] === '');
+const logged = P(3, 'Photo No.4 Shell plating: corrosion noted', [], 1);
+check(`a photo log's caption first: ${ri.photoTexts(logged)}`, ri.photoTexts(logged)[0] === 'Shell plating: corrosion noted');
+const rr = ri.remarksByRules(R([
+  P(1, 'Inspection report\nContents\n1. Introduction\n5. Findings\n6. Recommendations'),
+  P(1.5, '1. Introduction\nComments were received from the client on the scope.'),
+  P(2, '5. Findings\nCorrosion on the shell.\n6. Conclusions and Recommendations\n- The shell is in fair condition overall.\n- Repair the coating on the north\nside within 6 months.\n7. Appendix A'),
+  P(3, 'Remarks: access to the roof was restricted.\nGENERAL NOTES\nAll readings in mm.\nPrepared by J. Doe'),
+  P(4, '8. Summary\nThe tank may stay in service\nuntil the next inspection.'),
+]));
+check(`recommendations, conclusions and notes by their headings, a bullet each, wrapped lines joined: ${JSON.stringify(rr.map(x => [x.page, x.kind, x.text]))}`,
+  JSON.stringify(rr.map(x => [x.page, x.kind, x.text])) === JSON.stringify([
+    [2, 'conclusion', 'The shell is in fair condition overall.'], [2, 'recommendation', 'Repair the coating on the north side within 6 months.'],
+    [3, 'note', 'access to the roof was restricted.'], [3, 'note', 'All readings in mm.'], [4, 'conclusion', 'The tank may stay in service until the next inspection.']]));
+check('"Comments were received ..." is not a heading; a contents line has nothing under it', !rr.some(x => /client|Findings/.test(x.text)));
+const over = ri.remarksByRules(R([P(1, 'Recommendations\n1. Replace the gasket.'), P(2, '2. Monitor the nozzle.\nAPPENDIX')]));
+check(`a section continued over a page break: ${JSON.stringify(over.map(x => [x.page, x.text]))}`,
+  JSON.stringify(over.map(x => [x.page, x.text])) === JSON.stringify([[1, 'Replace the gasket.'], [2, 'Monitor the nozzle.']]));
+check('pages with such a heading are the ones asked about', ri.speaksOfRemarks(P(1, 'x\n5. Conclusions\ny')) && !ri.speaksOfRemarks(P(1, 'Severity: High. Recommended action: repair.')));
+const rm = ri.remarksFrom({ remarks: [{ page: 1, kind: 'recommendation', text: 'Replace the gasket.' }, { page: 1, kind: 'odd', text: 'Remove the vessel from service now.' },
+                                      { page: 1, kind: 'weird', text: 'Monitor the nozzle.' }] }, [P(1, 'Recommendations\nReplace the gasket.\nMonitor the nozzle.')]);
+check(`the model's remarks kept only when on the page, an unknown kind a note: ${JSON.stringify(rm.map(x => [x.kind, x.text]))}`,
+  JSON.stringify(rm.map(x => [x.kind, x.text])) === JSON.stringify([['recommendation', 'Replace the gasket.'], ['note', 'Monitor the nozzle.']]));
+
 console.log(`\n${ok}/${all} checks passed`);
 console.log(ok === all ? 'RESULT: PASS' : 'RESULT: FAIL');
 process.exit(ok === all ? 0 : 1);

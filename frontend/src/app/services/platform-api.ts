@@ -1257,7 +1257,7 @@ export class ReportImportsApi {
   upload(id: string, file: Blob, name: string): Promise<any> { return this.api.callRaw('PUT', `/report-imports/${seg(id)}/file?name=${encodeURIComponent(name)}`, file); }
   get(id: string): Promise<{ import: any, result: any | null, fileUrl: string | null }> { return this.api.call('GET', `/report-imports/${seg(id)}`); }
   read(id: string): Promise<any> { return this.api.call('POST', `/report-imports/${seg(id)}/read`); }
-  save(id: string, b: { projectId: string, readings?: any[], findings?: any[] }): Promise<any> { return this.api.call('POST', `/report-imports/${seg(id)}/save`, b); }
+  save(id: string, b: { projectId: string, readings?: any[], findings?: any[], texts?: { page: number | null, photo?: number | null, kind: string, text: string }[] }): Promise<any> { return this.api.call('POST', `/report-imports/${seg(id)}/save`, b); }
   remove(id: string): Promise<any> { return this.api.call('DELETE', `/report-imports/${seg(id)}`); }
   /** Found items taken out before saving (their places in the list). */
   removeItems(id: string, b: { findings?: number[], readings?: number[] }): Promise<{ findings: number, readings: number }> {
