@@ -75,6 +75,11 @@ type Role = 'cml' | 'component' | 'nominal' | 'tmin' | 'reading' | null;
 export function roleOf(h: string): Role {
   const t = String(h || '').toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t) { return null; }
+  // a heading wrapped mid-word in a narrow column ("Readin g 1"): read again without its spaces
+  const r = roleOfText(t);
+  return r || (t.includes(' ') ? roleOfText(t.replace(/ /g, '')) : null);
+}
+function roleOfText(t: string): Role {
   if (/t ?min\b|t-min|minimum (allowed|required|acceptable)|retire|required thickness|\btr\b|t ?req/.test(t)) { return 'tmin'; }
   if (/nominal|original|design|t ?nom|as[- ]built|new thickness/.test(t)) { return 'nominal'; }
   if (/measured|reading|actual|t ?meas|t ?act|recorded|min(imum)? (measured|reading)|thickness|wall|^\d{1,2} ?(o'?clock|h)$|^(n|e|s|w|top|bottom|left|right|a|b|c|d)$|^(pos(ition)?|point|reading) ?\d$|^\d{1,3}°$/.test(t)) { return 'reading'; }
@@ -249,7 +254,7 @@ const REMARK_HEAD = /^((?:\d{1,2}(?:\.\d{1,2})*\.?|[A-Z]\.|[IVX]{1,4}\.)\s*)?((?
  *  that starts with the word ("Comments were received ..."). */
 const remarkHead = (l: string) => { const m = l.length <= 400 ? l.match(REMARK_HEAD) : null; return m && (!m[4] ? l.length <= 80 : /[:\-–]/.test(m[3] || '')) ? m : null; };
 const BULLET = /^\s*(?:[-•*▪●◦–·]|\(?\d{1,2}[.)]|\(?[a-hA-H][.)]|\(?[ivx]{1,4}\))\s+/;
-const ADVISES = /\brecommend|\bshould\b|\bshall\b|\bmust\b|\bto be\b|\brequire|\brepair|\breplace|\bmonitor|\bre-?inspect|\bre-?coat|\bclean|\bconsider|\b(?:measure|check|inspect|verify|tighten|paint|schedule|carry out|perform|undertake|install|remove|assess)\b/i;
+const ADVISES = /\brecommend|\bshould\b|\bshall\b|\bmust\b|\bto be\b|\brequire|\brepair|\breplace|\bmonitor|\bre-?inspect|\bre-?coat|\bclean|\bconsider|\b(?:measure|check|inspect|verify|tighten|paint|schedule|carry out|perform|undertake|install|remove|assess|repeat|add|continue|extend|reduce|increase|keep|review|update|investigate|survey)\b/i;
 const kindOfHead = (h: string, item: string): Remark['kind'] => {
   const r = /recommend/i.test(h), c = /conclu|summary/i.test(h);
   if (r && !c) { return 'recommendation'; }
