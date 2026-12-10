@@ -60,7 +60,8 @@ as other data, and classes' UT, PAUT and PEC are dropped from what they apply to
   longer needed), and the report's **Recommendations**, **Conclusions**, **Remarks** and **Notes** sections item by
   item, each with its page. The import's review lists them to keep or leave out (a recommendation, conclusion or note,
   its words editable; a caption can become a finding), and those kept stay with their photograph or page in the
-  inspection, shown in Review under **From the report**.
+  inspection, shown in Review under **From the report**. A photo log caption that wraps onto a second line is read whole (its finding's words
+  were cut at the line's end).
 - **Weld indications' measurements are built in** (#5): indication length, through-wall height, depth below surface and
   amplitude (% FSH), in every pack, asked for by weld indication classes (lack of fusion, porosity, slag …).
 - **Add a reading picks the CML from the tag tree** (#1). It listed only CMLs, and typing the name of another tag (a

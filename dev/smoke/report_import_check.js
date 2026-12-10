@@ -148,6 +148,12 @@ const rm = ri.remarksFrom({ remarks: [{ page: 1, kind: 'recommendation', text: '
 check(`the model's remarks kept only when on the page, an unknown kind a note: ${JSON.stringify(rm.map(x => [x.kind, x.text]))}`,
   JSON.stringify(rm.map(x => [x.kind, x.text])) === JSON.stringify([['recommendation', 'Replace the gasket.'], ['note', 'Monitor the nozzle.']]));
 
+const wrapped = P(5, 'Photo 3: Pitting corrosion on the top flange, deepest pit\nabout 1.5 mm.\nPhoto 4: Drain line, in good\ncondition.\n3. Condition summary', [], 2);
+check(`a photo log caption wrapped over lines read whole: ${JSON.stringify(ri.photoTexts(wrapped))}`,
+  JSON.stringify(ri.photoTexts(wrapped)) === JSON.stringify(['Pitting corrosion on the top flange, deepest pit about 1.5 mm.', 'Drain line, in good condition.']));
+const mixed = ri.remarksByRules(R([P(1, 'Conclusions and recommendations\n- The rack is fit for use.\n- Measure the flange by UT at the next inspection.')]));
+check(`under a mixed heading, what asks for something is a recommendation: ${JSON.stringify(mixed.map(x => x.kind))}`, JSON.stringify(mixed.map(x => x.kind)) === '["conclusion","recommendation"]');
+
 console.log(`\n${ok}/${all} checks passed`);
 console.log(ok === all ? 'RESULT: PASS' : 'RESULT: FAIL');
 process.exit(ok === all ? 0 : 1);

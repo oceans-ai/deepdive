@@ -163,9 +163,17 @@ export function photoCaptions(p: ReportPage): { n: number, text: string }[] {
       });
     }
   }
-  for (const line of p.text.split('\n')) {
-    const m = line.trim().match(PHOTO);
-    if (m && m[2] && !caps.some(c => c.n === Number(m[1]))) { caps.push({ n: Number(m[1]), text: m[2].trim() }); }
+  // a caption in the text, with the lines it wraps onto (until its sentence ends, the next caption, a heading or a table)
+  const lines = p.text.split('\n').map(l => l.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(PHOTO);
+    if (!m || !m[2] || caps.some(c => c.n === Number(m[1]))) { continue; }
+    let text = m[2].trim();
+    for (let j = i + 1; j < lines.length && lines[j] && !/[.!?:]$/.test(text) && text.length < 400; j++) {
+      if (PHOTO.test(lines[j]) || /^\[table/.test(lines[j]) || /^\d{1,2}(\.\d{1,2})*\.?\s+[A-Z]/.test(lines[j]) || /^[A-Z][A-Za-z /&()-]{2,40}:/.test(lines[j])) { break; }
+      text += ' ' + lines[j];
+    }
+    caps.push({ n: Number(m[1]), text });
   }
   return caps;
 }
@@ -241,7 +249,7 @@ const REMARK_HEAD = /^((?:\d{1,2}(?:\.\d{1,2})*\.?|[A-Z]\.|[IVX]{1,4}\.)\s*)?((?
  *  that starts with the word ("Comments were received ..."). */
 const remarkHead = (l: string) => { const m = l.length <= 400 ? l.match(REMARK_HEAD) : null; return m && (!m[4] ? l.length <= 80 : /[:\-–]/.test(m[3] || '')) ? m : null; };
 const BULLET = /^\s*(?:[-•*▪●◦–·]|\(?\d{1,2}[.)]|\(?[a-hA-H][.)]|\(?[ivx]{1,4}\))\s+/;
-const ADVISES = /\brecommend|\bshould\b|\bshall\b|\bmust\b|\bto be\b|\brequire|\brepair|\breplace|\bmonitor|\bre-?inspect|\bre-?coat|\bclean|\bconsider/i;
+const ADVISES = /\brecommend|\bshould\b|\bshall\b|\bmust\b|\bto be\b|\brequire|\brepair|\breplace|\bmonitor|\bre-?inspect|\bre-?coat|\bclean|\bconsider|\b(?:measure|check|inspect|verify|tighten|paint|schedule|carry out|perform|undertake|install|remove|assess)\b/i;
 const kindOfHead = (h: string, item: string): Remark['kind'] => {
   const r = /recommend/i.test(h), c = /conclu|summary/i.test(h);
   if (r && !c) { return 'recommendation'; }
