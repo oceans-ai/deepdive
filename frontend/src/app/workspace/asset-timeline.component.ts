@@ -267,7 +267,7 @@ export class AssetTimelineComponent implements OnInit, OnDestroy {
   private reports: any[] = [];
   assetId: string;
   /** The kinds of data shown (shared/data-layers.component.ts). */
-  readonly layerDefs = [{ key: 'ut', label: 'UT' }];
+  readonly layerDefs = [{ key: 'ut', label: 'Thickness' }];
   layersOn = new Set<string>(['ut']);
   /** The asset's UT (functions/src/api/thickness.ts): the lifeline's UT lane. */
   ut: any = null;

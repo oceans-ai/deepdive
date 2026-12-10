@@ -2,7 +2,7 @@
  * Inspection methods (frontend/src/app/models/methods.ts describes them): which methods a defect class applies to,
  * and the method a finding was marked with.
  */
-export const METHOD_KEYS = ['visual', 'thermal', 'xray'];
+export const METHOD_KEYS = ['visual', 'thermal', 'xray', 'ut', 'paut', 'pec'];   // ultrasonic and eddy current since 1.0.3
 
 /** A class without methods set: temperature words mean thermal, otherwise visual. */
 export function guessMethods(name: string): string[] {

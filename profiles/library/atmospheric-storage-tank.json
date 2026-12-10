@@ -208,7 +208,9 @@
       ],
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 653; EEMUA 159: tank bottoms"
     },
@@ -221,7 +223,9 @@
       ],
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 653; EEMUA 159: shell evaluation"
     },
@@ -322,7 +326,9 @@
         "nozzles"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 653; API 650 (welding)"
     },
@@ -494,9 +500,12 @@
       "title": "Thickness survey",
       "summary": "Ultrasonic thickness readings at the tank's condition monitoring locations (shell courses, annular and bottom plates); a UT campaign of its own.",
       "methods": [
-        "visual"
+        "ut",
+        "paut",
+        "pec"
       ],
       "data": [
+        "paut",
         "rgb"
       ]
     }

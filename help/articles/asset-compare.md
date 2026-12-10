@@ -13,7 +13,7 @@ order: 60
 **Compare** shows the {{asset}} at two dates and what changed between them: by tag, by measurement, and (on a solar block) on the plant. It answers "what is different since last time?".
 
 ## How each side is chosen
-For each kind of data (visual, thermal, X-ray …), each side uses the **latest inspection of that kind on or before its date**. **Data compared** lists them; pick another inspection for any side and it is marked **chosen**.
+For each kind of data (visual, thermal, X-ray, PAUT …), each side uses the **latest inspection of that kind on or before its date**. **Data compared** lists them; pick another inspection for any side and it is marked **chosen**.
 
 A kind whose latest inspection is the same on both dates was **Not re-inspected in between**: what it showed is reported as not re-inspected, never as "no change".
 

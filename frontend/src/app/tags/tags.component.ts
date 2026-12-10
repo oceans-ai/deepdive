@@ -9,7 +9,7 @@ import { UiService } from '../services/ui.service';
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { AssetProfile, policyOf, ProfileProposal, versionLabel } from '../models/profile';
-import { classMethods, Method, methodOf } from '../models/methods';
+import { classMethods, Method, methodOf, methodsOf as inspectionMethodsOf, methodsText } from '../models/methods';
 @Component({
     selector: 'app-tags',
     templateUrl: './tags.component.html',
@@ -77,6 +77,7 @@ export class TagsComponent implements OnInit, OnDestroy {
       const currentRole = project?.people?.[this.backendService.getCurrentUser().uid]?.role;
       const orgRole = this.backendService.roleIn(this.backendService.ORG_SETTINGS);
       this.canEdit = this.canEditRoles.indexOf(currentRole) !== -1 || ['owner', 'admin', 'engineer'].includes(orgRole);
+      this.inspectionMethods = project ? inspectionMethodsOf(project) : [];
       this.watchProfile(project);
     }, error => {
       this.loading$.next(false);
@@ -128,6 +129,17 @@ export class TagsComponent implements OnInit, OnDestroy {
     return tag.profileClassKey ? { text: 'Standard', kind: 'standard' } : { text: 'Only in this inspection', kind: 'local' };
   }
 
+  /** The inspection's methods (models/methods.ts): its classes for them are listed, the rest on asking (1.0.3). */
+  inspectionMethods: string[] = [];
+  everyMethod = false;
+  private fits(tag: any): boolean {
+    return !this.inspectionMethods.length || classMethods(tag).some(m => this.inspectionMethods.includes(m)) || !!this.getFindingCount(tag);
+  }
+  /** The classes listed: those for the inspection's methods (and any with findings here), or all of them. */
+  get shownTags(): any[] { return this.everyMethod ? (this.filterTags || []) : (this.filterTags || []).filter(t => this.fits(t)); }
+  get otherMethodCount(): number { return (this.filterTags || []).filter(t => !this.fits(t)).length; }
+  get inspectionMethodsText(): string { return methodsText(this.inspectionMethods); }
+
   /** The methods a class applies to (data of other kinds doesn't offer it). */
   methodsOf(tag: any): Method[] { return classMethods(tag).map(methodOf); }
 
@@ -178,6 +190,7 @@ export class TagsComponent implements OnInit, OnDestroy {
       data: {
         tags: this.tags ? this.tags : [],
         projectId: this.selected,
+        inspectionMethods: this.inspectionMethods,
         ...this.profileData(),
       }
     });
@@ -222,6 +235,7 @@ export class TagsComponent implements OnInit, OnDestroy {
         edit: true,
         findingCount: this.getFindingCount(tag) || 0,
         projectId: this.selected,
+        inspectionMethods: this.inspectionMethods,
         ...this.profileData(),
       }
     });

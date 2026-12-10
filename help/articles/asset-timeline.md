@@ -18,7 +18,7 @@ order: 50
   - **Condition:** after each inspection, the worst condition of its latest inspections, in condition colours;
   - one lane per schedule item: when it was done (inspections in their condition colour, maintenance in grey), hatched stretches while it was **Overdue**, and a diamond for **Next due**;
   - inspections no schedule item counts, lifecycle events and reports;
-  - **UT (wall thickness):** each day its CMLs were measured (red when one was at or below tmin; the tooltip names the thinnest), a diamond for when UT is next due, hatched while overdue. With a tag chosen at the top, only its CMLs.
+  - **Thickness (UT, PAUT, PEC):** named by the methods used. Each day its CMLs were measured or PEC-screened (red when a wall was at or below tmin, amber when a PEC screening still asks for UT; the tooltip names the thinnest), a diamond for when the wall is next due, hatched while overdue. With a tag chosen at the top, only its CMLs.
   - **Whole life**, **5 years** or **2 years**: the time shown. Every mark has a tooltip; an inspection opens on click.
 - **Trends:** each tag by its measurements across the inspections (and every CML with UT readings); pick a tag (or the whole {{asset}}) for:
   - **UT thickness:** its CMLs' readings over every visit, tmin, the rate and the remaining life;
@@ -47,7 +47,7 @@ Wall thickness trends down and metal loss up; a tag's nominal and limit (tmin) c
 
 ## Good to know
 - An inspection imported from an old report has a report icon and says **From a report** with the report's number. Its findings follow their defect to later visits once someone confirms they are the same (see [Importing an old report](help:report-import)).
-- The **Show** chip **UT** next to the filters hides or shows the UT lane and UT in the trends; your choice is kept.
+- The **Show** chip **Thickness** next to the filters hides or shows the thickness lane and thickness in the trends; your choice is kept.
 - Projections are worked out only from inspections you may project from: the inspection team straight away; everyone else, {{clients}} included, from approved reports only ("Based on approved reports up to …").
 - Nothing is projected more than ten years ahead, and one inspection makes no projection.
 - Limits come from the tag, else the organisation (Admin › Measurement limits), else the profile.

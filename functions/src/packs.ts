@@ -26,7 +26,7 @@ export interface EquipmentKind extends Kind { icon: string, specs: SpecField[] }
  * Where a pack's data comes from (P6). `dataType`: the data set type it makes (images, video, X-ray). `later`: data
  * that isn't images or video (readings, curves, SCADA), kept with data streams later; `layout`: the plant layout.
  */
-export interface DataSource extends Kind { dataType?: 'rgb' | 'thermal' | 'video' | 'xray', later?: boolean, layout?: boolean, readings?: string }
+export interface DataSource extends Kind { dataType?: 'rgb' | 'thermal' | 'video' | 'xray' | 'paut', later?: boolean, layout?: boolean, readings?: string }
 /**
  * A measurement findings can carry (the industry packs plan, P2): a number with its unit, a choice, yes / no, or
  * text; `computed`: worked out by the platform (from other measurements or the finding's data), not entered.
@@ -549,7 +549,7 @@ export function equipmentKindOf(key?: string | null, add: Additions = NO_ADDITIO
 }
 
 const TYPES = ['number', 'choice', 'yesno', 'text'];
-const DATA_TYPES = ['rgb', 'thermal', 'video', 'xray'];
+const DATA_TYPES = ['rgb', 'thermal', 'video', 'xray', 'paut'];
 const words = (v: any, max = 30) => (Array.isArray(v) ? v : String(v || '').split(',')).map((w: any) => String(w).trim().slice(0, 60)).filter(Boolean).slice(0, max);
 /** A key of its own from a label ("Bolt torque" → ownBoltTorque), kept if it has one already. */
 export function ownKey(label: string, had?: string): string {
@@ -594,7 +594,7 @@ export function checkedAdditions(b: any, packs: string[]): Additions {
   }), 'kinds of equipment');
   const dataSources = uniq(list(b?.dataSources, 40, 'Data sources').map((d: any) => {
     const l = label(d?.label, 'A data source');
-    if (!DATA_TYPES.includes(d?.dataType)) { throw new Error(`${l}: images, thermal images, video or X-ray`); }
+    if (!DATA_TYPES.includes(d?.dataType)) { throw new Error(`${l}: images, thermal images, video, X-ray or PAUT / UT scans`); }
     return { key: ownKey(l, d?.key), label: l, dataType: d.dataType, pack: packOf(d?.pack) };
   }), 'data sources');
   return { measurements, standards, equipmentKinds, dataSources } as Additions;

@@ -9,6 +9,8 @@ export const DATA_TYPES: DataType[] = [
   { key: 'thermal', label: 'Thermal', icon: 'device_thermostat', colour: '#e0592a', method: 'thermal' },
   { key: 'video', label: 'Videos', icon: 'videocam', colour: '#0b8a7a', method: 'visual' },
   { key: 'xray', label: 'X-ray', icon: 'blur_on', colour: '#7a4fc4', method: 'xray' },
+  // C-scans, S-scans and corrosion maps exported as images (1.0.3): findings marked on them are PAUT findings
+  { key: 'paut', label: 'PAUT / UT scans', icon: 'grid_on', colour: '#2f7fb8', method: 'paut' },
   { key: 'other', label: 'Other data', icon: 'folder', colour: '#5f6769', method: null },
 ];
 
@@ -30,9 +32,10 @@ export function dataTypeOf(dataSet: any, items: any[], thermalInspection: boolea
 }
 
 /** The kind of a new data set made for an upload. */
-export function dataTypeForFiles(files: File[], thermalInspection: boolean): string {
+export function dataTypeForFiles(files: File[], thermalInspection: boolean, scans = false): string {
   if (files.length && files.every(f => /^video\//.test(f.type || ''))) { return 'video'; }
-  return thermalInspection ? 'thermal' : 'rgb';
+  // an inspection using only ultrasonic or eddy current methods: its images are scans
+  return thermalInspection ? 'thermal' : scans ? 'paut' : 'rgb';
 }
 
 /**

@@ -102,7 +102,7 @@ import { ASSET_CLASSES } from '../models/hierarchy';
             <div class="pk-row" [attr.data-own-source]="i">
               <input class="form-control w-label" [(ngModel)]="d.label" placeholder="Name, e.g. Crawler camera" aria-label="Data source" [disabled]="!mayChange">
               <select class="form-control w-type" [(ngModel)]="d.dataType" aria-label="Type of data" [disabled]="!mayChange">
-                <option value="rgb">Images</option><option value="thermal">Thermal images</option><option value="video">Video</option><option value="xray">X-ray</option></select>
+                <option value="rgb">Images</option><option value="thermal">Thermal images</option><option value="video">Video</option><option value="xray">X-ray</option><option value="paut">PAUT / UT scans</option></select>
               <select class="form-control w-pack" [(ngModel)]="d.pack" aria-label="For" [disabled]="!mayChange">
                 <option [ngValue]="null">All packs</option>@for (p of myPacks; track p.key) { <option [ngValue]="p.key">{{ p.name }}</option> }</select>
               @if (mayChange) { <button mat-icon-button type="button" (click)="draft.dataSources.splice(i, 1); changed()" aria-label="Remove"><mat-icon>close</mat-icon></button> }

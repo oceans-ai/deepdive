@@ -12,7 +12,7 @@ order: 30
 2. Draw around the defect. The finding is saved at once and opens on the right.
 3. Move it later with **Select and move** (V); delete it with the bin or the Delete key.
 
-A new finding gets the class you used last (on a thermal image, the hot-spot class when there is one), with no severity yet. Only the classes that apply to the kind of data are offered: thermal classes on thermal images, visual ones on photos.
+A new finding gets the class you used last (on a thermal image, the hot-spot class when there is one), with no severity yet. Only the classes that apply to the kind of data are offered: thermal classes on thermal images, visual ones on photos, PAUT ones on PAUT / UT scans. A finding records the method of the data it is on (PAUT for a weld indication marked on a scan).
 
 ## Describe it
 In the finding panel on the right, changes save as you make them:

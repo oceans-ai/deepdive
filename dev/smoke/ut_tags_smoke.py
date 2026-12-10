@@ -94,10 +94,13 @@ with sync_playwright() as p:
     page.locator("[data-part=data-layers] [data-layer=ut]").click(); page.wait_for_timeout(500)
     check(f"UT hidden and shown again with its chip ({gone} boxes hidden, {page.locator('[data-part=tag-thickness]').count()} back)",
           gone == 0 and page.locator("[data-part=tag-thickness]").count() == 2)
+    # every CML with a measured wall (UT or PAUT; PEC screening is not a wall thickness): the base plates, and any
+    # other the demo adds (demo_bladerack_pec.py: F-03's UT follow-up)
+    walled = db.execute("select count(distinct data->>'tagId') from records where kind = 'ut_readings' and data->>'assetId' = %s and coalesce(data->>'method', 'UT') <> 'PEC' and coalesce(data->>'deleted', 'false') <> 'true'", (A,)).fetchone()[0]
     page.goto(f"{APP}/dashboard/assets/{A}/compare", wait_until="load")
     page.locator("[data-measure*='Wall thickness']").first.wait_for(timeout=60000)
     check(f"the asset's Compare: UT in the tag list ({page.locator('[data-part=ut-change]').count()}) and the measurements ({page.locator('[data-measure*="Wall thickness"]').count()})",
-          page.locator("[data-part=ut-change]").count() >= 2 and page.locator("[data-measure*='Wall thickness']").count() == 4)
+          page.locator("[data-part=ut-change]").count() >= 2 and page.locator("[data-measure*='Wall thickness']").count() == walled)
 
     print("Assess")
     tok = sign_in("tester@example.com")
@@ -149,14 +152,14 @@ with sync_playwright() as p:
 
     print("Timeline")
     page.goto(f"{APP}/dashboard/assets/{A}/timeline", wait_until="load")
-    page.locator("[data-part=lifeline]", has_text="UT (wall thickness)").wait_for(timeout=60000)
+    page.locator("[data-part=lifeline]", has_text="Thickness (UT").wait_for(timeout=60000)
     page.locator(".tt-row", has_text="B-03 base plate rear right").first.click()
     page.locator("[data-part=trends] [data-part=tag-thickness]").wait_for(timeout=30000)
     check("a UT lane, and a CML in the trends with its UT box", page.locator("[data-part=trends] [data-cml='B-03 base plate rear right']").count() == 1)
     page.locator("[data-part=data-layers] [data-layer=ut]").click(); page.wait_for_timeout(800)
-    hidden = page.locator("[data-part=lifeline]", has_text="UT (wall thickness)").count() == 0 and page.locator("[data-part=trends] [data-part=tag-thickness]").count() == 0
+    hidden = page.locator("[data-part=lifeline]", has_text="Thickness (UT").count() == 0 and page.locator("[data-part=trends] [data-part=tag-thickness]").count() == 0
     page.locator("[data-part=data-layers] [data-layer=ut]").click(); page.wait_for_timeout(800)
-    check(f"the UT chip hides the lane and the box ({hidden}), and shows them again", hidden and page.locator("[data-part=lifeline]", has_text="UT (wall thickness)").count() == 1)
+    check(f"the UT chip hides the lane and the box ({hidden}), and shows them again", hidden and page.locator("[data-part=lifeline]", has_text="Thickness (UT").count() == 1)
     check(f"no page errors ({errors[:2]})", not errors)
     br.close()
 

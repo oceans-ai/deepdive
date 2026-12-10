@@ -72,6 +72,17 @@
                     <input (keyup)="getSearch($event)" type="text" class="form-control table-form-control"
                       placeholder="Filter by tag name prefix">
                   }
+                  @if (otherMethodCount) {
+                    <p class="methods-note" data-part="class-methods">
+                      @if (!everyMethod) {
+                        Classes for this inspection's methods ({{ inspectionMethodsText }}).
+                        <button type="button" class="link" (click)="everyMethod = true" data-act="all-methods">Show the other {{ otherMethodCount }}</button>
+                      } @else {
+                        Every class, for every method.
+                        <button type="button" class="link" (click)="everyMethod = false" data-act="own-methods">Only {{ inspectionMethodsText }}</button>
+                      }
+                    </p>
+                  }
                   <table class="table">
                     <thead>
                       <tr>
@@ -83,7 +94,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      @for (tag of filterTags; track tag) {
+                      @for (tag of shownTags; track tag) {
                         <tr>
                           <td [matTooltip]="tag.description">{{ tag.tag }}
                             @if (tag.aiTag) {

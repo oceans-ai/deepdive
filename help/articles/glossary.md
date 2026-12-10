@@ -30,8 +30,9 @@ Your organisation can rename some of these (a "turbine" for an asset, "wind farm
 
 ## Inspections and what they find
 - **Inspection:** one visit or campaign on one {{asset}}, with its team, data sets, findings and reports.
-- **Data set:** a set of data from one inspection: photos, thermal images, video, X-ray, of one source and camera.
+- **Data set:** a set of data from one inspection: photos, thermal images, video, X-ray, PAUT / UT scans, of one source and camera.
 - **Finding:** something recorded on a photo, video, model or tag: a defect, with its class, severity and measurements. People make findings, and AI proposes them for people to check.
+- **Inspection method:** how data was taken and defects found: **Visual**, **Thermal**, **X-ray**, **UT** (ultrasonic thickness), **PAUT** (phased array UT: weld scans and corrosion maps) or **PEC** (pulsed eddy current: wall screening through coating or insulation). An inspection uses one or more; each defect class applies to some; each finding records the one it was marked with.
 - **Defect:** the same damage over time: findings linked across visits (and across methods, such as thermal and visual) are one defect.
 - **Defect class:** the kind of defect (crack, corrosion, leading-edge erosion, hotspot …), from the {{asset}}'s profile.
 - **Severity level:** how bad a finding is, on the profile's scale; each level maps to a condition (none, minor, moderate, severe) and can carry the action it calls for.

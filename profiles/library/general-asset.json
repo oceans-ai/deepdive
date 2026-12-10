@@ -93,7 +93,10 @@
         "connections"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut",
+        "pec"
       ]
     },
     {
@@ -105,7 +108,9 @@
         "connections"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ]
     },
     {
@@ -211,6 +216,20 @@
         "visual"
       ],
       "data": [
+        "rgb"
+      ]
+    },
+    {
+      "key": "ut-ndt",
+      "title": "UT / PAUT inspection",
+      "summary": "Ultrasonic inspection of welds and wall thickness (UT, PAUT; PEC screening through coating or insulation): readings by CML and scans, with the indications found as findings.",
+      "methods": [
+        "ut",
+        "paut",
+        "pec"
+      ],
+      "data": [
+        "paut",
         "rgb"
       ]
     }

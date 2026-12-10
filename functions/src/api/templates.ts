@@ -133,7 +133,9 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
     _key: f.id, change: cmp.change[f.id]?.change || '', previousSeverity: cmp.change[f.id]?.previousSeverity || '', previousDate: cmp.change[f.id]?.previousDate || null,
     ref, class: f.defectClass || f.classKey || '', severity: typeof f.severity === 'number' ? f.severity : null,
     severityLabel: f.severityLabel || SEVERITY[f.severity] || '', status: f.status || '', review: f.reviewStatus || '', method: f.method || f.kind || '',
-    location: [...(f.assetTagIds || []), ...(f.manualTagIds || [])].map((t: string) => tags.get(t)).filter(Boolean).join(' · ') || f.module?.label || '',
+    // each tag once (a tag set by hand is often also among the matched ones), none taken off the finding
+    location: [...new Set<string>([...(f.assetTagIds || []), ...(f.manualTagIds || [])])].filter(t => !(f.excludedTagIds || []).includes(t))
+      .map((t: string) => tags.get(t)).filter(Boolean).join(' · ') || f.module?.label || '',
     note: f.note || '', length: f.measurements?.lengthMm ?? null, area: f.measurements?.areaMm2 ?? null,
     deltaT: f.thermal?.deltaT ?? null, maxTemp: f.thermal?.max ?? null, found: when(f.createdAt),
     // the industry packs' measurements, and those saved on its image (P2)
@@ -295,9 +297,9 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
     const c: any = names.get(p.tagId) || {};
     const a: any = th!.assessment.cmls.find((x: any) => x.tagId === p.tagId) || {};
     return { name: c.name || '', component: c.component || '', wallPercent: p.wallPercent ?? null, wall: p.value ?? null, nominal: a.nominal ?? null,
-             tmin: a.tmin ?? null, footprint: p.footprint ?? null, insulation: p.insulation ?? null, followUp: p.screen ? 'UT follow-up' : '' };
+             tmin: a.tmin ?? null, footprint: p.footprint ?? null, insulation: p.insulation ?? null, followUp: !p.screen ? '' : p.followedUp ? `Measured with ${p.followedUp.method}: ${p.followedUp.value} mm (${String(p.followedUp.date).slice(0, 10)})` : 'UT follow-up' };
   }).sort((x: any, y: any) => String(x.name).localeCompare(String(y.name), undefined, { numeric: true }));
-  if (pec.length) { values['inspection.pecFollowUp'] = pec.filter((p: any) => p.followUp).length; }
+  if (pec.length) { values['inspection.pecFollowUp'] = pec.filter((p: any) => p.followUp === 'UT follow-up').length; }
   // the asset's schedule as of the inspection: what was done up to its date, and when each kind is next due
   let schedule: any[] = [];
   if (asset) {

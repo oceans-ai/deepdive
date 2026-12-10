@@ -12,9 +12,10 @@ Which versions get fixes, what a patch may contain and the release gate: docs/RE
 
 ## 1.0.3 (not released yet)
 
-A patch: fixes to thickness readings and to adding sites and assets from Home. No data conversion: readings saved
+A patch: fixes to thickness readings, inspection methods (UT, PAUT, PEC) and adding sites and assets from Home. No data conversion: readings saved
 before stay UT readings, as they were; going back to 1.0.2 loses nothing (PAUT and PEC readings made in 1.0.3 then
-show as UT readings, and PEC ones join the rates).
+show as UT readings, and PEC ones join the rates; UT, PAUT and PEC findings show as visual, PAUT / UT scans data sets
+as other data, and classes' UT, PAUT and PEC are dropped from what they apply to).
 
 ### All editions
 
@@ -26,9 +27,24 @@ show as UT readings, and PEC ones join the rates).
   PEC shows wherever UT does, always apart: a line of its own in **UT at this place**, its own series in Timeline ›
   Trends, a **PEC screening** table in reports' **Thickness at each CML** (whose table also says each reading's method),
   a case **Wall loss indicated (PEC)** in Assess until UT or PAUT measures the wall, and the CML markers' words.
+  Once UT or PAUT has measured a screened wall, the PEC table, report, markers and Assess all say so (one rule, on the
+  server); a CML only PEC has screened is not listed as "not measured"; the Timeline lane is **Thickness (UT, PAUT,
+  PEC)**, by the methods used, and its Show chip **Thickness**.
   The import detects the method (a Method or Technique column row by row, the workbook's words, a cover sheet
   included, or PEC's own columns) and says why; it can be changed. **Add a reading** asks for it. A PEC wall can be given
   as a % of the nominal.
+- **UT, PAUT and PEC are inspection methods** (part of #4, #5). An inspection could only be visual, thermal or X-ray,
+  so a PAUT weld inspection was saved as visual, its findings were visual ones and its defect classes offered Visual,
+  Thermal and X-ray. Now **UT**, **PAUT** and **PEC** are methods like the others: an inspection type or a custom
+  inspection uses them; a defect class applies to them; the **Defect classes** tab lists the classes for the
+  inspection's methods (the others on asking) and a new class applies to its methods; a data set can be **PAUT / UT
+  scans**, whose findings are PAUT findings (an inspection using only UT, PAUT or PEC uploads into one). Changing a
+  data set's type now moves the findings marked on it to the new method. The library profiles' thickness surveys
+  (pressure vessel, process piping, storage tank) use UT, PAUT and PEC, their corrosion, cracking and weld classes
+  apply to them, and the general asset gets a **UT / PAUT inspection** type: organisations see these as library
+  updates. Existing inspections keep their methods; change them under **Setup**, and a data set's type in Review.
+- **Report findings name each tag once.** A finding whose tag was set by hand as well as matched listed its location
+  twice in reports (for example "W-03 · Welds · W-03 · Welds"); tags taken off a finding are no longer listed.
 - **Weld indications' measurements are built in** (#5): indication length, through-wall height, depth below surface and
   amplitude (% FSH), in every pack, asked for by weld indication classes (lack of fusion, porosity, slag …).
 - **Add a reading picks the CML from the tag tree** (#1). It listed only CMLs, and typing the name of another tag (a

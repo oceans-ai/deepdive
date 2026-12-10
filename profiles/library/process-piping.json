@@ -214,7 +214,10 @@
       "description": "Uniform metal loss inside; record thickness at the CMLs.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut",
+        "pec"
       ],
       "reference": "API 571: general (uniform) corrosion; API 570"
     },
@@ -240,7 +243,9 @@
       "description": "Localised metal loss; record pit depth and the remaining wall.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: pitting corrosion"
     },
@@ -256,7 +261,8 @@
         "dead-legs"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "pec"
       ],
       "reference": "API 571: corrosion under insulation; API 583"
     },
@@ -291,7 +297,9 @@
       "description": "Metal loss downstream of a chemical or water injection.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 570: injection points",
       "components": [
@@ -304,7 +312,9 @@
       "description": "Corrosion where flow stagnates.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 570: dead legs",
       "components": [
@@ -316,7 +326,9 @@
       "name": "Mixing point corrosion",
       "description": "Corrosion or thermal fatigue where streams of different temperature or composition meet.",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 570: mixing points; API 571: thermal fatigue",
       "components": [
@@ -334,7 +346,9 @@
         "injection-points"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: erosion / erosion-corrosion"
     },
@@ -343,7 +357,9 @@
       "name": "Wet H₂S damage (blistering, HIC, SOHIC, SSC)",
       "description": "Hydrogen blistering and cracking in sour service.",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: wet H₂S damage; NACE MR0175 / ISO 15156",
       "components": [
@@ -357,7 +373,9 @@
       "name": "Chloride stress corrosion cracking",
       "description": "Cracking of austenitic stainless pipe under chlorides (often under insulation).",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: chloride stress corrosion cracking",
       "components": [
@@ -372,7 +390,9 @@
       "description": "Thinning of hot carbon and low-alloy steel in sulfur-bearing streams.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: sulfidation; API RP 939-C",
       "components": [
@@ -403,7 +423,9 @@
         "lines"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "Energy Institute AVIFF; API 571: vibration-induced fatigue"
     },
@@ -540,9 +562,12 @@
       "title": "Thickness survey",
       "summary": "Ultrasonic thickness readings at the circuit's condition monitoring locations.",
       "methods": [
-        "visual"
+        "ut",
+        "paut",
+        "pec"
       ],
       "data": [
+        "paut",
         "rgb"
       ]
     }

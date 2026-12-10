@@ -6,8 +6,8 @@
  */
 
 const CONDITIONS = ['none', 'minor', 'moderate', 'severe'];
-const METHODS = ['visual', 'thermal', 'xray'];
-const DATA = ['thermal', 'rgb', 'video', 'xray', 'other'];
+import { METHOD_KEYS as METHODS } from './methods';
+const DATA = ['thermal', 'rgb', 'video', 'xray', 'paut', 'other'];
 
 /** Checks a profile's shape; returns the problems found. */
 export function profileProblems(p: any): string[] {

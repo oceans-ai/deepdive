@@ -10,7 +10,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { v4 as uuidv4 } from 'uuid';
 import { CONDITIONS, inkOn } from '../models/condition';
 
-import { classMethods, METHODS } from '../models/methods';
+import { classMethods, Method, METHODS } from '../models/methods';
 
 @Component({
     selector: 'app-tag-add-dialog',
@@ -29,6 +29,13 @@ export class TagAddDialogComponent implements OnInit, OnDestroy {
   /** The inspection methods the class applies to (models/methods.ts). */
   public methods: string[] = ['visual'];
   public allMethods = METHODS;
+  /** The inspection's methods first (a new class applies to them); the others on asking, or when the class has one. */
+  get ownMethods(): Method[] {
+    const own: string[] = this.data?.inspectionMethods || [];
+    return own.length ? METHODS.filter(m => own.includes(m.key)) : METHODS;
+  }
+  get otherMethods(): Method[] { return METHODS.filter(m => !this.ownMethods.includes(m)); }
+  showOther = false;
   onDestroy$ = new Subject();
   form = new UntypedFormGroup({
     tag: new UntypedFormControl('', [Validators.required]),
@@ -90,6 +97,8 @@ export class TagAddDialogComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.dialogRef.updatePosition({ right: '0' });
     this.tags = this.data.tags;
+    // a new class applies to the inspection's methods (a UT inspection's classes to UT, not visual)
+    if (!this.data.edit && this.data?.inspectionMethods?.length) { this.methods = [...this.data.inspectionMethods]; }
     if (this.data.edit) {
       this.sensitivity = this.data.tag.sensitivity;
       // a copy, with each level's title (classes from a profile carry label)
@@ -98,6 +107,7 @@ export class TagAddDialogComponent implements OnInit, OnDestroy {
       this.tag = this.data.tag.tag;
       this.description = this.data.tag.description || '';
       this.methods = classMethods(this.data.tag);
+      this.showOther = this.methods.some(k => this.otherMethods.some(m => m.key === k));
       if (this.data.tag.local) {
         this.scopeMode = 'local'; this.localReason = this.data.tag.localReason || ''; this.rollsUpTo = this.data.tag.rollsUpTo || '__none';
       }

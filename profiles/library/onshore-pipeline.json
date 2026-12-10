@@ -141,7 +141,9 @@
       "description": "Metal loss on the outside (from in-line inspection, digs or above ground).",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "ASME B31.8S / API 1160: external corrosion threat"
     },
@@ -151,7 +153,9 @@
       "description": "Metal loss inside (water drop-out, CO₂, H₂S, MIC).",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "ASME B31.8S / API 1160: internal corrosion threat; API 571"
     },
@@ -181,7 +185,9 @@
       "name": "Stress corrosion cracking",
       "description": "Colonies of cracks under disbonded coating (near-neutral or high pH).",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "ASME B31.8S: stress corrosion cracking threat"
     },

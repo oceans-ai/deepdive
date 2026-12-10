@@ -18,7 +18,7 @@ Owners, admins and engineers open it from the {{asset}}'s **Activities** › **N
 1. **What kind of inspection?** Pick a card:
    - **Repeat: …** (once the {{asset}} has an inspection): as the last one, with its team, folders and settings; new dates.
    - The inspection types of the {{asset}}'s profile, each with its methods (the line under the cards says which profile they come from).
-   - **Custom:** tick the methods yourself (**Visual**, **Thermal**, **X-ray**), for an inspection none of the others describe.
+   - **Custom:** tick the methods yourself (**Visual**, **Thermal**, **X-ray**, **UT**, **PAUT**, **PEC**), for an inspection none of the others describe.
 2. **Name** (suggested from the kind and date; another inspection of this {{asset}} can't have the same name), **From** (needed) and **To (optional)**.
 3. **Standards applied** (when there are some): what the inspection's work is informed by. Its report lists them, and only their defect classes are offered. They start from the last inspection (when you repeat it), else from the {{client}}'s standards, else the profile's; those marked **always** can't be taken off. **Add the client's specification** adds a code and title of your own.
 4. **Equipment (optional)** (when your organisation keeps an equipment register): tick what the team plans to use. Calibration due or past due is shown beside each.

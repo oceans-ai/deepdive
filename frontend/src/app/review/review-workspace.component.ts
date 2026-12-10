@@ -18,7 +18,7 @@ import { CaptureView, isThermalImage, isZoomImage, twinsOf, zoomsOf } from './ca
 import { centreMap, clipToImage, coveredShare, footprint, footprintsOverlap, mapPoints, pixelOf, Pose, poseOf } from './coverage';
 import { LayoutBarComponent } from './layout-bar.component';
 import { PlantLayoutFile } from '../models/plant-layout';
-import { classFits, classMethods, methodOf, methodsText, methodsOf } from '../models/methods';
+import { classFits, classMethods, methodOf, methodsText, methodsOf, methodWord, ndtOnly } from '../models/methods';
 import { itemMethod } from './data-types';
 import { ScanSummaryDialogComponent } from './scan-summary-dialog.component';
 import { VideoFrame, VideoPlayerComponent } from './video-player.component';
@@ -42,7 +42,7 @@ import { paletteCanvas, paletteGradient, rangeText, statsIn, tempAt, TempMap, Te
       <div class="rw" [class.history-folded]="!tagHistoryOpen">
         <app-review-navigator class="rw__nav" [items]="items" [findings]="findings" [tags]="tags" [classes]="classNames" [dataSets]="dataSets"
           [views]="views" [selectedId]="$safeNavigationMigration(current?.id)" [projectId]="projectId" [assetId]="project.assetId" [domain]="project.domain"
-        [readOnly]="readOnly" [isManager]="isManager" [canShareViews]="isStaffEditor" [thermal]="project.projectType === 'thermal'" [plantLayout]="plantLayout" [pvScan]="pvScan" [model3d]="model3d" [buildFor]="buildFor" [inspectionDate]="project.inspectionDate" [captureView]="captureView" (captureViewChange)="setCaptureView($event)" [commentCounts]="commentCounts" [flaggedIds]="flaggedIds" [startFilter]="startFilter" (dataSetActivity)="dataSetActivity($event)" (scanResults)="scanResults($event)" (pick)="open($event)" (ordered)="order = $event"></app-review-navigator>
+        [readOnly]="readOnly" [isManager]="isManager" [canShareViews]="isStaffEditor" [thermal]="project.projectType === 'thermal'" [scans]="scanInspection" [plantLayout]="plantLayout" [pvScan]="pvScan" [model3d]="model3d" [buildFor]="buildFor" [inspectionDate]="project.inspectionDate" [captureView]="captureView" (captureViewChange)="setCaptureView($event)" [commentCounts]="commentCounts" [flaggedIds]="flaggedIds" [startFilter]="startFilter" (dataSetActivity)="dataSetActivity($event)" (scanResults)="scanResults($event)" (pick)="open($event)" (ordered)="order = $event"></app-review-navigator>
         <div class="rw__bar">
           @if (current?.source.collection === 'images') {
             <div class="tools" role="toolbar" aria-label="Tools">
@@ -1034,6 +1034,8 @@ export class ReviewWorkspaceComponent implements OnInit, AfterViewInit, OnDestro
   /** The inspection covers visual data (the AI looks at visual images). */
   get hasVisual(): boolean { return methodsOf(this.project).includes('visual'); }
   private get thermalInspection(): boolean { return this.project?.projectType === 'thermal'; }
+  /** Only ultrasonic or eddy current methods (UT, PAUT, PEC): its images are scans. */
+  get scanInspection(): boolean { return ndtOnly(methodsOf(this.project)); }
   private get mediumW(): number { return Number(this.record?.mediumFileSize?.width) || this.mediumWidth || 1280; }
 
   /** The image's temperature map (thermal images), kept for the images seen last. */
@@ -1257,7 +1259,7 @@ export class ReviewWorkspaceComponent implements OnInit, AfterViewInit, OnDestro
     const f = this.selected, m = this.currentMethod;
     const c = f && this.classes.find(x => x.tag === f.defectClass);
     if (!c || !m || classMethods(c).includes(m)) { return null; }
-    return `${f.defectClass} applies to ${methodsText(classMethods(c)).toLowerCase()} data, not ${methodOf(m).label.toLowerCase()}: choose a ${methodOf(m).label.toLowerCase()} class.`;
+    return `${f.defectClass} applies to ${classMethods(c).map(methodWord).join(', ')} data, not ${methodWord(m)}: choose a ${methodWord(m)} class.`;
   }
 
   /** Items with a finding whose class doesn't apply to the method it was marked with (for the navigator). */
@@ -1774,7 +1776,7 @@ export class ReviewWorkspaceComponent implements OnInit, AfterViewInit, OnDestro
     }
     const here = this.classesHere, m = this.currentMethod;
     if (!here.length) {
-      this.toastr.warning('', `No ${this.org.terms.defectClass.plural.toLowerCase()} apply to ${methodOf(m).label.toLowerCase()} data here: on the ${this.org.terms.defectClass.plural} tab, add one or say which apply to ${methodOf(m).label.toLowerCase()}.`);
+      this.toastr.warning('', `No ${this.org.terms.defectClass.plural.toLowerCase()} apply to ${methodWord(m)} data here: on the ${this.org.terms.defectClass.plural} tab, add one or say which apply to ${methodWord(m)}.`);
       return;
     }
     const cls = here.find(c => c.tag === this.lastClass)?.tag || (m === 'thermal' && this.hotspotClass) || here[0].tag;

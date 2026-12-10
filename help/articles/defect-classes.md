@@ -12,6 +12,8 @@ order: 50
 ## What this screen is for
 This tab (named as your organisation calls defect classes) lists the classes findings in this inspection can have: for each, the methods it applies to, how many findings use it, and its severity levels. Review offers only these classes.
 
+It lists the classes for this inspection's methods (for a PAUT weld inspection, those that apply to PAUT); a class for other methods only (say a visual-only **Coating damage**) is listed under **Show the other …** above the table. Classes with findings here are always listed.
+
 ## Where they come from
 An inspection made from its {{asset}}'s profile takes the profile's classes and severity scale; the banner says which profile. Each class is marked:
 - **Standard:** from the profile.
@@ -20,7 +22,7 @@ An inspection made from its {{asset}}'s profile takes the profile's classes and 
 - **In the standard**, **Same as a standard class** or **Not in the standard:** what your standards reviewers decided.
 
 ## What you can do here
-- {needs: edit} **Add a class:** **Add defect class** › its name, a **Description**, **Applies to** (**Visual**, **Thermal**, **X-ray**: it is offered only on data of those kinds) › **Add severity** and click how many levels › a **Title** and **Action** for each level › **Add**.
+- {needs: edit} **Add a class:** **Add defect class** › its name, a **Description**, **Applies to** (this inspection's methods are ticked; **Other methods** shows the rest: **Visual**, **Thermal**, **X-ray**, **UT**, **PAUT**, **PEC**. It is offered only on data of those kinds) › **Add severity** and click how many levels › a **Title** and **Action** for each level › **Add**.
   - From a profile, choose **Propose it for …** (it applies here now; your standards reviewers decide whether it joins the standard) or, when allowed, **Keep it to this inspection** with why and the standard class it **Falls under**.
   - **Upload interpretation key:** a chart or table image explaining the levels.
 - {needs: edit} **Change a class:** the pencil in **Severity** › change the titles and actions, add an image per level, **Add a more severe level**. Levels can be reordered or removed only while no finding uses the class: findings keep their level number.

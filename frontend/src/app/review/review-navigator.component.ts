@@ -645,6 +645,8 @@ export class ReviewNavigatorComponent implements OnChanges {
   /** A thermal inspection: its data sets without a kind of their own are thermal (each thermal data set has capture
    *  conditions, and its temperatures can be read again and scanned). */
   @Input() thermal = false;
+  /** An inspection using only ultrasonic or eddy current methods: new data sets of images are PAUT / UT scans. */
+  @Input() scans = false;
   /** The asset's plant layout in use (plant_layouts record), when it has one: data sets can be placed on it. */
   @Input() plantLayout: any = null;
   /** The asset's PV module scan switched on (industry packs P5): visual data sets scanned module by module. */
@@ -1437,7 +1439,7 @@ export class ReviewNavigatorComponent implements OnChanges {
     task.update({ detail: `0 of ${n}`, progress: 0 });
     try {
       for (const p of parts) {
-        p.into = p.into || await this.review.addDataSet(this.projectId, p.name, { dataType: p.type || dataTypeForFiles(p.files, this.thermal) });
+        p.into = p.into || await this.review.addDataSet(this.projectId, p.name, { dataType: p.type || dataTypeForFiles(p.files, this.thermal, this.scans) });
       }
       const [th, vi] = [parts.find(p => p.type === 'thermal'), parts.find(p => p.type === 'rgb')];
       if (th && vi) {                  // the twins' data sets know each other (Review shows a capture's images together)

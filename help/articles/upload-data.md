@@ -31,7 +31,7 @@ Items appear in the list as they are processed. A video gets a poster frame; **C
 
 ## Data sets
 A data set is one upload, flight or batch of data of one kind. Its menu (⋮) has:
-- {needs: edit} **Name, source, type and note:** rename it; say its **Source** (when your organisation has data sources); its **Type of data**: **RGB images**, **Thermal**, **Videos**, **X-ray** or **Other data**. The type decides which defect classes are offered on its images.
+- {needs: edit} **Name, source, type and note:** rename it; say its **Source** (when your organisation has data sources); its **Type of data**: **RGB images**, **Thermal**, **Videos**, **X-ray**, **PAUT / UT scans** (C-scans, S-scans and corrosion maps exported as images) or **Other data**. The type decides which defect classes are offered on its images, and the method of the findings marked on them: change the type (say, photos that are really PAUT scans) and the findings already marked on its images take the new method. In an inspection that uses only UT, PAUT or PEC, uploaded images go into a **PAUT / UT scans** data set.
   - Thermal data sets also have **Capture conditions** (air temperature, irradiance, wind, humidity, emissivity, reflected temperature, distance): emissivity, reflected temperature, distance, humidity and air temperature are used when temperatures are read; those left empty are the camera's own.
   - Data sets that aren't thermal have **Close-ups of defects**, for pictures cut close around defects (from another inspector's report, say).
   - **Equipment used:** ticked by itself when the images name a camera in your equipment register; tick what else was used. A camera not in the register is marked "not in the register: add it".

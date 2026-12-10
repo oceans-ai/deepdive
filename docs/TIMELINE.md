@@ -268,7 +268,7 @@ Tests: `dev/smoke/lifeline_smoke.py` (years, counts, worst findings, folding rem
 The asset's **Compare** tab (`compare/asset-compare.component.ts`, logic in `compare/asset-compare.ts`) shows the asset
 at two dates and what changed between them.
 
-**Which data each side uses.** For each kind of data (inspection method: visual, thermal, X-ray), the latest
+**Which data each side uses.** For each kind of data (inspection method: visual, thermal, X-ray, UT, PAUT, PEC), the latest
 inspection of that kind on or before the side's date. The "Data compared" panel lists them, and people can choose
 another inspection for any side (marked "chosen").
 

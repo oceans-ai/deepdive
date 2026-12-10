@@ -83,7 +83,13 @@ export async function thicknessOf(store: Store, asset: Doc, asOf: string | null 
     return { tagId: r.tagId, projectId: r.projectId, date: dated.get(r.projectId)!.date!, value: Number(r.value), note: r.note || '', method: 'PEC',
              wallPercent: pct, footprint: r.pec?.footprint ?? null, insulation: r.pec?.insulation ?? null,
              screen: (pct !== null && pct < PEC_SCREEN) || (lim.tmin !== null && Number(r.value) <= lim.tmin) };
-  }).filter(r => !asOf || r.date <= asOf).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  }).filter(r => !asOf || r.date <= asOf).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    // a screened wall followed up: the first UT or PAUT reading there on or after it (up to the as-of date)
+    .map(p => {
+      const f = p.screen ? readings.filter(r => r.tagId === p.tagId && r.date >= p.date && (!asOf || r.date <= asOf))
+        .sort((x, y) => String(x.date).localeCompare(String(y.date)))[0] : null;
+      return { ...p, followedUp: f ? { method: f.method || 'UT', value: f.value, date: f.date, projectId: f.projectId } : null };
+    });
   const rules = rulesOf(org);
   const a = assess(cmls, readings, rules, asset.dateOfComm || null, asOf);
   const names = new Map(tags.map(t => [t.id, t.name]));

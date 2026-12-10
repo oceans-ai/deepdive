@@ -263,7 +263,9 @@ const STATE: Record<string, { text: string, icon: string, tone: string }> = {
                 <tr [attr.data-pec]="p.name" [class.st-due]="p.screen">
                   <td><b>{{ p.name }}</b></td><td>{{ p.date }}</td><td>{{ p.wallPercent === null ? '—' : p.wallPercent + ' %' }}</td><td>{{ mm(p.value) }}</td>
                   <td>{{ p.footprint === null ? '—' : p.footprint + ' mm' }}</td><td>{{ p.insulation === null ? '—' : p.insulation + ' mm' }}</td>
-                  <td>@if (p.screen) { <span class="chip warn" data-state="pec-screen" [matTooltip]="'Under ' + (data?.pecScreen || 90) + ' % of the nominal, or at tmin: measure the wall here with UT'"><mat-icon>search</mat-icon> UT follow-up</span> }</td>
+                  <td>@if (p.screen && p.followedUp) { <span class="chip ok" data-state="pec-followed" [matTooltip]="'Screened under ' + (data?.pecScreen || 90) + ' %; the wall was then measured with ' + p.followedUp.method + ' on ' + p.followedUp.date">
+                        <mat-icon>check</mat-icon> {{ p.followedUp.method }} {{ mm(p.followedUp.value) }}</span>
+                      } @else if (p.screen) { <span class="chip warn" data-state="pec-screen" [matTooltip]="'Under ' + (data?.pecScreen || 90) + ' % of the nominal, or at tmin: measure the wall here with UT'"><mat-icon>search</mat-icon> UT follow-up</span> }</td>
                   @if (projectId && mayEdit) {
                     <td>@if (p.projectId === projectId) { <button mat-icon-button type="button" (click)="remove(p)" aria-label="Remove this PEC reading" data-act="pec-remove"><mat-icon>delete</mat-icon></button> }</td>
                   }
@@ -431,7 +433,10 @@ export class ThicknessComponent implements OnInit, OnDestroy {
     const d = this.data;
     const byTag = new Map((d.assessment?.cmls || []).map((a: any) => [a.tagId, a]));
     const own = new Map((d.own || []).map((r: any) => [r.tagId, r]));
-    this.allRows = (d.cmls || []).map((c: any) => {
+    // a CML only PEC has screened (no wall reading yet) is in the PEC table below, not here as "not measured"
+    const walled = new Set((d.readings || []).map((r: any) => r.tagId));
+    const pecOnly = new Set((d.pec || []).map((p: any) => p.tagId).filter((id: string) => !walled.has(id)));
+    this.allRows = (d.cmls || []).filter((c: any) => !pecOnly.has(c.id)).map((c: any) => {
       const a: any = byTag.get(c.id) || {};
       const mine: any = own.get(c.id) || null;
       const shown = this.projectId ? mine : a.latest;

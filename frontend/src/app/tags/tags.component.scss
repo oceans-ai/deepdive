@@ -101,3 +101,6 @@
 
 .method { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 0.82rem; color: var(--dd-primary-hover); white-space: nowrap; }
 .method mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.methods-note { font-size: 0.85rem; color: var(--dd-ink-2, #555); margin: 4px 0 8px; }
+.methods-note .link { background: none; border: 0; padding: 0 0 0 6px; color: var(--dd-primary); cursor: pointer; font: inherit; }

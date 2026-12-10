@@ -11,7 +11,7 @@ import { UiService } from '../services/ui.service';
 import { OrgContextService } from '../services/org-context.service';
 import { ProfileService } from '../services/profile.service';
 import { AssetProfile, InspectionType, versionLabel } from '../models/profile';
-import { BAND_SETTINGS, METHOD_SETTINGS, methodOf, METHODS, methodsOf, settingOf } from '../models/methods';
+import { BAND_SETTINGS, METHOD_SETTINGS, methodOf, METHODS, methodsOf, methodWord, settingOf } from '../models/methods';
 import { CALIBRATION_TEXT, calibrationState, Equipment, equipmentName, EquipmentUse, kindOf, useOf } from '../models/equipment';
 import { EquipmentService } from '../services/equipment.service';
 
@@ -173,7 +173,7 @@ interface KindChoice { key: string; title: string; summary: string; methods: str
           <section class="ws-form__section">
             <h2>Settings</h2>
             @if (!settingMethods.length) {
-              <p class="hint">No settings for {{ methodsLine(form.methods).toLowerCase() }} {{ word.toLowerCase() }}s.</p>
+              <p class="hint">No settings for {{ methodsLower(form.methods) }} {{ word.toLowerCase() }}s.</p>
             }
             @for (m of settingMethods; track m) {
               <div class="method-settings">
@@ -448,6 +448,8 @@ export class InspectionFormPageComponent implements OnInit, OnDestroy {
   }
 
   methodsLine(keys: string[]): string { return METHODS.filter(m => keys.includes(m.key)).map(m => m.label).join(' · '); }
+  /** The same in a sentence: "thermal · visual", but "PAUT". */
+  methodsLower(keys: string[]): string { return METHODS.filter(m => keys.includes(m.key)).map(m => methodWord(m.key)).join(' · '); }
   methodLabel(key: string): string { return methodOf(key).label; }
   settingsOf(method: string) { return METHOD_SETTINGS[method] || []; }
   /** The methods used that have settings, in order. */

@@ -35,8 +35,9 @@ export function utByTag(d: any): Map<string, UtGlance> {
     // its latest PEC screening (issue #4): said beside the UT; a UT follow-up colours a CML without a verdict of its own
     const ps = (d.pec || []).filter((p: any) => p.tagId === c.id);
     const pec = ps[ps.length - 1] || null;
-    const pecText = pec ? ` · PEC ${pec.wallPercent ?? '—'} %${pec.screen ? ': UT follow-up' : ''}` : '';
-    const colour = UT_COLOUR[state] || (pec?.screen ? '#e0a100' : null);
+    const due = !!pec?.screen && !pec.followedUp;
+    const pecText = pec ? ` · PEC ${pec.wallPercent ?? '—'} %${due ? ': UT follow-up' : pec.screen ? `: followed up with ${pec.followedUp.method}` : ''}` : '';
+    const colour = UT_COLOUR[state] || (due ? '#e0a100' : null);
     out.set(c.id, { state, value: last?.value ?? null, date: last?.date ?? null, colour, rate, life,
                     text: `UT ${last ? last.value + ' mm' : '—'}${rate !== null ? `, ${rate} mm/y` : ''}: ${UT_WORDS[state] || state}${pecText}` });
   }
@@ -77,8 +78,8 @@ export function utByTag(d: any): Map<string, UtGlance> {
             </div>
             @if (r.pec) {
               <!-- PEC screening (issue #4): an average wall through insulation, apart from the readings and rates above -->
-              <div class="tt__pec" data-part="tt-pec" [attr.data-screen]="r.pec.screen" [title]="'Pulsed eddy current, ' + r.pec.date + ': an average wall over ' + (r.pec.footprint ? r.pec.footprint + ' mm' : 'its footprint') + ', not used in the rates'">
-                PEC {{ r.pec.wallPercent ?? '—' }} % ({{ r.pec.value }} mm avg, {{ r.pec.date }})@if (r.pec.screen) { <span class="tt__life"> · UT follow-up</span> }
+              <div class="tt__pec" data-part="tt-pec" [attr.data-screen]="r.pec.screen && !r.pec.followedUp" [title]="'Pulsed eddy current, ' + r.pec.date + ': an average wall over ' + (r.pec.footprint ? r.pec.footprint + ' mm' : 'its footprint') + ', not used in the rates'">
+                PEC {{ r.pec.wallPercent ?? '—' }} % ({{ r.pec.value }} mm avg, {{ r.pec.date }})@if (r.pec.screen && !r.pec.followedUp) { <span class="tt__life"> · UT follow-up</span> } @else if (r.pec.screen) { <span> · followed up with {{ r.pec.followedUp.method }} ({{ r.pec.followedUp.value }} mm)</span> }
               </div>
             }
             <svg class="tt__spark" viewBox="0 0 160 36" [attr.aria-label]="r.name + ' readings'">

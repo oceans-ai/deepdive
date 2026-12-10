@@ -20,7 +20,11 @@ import { handler, plainJson } from './http';
 import { classOfAsset, dataSetSourcesOf } from '../packs';
 import { additionsOfAsset } from './modules';
 
-const DATA_TYPES = ['rgb', 'thermal', 'video', 'xray', 'other'];
+const DATA_TYPES = ['rgb', 'thermal', 'video', 'xray', 'paut', 'other'];   // paut: PAUT / UT scan images (1.0.3)
+/** The inspection method of a data set's type (frontend review/data-types.ts; other: any). */
+const TYPE_METHOD: Record<string, string> = { rgb: 'visual', video: 'visual', thermal: 'thermal', xray: 'xray', paut: 'paut' };
+/** A finding's method as recorded, else as older findings were read (thermal by kind, the rest visual). */
+const findingMethodOf = (f: any) => f?.method || (f?.kind === 'thermal' ? 'thermal' : 'visual');
 const CONDITIONS = ['ambientTemp', 'irradiance', 'wind', 'humidity', 'emissivity', 'reflectedTemp', 'distance'];
 const MAX_ITEMS = 2000;
 const bad = (message: string) => new AccessError(400, message);
@@ -186,7 +190,18 @@ export function dataSetRoutes(store: Store): { datasets: Router, items: Router, 
     if ('equipment' in b) { set.equipment = await equipmentOf(current.equipment, b.equipment, uid); }
     if (Object.keys(set).length === 2) { throw bad('Nothing to change'); }
     await store.updateDataSet(path, set);
-    res.json({ ok: true });
+    // a new type of data (photos found to be PAUT scans): the findings marked on its items were marked with the old
+    // type's method and take the new one, so the classes they offer and their method agree (1.0.3)
+    const from = TYPE_METHOD[current.dataType || 'rgb'], to = set.dataType ? TYPE_METHOD[set.dataType] : undefined;
+    let moved = 0;
+    if (from && to && from !== to) {
+      const items = (await db.list('images', { projectId: projectOfPath(path), folderPath: path })).map((i: any) => i.id);
+      for (const imageId of items) {
+        const fs = (await db.list('findings', { imageId })).filter((f: any) => !f.deleted && findingMethodOf(f) === from);
+        for (const f of fs) { await db.update('findings', f.id, () => ({ method: to, ...(to === 'thermal' ? { kind: 'thermal' } : from === 'thermal' ? { kind: 'visual' } : {}) })); moved++; }
+      }
+    }
+    res.json({ ok: true, ...(moved ? { findingsMoved: moved } : {}) });
   }));
 
   // A thermal data set and the visual one captured with it: { thermal, visual } (paths of one inspection).

@@ -28,9 +28,19 @@
 
           <fieldset class="methods mt-2">
             <legend>Applies to</legend>
-            @for (m of allMethods; track m) {
+            @for (m of ownMethods; track m) {
               <label><input type="checkbox" [checked]="methods.includes(m.key)" (change)="toggleMethod(m.key)"
               [attr.aria-label]="'Applies to ' + m.label"> {{ m.label }}</label>
+            }
+            @if (otherMethods.length) {
+              @if (showOther) {
+                @for (m of otherMethods; track m) {
+                  <label class="other-method"><input type="checkbox" [checked]="methods.includes(m.key)" (change)="toggleMethod(m.key)"
+                  [attr.aria-label]="'Applies to ' + m.label"> {{ m.label }}</label>
+                }
+              } @else {
+                <button type="button" class="other-methods" (click)="showOther = true" data-act="other-methods">Other methods ({{ otherMethods.length }})</button>
+              }
             }
             <p class="scope-hint">It is offered only on data of these kinds (e.g. thermal classes on thermal images).</p>
           </fieldset>

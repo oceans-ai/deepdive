@@ -181,7 +181,10 @@
       "description": "Uniform metal loss inside (by the process fluid, e.g. CO₂, sour water, amine); record thickness at the CMLs.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut",
+        "pec"
       ],
       "reference": "API 571: general (uniform) corrosion; API 510"
     },
@@ -206,7 +209,9 @@
       "description": "Localised metal loss; record pit depth and the remaining wall.",
       "methods": [
         "visual",
-        "xray"
+        "xray",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: pitting corrosion; API 579-1 (pitting)"
     },
@@ -222,7 +227,8 @@
         "insulation"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "pec"
       ],
       "reference": "API 571: corrosion under insulation; API 583"
     },
@@ -231,7 +237,9 @@
       "name": "Wet H₂S damage (blistering, HIC, SOHIC, SSC)",
       "description": "Hydrogen blistering and cracking in sour (wet H₂S) service; found by wet fluorescent MT or advanced UT, recorded here.",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: wet H₂S damage; NACE MR0175 / ISO 15156 (materials)",
       "components": [
@@ -246,7 +254,9 @@
       "name": "Chloride stress corrosion cracking",
       "description": "Branched cracking of austenitic stainless steel under chlorides and tensile stress.",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: chloride stress corrosion cracking",
       "components": [
@@ -261,7 +271,9 @@
       "name": "Amine or caustic stress corrosion cracking",
       "description": "Cracking at non-stress-relieved welds in amine or caustic service.",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: amine and caustic stress corrosion cracking",
       "components": [
@@ -308,7 +320,9 @@
         "welds"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 579-1 / ASME FFS-1: crack-like flaws"
     },
@@ -317,7 +331,9 @@
       "name": "Mechanical or thermal fatigue",
       "description": "Cracks at nozzles, attachments and welds from vibration or temperature cycling.",
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: mechanical fatigue, thermal fatigue",
       "components": [
@@ -335,7 +351,9 @@
         "nozzles"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 577 (welding inspection); API 510"
     },
@@ -349,7 +367,9 @@
         "shell"
       ],
       "methods": [
-        "visual"
+        "visual",
+        "ut",
+        "paut"
       ],
       "reference": "API 571: erosion / erosion-corrosion"
     },
@@ -525,9 +545,12 @@
       "title": "Thickness survey",
       "summary": "Ultrasonic thickness readings at the vessel's condition monitoring locations (shell, heads, nozzles); a UT campaign of its own.",
       "methods": [
-        "visual"
+        "ut",
+        "paut",
+        "pec"
       ],
       "data": [
+        "paut",
         "rgb"
       ]
     }

@@ -9,7 +9,11 @@ functions/src/api/thickness.ts, functions/src/packs.ts, frontend workspace/thick
   - the import detects the method (a Method / Technique column, the file's words, PEC's columns) and says why;
   - #4: PEC readings are kept apart: never in a rate, their own record beside a UT reading of the same CML and
     inspection, the wall from a % of the nominal, screened for UT under 90 %; removed by their method; in the
-    browser, the PEC screening table with UT follow-up.
+    browser, the PEC screening table with UT follow-up; a screened wall measured since (UT or PAUT, same or later
+    visit) is followed up, in the report and Assess alike;
+  - UT, PAUT and PEC are inspection methods: an inspection's classes for them (the others on asking), a new class
+    applying to them, the library's thickness surveys by them, and a data set found to be PAUT scans taking its
+    findings with it.
 
     docker run --rm --network host --ipc=host -v "$PWD/dev/smoke:/smoke:ro" -v $HOME/bakeoff-data/shots/api:/out \\
       mcr.microsoft.com/playwright/python:v1.49.0-noble bash -c "pip install -q playwright==1.49.0 requests 'psycopg[binary]==3.2.3' && python /smoke/ut_methods_smoke.py"
@@ -135,6 +139,40 @@ try:
     s, r = api("POST", "/v1/templates/render", {"template": {"title": "x", "body": recipe.get("blocks", [])}, "inspectionId": P2, "format": "html"})
     txt = " ".join(re.sub(r"<[^>]+>", " ", r.get("html", "")).split())
     check(f"Reports: the CML table says PAUT, the PEC table 84 % with UT follow-up ({s})", s == 200 and "PEC screening" in txt and "84" in txt and "UT follow-up" in txt and "PAUT" in txt)
+    check("Reports: W-03's PEC followed up by PAUT at the same visit says so", "Measured with PAUT: 8.9 mm" in txt)
+    print("PEC followed up (one rule everywhere)")
+    t = api("GET", f"/v1/assets/{VES}/thickness")[1]
+    fu = {q["tagId"]: q for q in t.get("pec", [])}
+    check(f"W-03: followed up by its PAUT reading; CML-P1 not yet ({fu.get(f'{RUN}-w03', {}).get('followedUp')}, {fu.get(p1, {}).get('followedUp')})",
+          (fu.get(f"{RUN}-w03", {}).get("followedUp") or {}).get("method") == "PAUT" and fu.get(p1, {}).get("followedUp") is None)
+    api("POST", f"/v1/inspections/{P2}/thickness/readings", {"rows": [{"cml": "CML-P1", "readings": "7.9", "nominal": 10}]})
+    t = api("GET", f"/v1/assets/{VES}/thickness")[1]
+    fu = {q["tagId"]: q for q in t.get("pec", [])}
+    a2 = {c.get("id") for c in api("GET", f"/v1/assets/{VES}/assess")[1].get("cases", [])}
+    check(f"a UT reading after it: followed up, the Assess case gone ({fu.get(p1, {}).get('followedUp')})",
+          (fu.get(p1, {}).get("followedUp") or {}).get("value") == 7.9 and f"pec-{p1}" not in a2)
+
+    print("UT, PAUT and PEC as inspection methods")
+    s, r = api("POST", f"/v1/inspections/{P2}/classes", {"tag": "Lack of fusion", "methods": ["paut", "ut"], "description": "made-up"})
+    cls = [c for c in (get("tags", (db.execute("select id from records where kind = 'tags' and data->>'projectId' = %s", (P2,)).fetchone() or [None])[0]) or {}).get("tags", []) if c.get("tag") == "Lack of fusion"]
+    check(f"a class for PAUT and UT ({s}, {cls[0].get('methods') if cls else None})", s in (200, 201) and cls and sorted(cls[0].get("methods") or []) == ["paut", "ut"])
+    api("POST", f"/v1/inspections/{P2}/classes", {"tag": "Coating damage", "methods": ["visual"], "description": "made-up"})
+    lib = db.execute("select data from records where kind = 'profile_library' and data->>'key' = 'pressure-vessel' order by (data->>'version')::int desc limit 1").fetchone()[0]
+    ts = next((t for t in lib.get("inspectionTypes", []) if t["key"] == "thickness-survey"), {})
+    wl = next((c for c in lib.get("defectClasses", []) if c["name"].startswith("General corrosion")), {})
+    check(f"the library: a thickness survey by UT, PAUT and PEC; wall loss found by them too ({ts.get('methods')}, {wl.get('methods')})",
+          ts.get("methods") == ["ut", "paut", "pec"] and {"ut", "paut", "pec"} <= set(wl.get("methods") or []))
+    s, r = api("PATCH", f"/v1/inspections/{P2}", {"methods": ["paut", "ut"]})
+    check(f"an inspection by PAUT and UT ({s})", s == 200 and get("projects", P2).get("methods") == ["paut", "ut"])
+    s, r = api("POST", "/v1/datasets", {"projectId": P2, "name": f"Scans {RUN}", "dataType": "rgb"})
+    ds = r.get("path")
+    put("images", f"{RUN}-img", {"projectId": P2, "folderPath": ds, "fileName": "W-03 scan.jpg", "deleted": False, "domain": "example.com", "assetId": VES})
+    put("findings", f"{RUN}-f1", {"projectId": P2, "imageId": f"{RUN}-img", "assetId": VES, "domain": "example.com", "defectClass": "Lack of fusion", "kind": "visual", "status": "open"})
+    s, r = api("PATCH", "/v1/datasets", {"path": ds, "dataType": "paut"})
+    check(f"photos found to be PAUT scans: their findings become PAUT ({s}, {r.get('findingsMoved')}, {(get('findings', f'{RUN}-f1') or {}).get('method')})",
+          s == 200 and r.get("findingsMoved") == 1 and (get("findings", f"{RUN}-f1") or {}).get("method") == "paut")
+    s, r = api("PATCH", "/v1/datasets", {"path": ds, "dataType": "paut", "name": f"Scans {RUN} again"})
+    check(f"the same type again moves nothing ({r.get('findingsMoved')})", s == 200 and not r.get("findingsMoved"))
     s, r = api("POST", f"/v1/inspections/{P2}/thickness/readings", {"rows": [{"cml": "W-04", "method": "PEC"}]})
     check(f"a PEC reading needs a wall ({s})", s == 400)
     s, _ = api("DELETE", f"/v1/inspections/{P2}/thickness/readings/{RUN}-w03?method=PEC")
@@ -145,6 +183,19 @@ try:
         ctx, page, errors = open_signed_in(br, AO[0], wait_ms=2500, viewport={"width": 1440, "height": 1100})
         try:
             print("In the browser")
+            page.goto(f"{APP}/dashboard/projects/{P2}/classes", wait_until="load")
+            note = page.locator("[data-part=class-methods]")
+            check(f"Defect classes: those for PAUT and UT, the visual one on asking ({note.inner_text() if note.count() else None!r})",
+                  wait(lambda: note.count() == 1 and "PAUT, UT" in note.inner_text(), 30) and page.get_by_text("Coating damage", exact=True).count() == 0
+                  and page.get_by_text("Lack of fusion", exact=True).count() == 1)
+            page.locator("[data-act=all-methods]").click()
+            check("all of them when asked", wait(lambda: page.get_by_text("Coating damage", exact=True).count() == 1, 10))
+            page.get_by_role("button", name="Add defect class").click()
+            ut = page.get_by_label("Applies to UT"); vis = page.get_by_label("Applies to Visual")
+            check("a new class applies to the inspection's methods; the others folded away",
+                  wait(lambda: ut.count() == 1 and ut.is_checked(), 10) and page.get_by_label("Applies to PAUT").is_checked() and vis.count() == 0
+                  and page.locator("[data-act=other-methods]").count() == 1)
+            page.keyboard.press("Escape"); page.wait_for_timeout(600)
             page.goto(f"{APP}/dashboard/projects/{P2}/thickness", wait_until="load")
             check("the PAUT reading labelled", wait(lambda: page.locator("[data-cml='W-03'] [data-method=PAUT]").count() == 1, 40))
             page.locator("[data-act=ut-add]").click()
@@ -197,6 +248,8 @@ try:
             br.close()
 finally:
     db.execute("delete from records where kind = 'ut_readings' and data->>'assetId' = %s", (VES,))
+    db.execute("delete from records where kind in ('images', 'findings') and id in (%s, %s)", (f"{RUN}-img", f"{RUN}-f1"))
+    db.execute("delete from records where kind in ('datasets', 'tags') and (id like %s or data->>'projectId' in (%s, %s))", (f"projects/{P2}/%", P1, P2))
     db.execute("delete from records where kind = 'asset_tags' and data->>'assetId' = %s", (VES,))
     db.execute("delete from records where kind = 'projects' and id in (%s, %s)", (P1, P2))
     db.execute("delete from records where kind = 'assets' and id = %s", (VES,))

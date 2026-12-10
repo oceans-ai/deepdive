@@ -310,7 +310,7 @@ const BLADES = ['A', 'B', 'C'];
                   <span class="d">{{ v.date | date:'MMM y' }}</span>
                   @for (h of at(v.projectId); track h.findingId) {
                     <span class="badge sm" [style.background]="colour(h.condition)" [style.color]="ink(h.condition)">{{ h.severityLabel || label(h.condition) }}</span>
-                    <span class="muted">{{ h.method === 'ut' ? 'UT reading' : h.method === 'paut' ? 'PAUT reading' : h.method === 'pec' ? 'PEC reading (screening)' : h.method }}{{ h.aiPending ? ' · AI, not accepted' : '' }}{{ h.method !== 'ut' && h.reviewStatus === 'checked' ? ' · checked' : h.method !== 'ut' && h.reviewStatus === 'reviewed' ? ' · reviewed' : '' }}</span>
+                    <span class="muted">{{ historyWord(h) }}{{ h.aiPending ? ' · AI, not accepted' : '' }}{{ h.findingId && h.reviewStatus === 'checked' ? ' · checked' : h.findingId && h.reviewStatus === 'reviewed' ? ' · reviewed' : '' }}</span>
                   } @empty { <span class="muted">not recorded</span> }
                 </li>
               }
@@ -665,6 +665,11 @@ export class AssessComponent implements OnInit, OnDestroy {
   /** The kinds of case shown (shared/data-layers.component.ts): defects from findings, and UT (thinning CMLs). */
   readonly layerDefs = [{ key: 'defects', label: 'Defects' }, { key: 'ut', label: 'Thickness (UT, PEC)' }];
   layersOn = new Set<string>(['defects', 'ut']);
+  /** A history entry's method: a reading (no finding) by its kind, else the finding's method ("PAUT", "visual"). */
+  historyWord(h: any): string {
+    if (!h.findingId && ['ut', 'paut', 'pec'].includes(h.method)) { return h.method === 'pec' ? 'PEC reading (screening)' : `${h.method.toUpperCase()} reading`; }
+    return ['ut', 'paut', 'pec'].includes(h.method) ? h.method.toUpperCase() : h.method;
+  }
   methodsText(ms: string[]): string { return (ms || []).map(m => ['ut', 'paut', 'pec'].includes(m) ? m.toUpperCase() : m).join(' and '); }
   private layerOk(c: any): boolean { return c.kind === 'ut' ? this.layersOn.has('ut') : this.layersOn.has('defects'); }
   count(f: Filter): number { return (this.view?.cases || []).filter(c => this.layerOk(c) && this.inPart(c) && this.matches(c, f)).length; }

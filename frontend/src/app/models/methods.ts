@@ -11,7 +11,20 @@ export const METHODS: Method[] = [
   { key: 'visual', label: 'Visual', icon: 'visibility' },
   { key: 'thermal', label: 'Thermal', icon: 'device_thermostat' },
   { key: 'xray', label: 'X-ray', icon: 'blur_on' },
+  // ultrasonic and eddy current (1.0.3): a defect class can apply to them, a finding be marked with them, an inspection
+  // use them; their wall readings are kept by CML with the same method (api/thickness.ts, issues #4 and #5)
+  { key: 'ut', label: 'UT', icon: 'graphic_eq' },
+  { key: 'paut', label: 'PAUT', icon: 'grid_on' },
+  { key: 'pec', label: 'PEC', icon: 'sensors' },
 ];
+
+/** The thickness-reading method (api/thickness.ts: 'UT' | 'PAUT' | 'PEC') of an inspection method, if it has one. */
+export const READING_METHOD: Record<string, string> = { ut: 'UT', paut: 'PAUT', pec: 'PEC' };
+
+/** Whether an inspection only uses ultrasonic or eddy current methods (its images are then scans, not photos). */
+export function ndtOnly(methods: string[]): boolean {
+  return !!methods.length && methods.every(m => !!READING_METHOD[m]);
+}
 
 export function methodOf(key: string): Method { return METHODS.find(m => m.key === key) || METHODS[0]; }
 
@@ -37,9 +50,12 @@ export function classFits(classes: any[], f: any): boolean {
   return !c || classMethods(c).includes(findingMethod(f));
 }
 
+/** A method's label inside a sentence: "thermal", but "PAUT". */
+export function methodWord(key: string): string { const l = methodOf(key).label; return l === l.toUpperCase() ? l : l.toLowerCase(); }
+
 /** "Visual, thermal" */
 export function methodsText(keys: string[]): string {
-  return keys.map((k, i) => i ? methodOf(k).label.toLowerCase() : methodOf(k).label).join(', ');
+  return keys.map((k, i) => i ? methodWord(k) : methodOf(k).label).join(', ');
 }
 
 /** An inspection's methods: as recorded (it can hold thermal and visual data sets), else its type (older inspections). */

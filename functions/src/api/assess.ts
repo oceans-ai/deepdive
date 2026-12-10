@@ -243,8 +243,7 @@ async function utCases(store: Store, asset: any, recs: any[], tagNames: Map<stri
   for (const [tagId, ps] of pecByTag) {
     const last = ps[ps.length - 1];
     if (!last?.screen) { continue; }
-    const measuredSince = (d.readings || []).some((r: any) => r.tagId === tagId && String(r.date) >= String(last.date));
-    if (measuredSince) { continue; }
+    if (last.followedUp) { continue; }
     const a: any = byTag.get(tagId) || {};
     const atTmin = a.tmin !== null && a.tmin !== undefined && last.value <= a.tmin;
     const history = ps.map((p: any) => ({ findingId: null, projectId: p.projectId, date: String(p.date).slice(0, 10), defectClass: 'Wall loss indicated (PEC)',

@@ -127,7 +127,7 @@ The check is `dev/smoke/packs_modules_smoke.py`. Tests that put made-up plant la
 ## Equipment kinds and data sources (P6)
 
 - **Equipment kinds** are one catalogue in `functions/src/packs.ts` (`EQUIPMENT_KINDS`: label, icon, specifications): camera, drone, irradiance meter, IV curve tracer, ROV, UT thickness gauge, CP probe, rope access kit, other. Each pack lists the kinds its work uses. The equipment register offers the organisation's packs' kinds (Other last), and still lists items of any kind. The API refuses a kind outside the catalogue. Report equipment sections take their labels and specifications from the catalogue.
-- **Data sources:** each has a data type (images, video, X-ray). Readings (UT, CP, IV curves, SCADA) are marked `later` and come with data streams. The plant layout is a module (P5), not a data set. A data set's **Source** (Review › data set menu › Name, source, type and note) is one of its asset's pack's sources, and its type follows it. Another type clears it. The source shows in the data set's summary line (`dataSource` on `POST`/`PATCH /v1/datasets`).
+- **Data sources:** each has a data type (images, video, X-ray, PAUT / UT scans). Readings (UT, CP, IV curves, SCADA) are marked `later` and come with data streams. The plant layout is a module (P5), not a data set. A data set's **Source** (Review › data set menu › Name, source, type and note) is one of its asset's pack's sources, and its type follows it. Another type clears it. The source shows in the data set's summary line (`dataSource` on `POST`/`PATCH /v1/datasets`).
 - **Reports:** a `dataSets` collection (name, source, type, images and videos, equipment, note, date) and a ready-made "Data collected" section.
 
 ### Wind: support structures and subsea parts
@@ -164,7 +164,7 @@ The check is `dev/smoke/standards_applied_smoke.py`.
 | Measurements | Number (unit, range), choice, yes / no or text. For one of its packs or all. "Asked for by" lists words of the defect classes that ask for it first | The finding panel; checked like a pack's (`checkedValues`); report finding fields (`finding.own…`); the findings export, labelled with its unit |
 | Standards | Its own procedures and specifications, for one pack or all | The standards library on Standards and profiles; the profile editor's picker |
 | Kinds of equipment | With specifications (a unit in brackets) | The equipment register; report equipment sections |
-| Data sources | Images, thermal, video or X-ray, for one pack or all | A data set's Source; the report's data sets |
+| Data sources | Images, thermal, video, X-ray or PAUT / UT scans, for one pack or all | A data set's Source; the report's data sets |
 
 - Keys of its own start with `own` (e.g. "Bolt torque" → `ownBoltTorque`), so they never meet a pack's. A key is kept when its label changes.
 - For an asset, the additions of its owner and of the workspace it is worked on in both apply (`additionsOfAsset`).

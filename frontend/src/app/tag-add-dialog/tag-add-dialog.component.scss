@@ -86,3 +86,6 @@ span.active{
 .methods { border: 1px solid var(--dd-line); border-radius: 4px; padding: 6px 10px; }
 .methods legend { width: auto; font-size: 0.78rem; font-weight: 600; color: var(--dd-ink-2); margin: 0; padding: 0 4px; }
 .methods label { margin: 0 14px 0 0; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 4px; }
+
+.other-methods { background: none; border: 0; padding: 0; color: var(--dd-primary); cursor: pointer; font: inherit; }
+.other-method { color: var(--dd-ink-2, #555); }

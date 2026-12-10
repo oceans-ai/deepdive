@@ -201,7 +201,7 @@ export class AssetLifelineComponent implements OnChanges, AfterViewInit, OnDestr
     const dates: number[] = [now];
     this.inspections.forEach(p => p.inspectionDate && dates.push(ms(p.inspectionDate)));
     this.events.forEach(e => e.date && dates.push(ms(e.date)));
-    (this.ut?.readings || []).forEach((r: any) => r.date && dates.push(ms(r.date)));
+    [...(this.ut?.readings || []), ...(this.ut?.pec || [])].forEach((r: any) => r.date && dates.push(ms(r.date)));
     (this.schedule?.items || []).forEach(i => i.nextDue && dates.push(ms(i.nextDue)));
     if (this.schedule?.commissioned) { dates.push(ms(this.schedule.commissioned)); }
     if (this.range === '5y') { return [now - 4 * 365 * DAY, now + 365 * DAY]; }
@@ -283,30 +283,38 @@ export class AssetLifelineComponent implements OnChanges, AfterViewInit, OnDestr
                               tip: `${String(p.inspectionDate).slice(0, 10)}: ${p.name} · ${c.label}`, link: ['/dashboard/projects', p.id] };
                    }) });
     }
-    // UT: each day CMLs were measured (coloured by the worst of them), the next due and any stretch overdue
+    // Thickness (UT, PAUT, PEC): each day CMLs were measured (coloured by the worst of them), the next due and any stretch
+    // overdue; a PEC screening that still asks for UT colours its day amber
     const cmls = (this.ut?.cmls || []).filter((c: any) => !this.utTags || this.utTags.has(c.id));
     if (cmls.length) {
       const ids = new Set(cmls.map((c: any) => c.id));
       const nameOf = new Map(cmls.map((c: any) => [c.id, c.name]));
       const as = new Map((this.ut.assessment?.cmls || []).filter((a: any) => ids.has(a.tagId)).map((a: any) => [a.tagId, a]));
       const byDay = new Map<string, any[]>();
-      (this.ut.readings || []).filter((r: any) => ids.has(r.tagId) && r.date).forEach((r: any) => {
+      const pecs = (this.ut.pec || []).filter((p: any) => ids.has(p.tagId) && p.date);
+      [...(this.ut.readings || []).filter((r: any) => ids.has(r.tagId) && r.date), ...pecs].forEach((r: any) => {
         const d = String(r.date).slice(0, 10); byDay.set(d, [...(byDay.get(d) || []), r]); });
+      const methods = ['UT', 'PAUT', 'PEC'].filter(m => [...(this.ut.readings || []), ...pecs].some((r: any) => (r.method || 'UT') === m));
+      const word = methods.length ? methods.join(', ') : 'UT';
       const marks: Mark[] = [], bands: Band[] = [];
       Array.from(byDay.entries()).sort((a, b) => a[0].localeCompare(b[0])).forEach(([d, rs]) => {
         if (!inView(d)) { return; }
-        const thin = rs.slice().sort((a: any, b: any) => a.value - b.value)[0];
+        const wall = rs.filter((r: any) => r.method !== 'PEC'), pec = rs.filter((r: any) => r.method === 'PEC');
+        const thin = (wall.length ? wall : rs).slice().sort((a: any, b: any) => a.value - b.value)[0];
         const tmin = (as.get(thin.tagId) as any)?.tmin ?? null;
-        const colour = rs.some((r: any) => { const t = (as.get(r.tagId) as any)?.tmin; return t != null && r.value <= t; }) ? '#c62828' : '#2e7d32';
-        marks.push({ x: x(d), kind: 'done', colour, label: `UT ${d}`, link: thin.projectId ? ['/dashboard/projects', thin.projectId, 'thickness'] : undefined,
-                     tip: `${d}: ${rs.length} CML${rs.length === 1 ? '' : 's'} measured, thinnest ${nameOf.get(thin.tagId) || ''} ${thin.value} mm${tmin != null ? ` (tmin ${tmin} mm)` : ''}` });
+        const open = pec.filter((p: any) => p.screen && !p.followedUp).length;
+        const colour = wall.some((r: any) => { const t = (as.get(r.tagId) as any)?.tmin; return t != null && r.value <= t; }) ? '#c62828' : open ? '#e0a100' : '#2e7d32';
+        const said = [wall.length ? `${wall.length} CML${wall.length === 1 ? '' : 's'} measured, thinnest ${nameOf.get(thin.tagId) || ''} ${thin.value} mm${tmin != null ? ` (tmin ${tmin} mm)` : ''}` : '',
+                      pec.length ? `${pec.length} PEC screened${open ? `, ${open} asking for UT` : ''}` : ''].filter(Boolean).join('; ');
+        marks.push({ x: x(d), kind: 'done', colour, label: `Thickness ${d}`, link: thin.projectId ? ['/dashboard/projects', thin.projectId, 'thickness'] : undefined,
+                     tip: `${d}: ${said}` });
       });
       const next = Array.from(as.values()).map((a: any) => a.next).filter(Boolean).sort()[0] || null;
       if (next) {
-        if (next >= now) { if (inView(next)) { marks.push({ x: x(next), kind: 'due', label: 'UT next due', tip: `UT next due ${next}` }); } }
-        else { bands.push({ x1: clamp(x(next)), x2: clamp(x(now)), kind: 'overdue', label: 'Overdue', tip: `Overdue: UT due ${next}, ${Math.round((ms(now) - ms(next)) / DAY)} days ago` }); }
+        if (next >= now) { if (inView(next)) { marks.push({ x: x(next), kind: 'due', label: 'UT next due', tip: `Wall measurement next due ${next}` }); } }
+        else { bands.push({ x1: clamp(x(next)), x2: clamp(x(now)), kind: 'overdue', label: 'Overdue', tip: `Overdue: wall measurement due ${next}, ${Math.round((ms(now) - ms(next)) / DAY)} days ago` }); }
       }
-      lanes.push({ key: 'ut', title: 'UT (wall thickness)', sub: `${cmls.length} CML${cmls.length === 1 ? '' : 's'}`, marks, bands: bands.filter(b => b.x2 > b.x1) });
+      lanes.push({ key: 'ut', title: `Thickness (${word})`, sub: `${cmls.length} CML${cmls.length === 1 ? '' : 's'}`, marks, bands: bands.filter(b => b.x2 > b.x1) });
     }
     if (this.events.length) {
       lanes.push({ key: 'events', title: 'Lifecycle events', sub: `${this.events.length} recorded`, bands: [],

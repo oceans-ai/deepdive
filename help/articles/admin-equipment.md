@@ -27,7 +27,7 @@ Drones, cameras and meters used on inspections, with their specifications and ca
 - Template figures are the manufacturer's published ones: check them against the unit's datasheet and calibration certificate.
 - The kinds offered come from your industry packs (for example IV curve tracer, ROV, UT thickness gauge, CP probe, rope access kit); add your own kinds on [Industry packs](help:admin-industry-packs).
 - Reports' **Equipment used** section lists the inspection's equipment, specifications and calibration on the inspection's date.
-- Inspection methods (visual, thermal …) come from the profiles' inspection types, not from here.
+- Inspection methods (visual, thermal, UT, PAUT, PEC …) come from the profiles' inspection types, not from here.
 
 ## Related
 - [Industry packs](help:admin-industry-packs)
