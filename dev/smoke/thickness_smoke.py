@@ -149,7 +149,9 @@ try:
     cat = api("GET", "/v1/templates/catalogue")[1]
     cml_col = next((c for c in cat.get("collections", []) if c["key"] == "cmls"), {})
     recipe = next((r for r in cat.get("recipes", []) if r["key"] == "process-cml"), {})
-    check(f"a CML table to build reports from ({len(cml_col.get('fields', []))} fields) and the pack's section", len(cml_col.get("fields", [])) >= 12 and recipe.get("pack") == "process")
+    # Thickness at each CML is a section for every industry since 1.0.3 (Thickness at each CML in every industry): no pack of its own
+    check(f"a CML table to build reports from ({len(cml_col.get('fields', []))} fields) and its section for every industry (pack {recipe.get('pack')!r})",
+          len(cml_col.get("fields", [])) >= 12 and recipe.get("key") == "process-cml" and not recipe.get("pack"))
     s, r = api("POST", "/v1/templates/render", {"template": {"title": "x", "body": recipe.get("blocks", [])}, "inspectionId": P[3], "format": "html"})
     txt = " ".join(re.sub(r"<[^>]+>", " ", r.get("html", "")).split())
     check(f"the 2024 inspection's: its rules, CML-2 below tmin, CML-1 at 12 years ({s})", s == 200 and "Draft rules" in txt and "At or below tmin" in txt
