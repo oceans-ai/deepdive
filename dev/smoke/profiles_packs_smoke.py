@@ -50,8 +50,11 @@ with sync_playwright() as p:
         mine_end = rows.index("wind-turbine") if "wind-turbine" in rows else 99
         check(f"the library: for its packs first ({groups})", groups and groups[0].lower().startswith("for your industry packs")
               and "wind-turbine" in rows and all(rows.index(k) > mine_end for k in ("offshore-jacket", "general-asset") if k in rows))
-        check("each named by its pack", "Wind" in page.locator("[data-library=wind-turbine]").inner_text()
-              and "Generic" in page.locator("[data-library=general-asset]").inner_text())
+        # a profile the organisation has (at any level) leaves the library list: the demo data adopts the general asset
+        # for some clients, so the second pack is whichever of these is still listed
+        other = next(((k, n) for k, n in (("general-asset", "Generic"), ("offshore-jacket", "Offshore"), ("subsea-pipeline", "Offshore")) if k in rows), None)
+        check(f"each named by its pack ({other})", "Wind" in page.locator("[data-library=wind-turbine]").inner_text()
+              and other and other[1] in page.locator(f"[data-library={other[0]}]").inner_text())
         std = page.locator("[data-part=standards-library]").inner_text()
         check("the standards its packs refer to (Wind's and Solar's, not Offshore's)", "IEC 61400-1" in std and "IEC TS 62446-3" in std and "ISO 19902" not in std)
         page.screenshot(path="/out/profiles_packs.png", full_page=True)
