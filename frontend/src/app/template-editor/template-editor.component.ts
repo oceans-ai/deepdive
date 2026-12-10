@@ -611,7 +611,7 @@ export class TemplateEditorComponent implements OnInit, OnDestroy {
         if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); }
         this.objectUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
         this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl + '#view=FitH');
-        this.warnings = r.warnings || []; this.pages = r.pages || 0; this.problem = '';
+        this.warnings = [...(r.warnings || []), ...((r as any).advice || [])]; this.pages = r.pages || 0;   // advice: what the template leaves out of the data this.problem = '';
         const x = r as any;
         this.values = x.values || {}; this.unknown = x.unknown || []; this.missing = x.missing || []; this.counts = x.counts || {};
       })

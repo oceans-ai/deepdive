@@ -181,6 +181,7 @@ const STATUS: Record<string, [string, string]> = {
               <span class="hp__spacer"></span>
               @if (r.final?.hash) { <span class="mono hash" [title]="'SHA-256 of the issued PDF: ' + r.final.hash" data-part="hash">SHA-256 {{ r.final.hash.slice(0, 12) }}…</span> }
               <button mat-icon-button (click)="preview()" aria-label="Refresh" title="Refresh"><mat-icon>refresh</mat-icon></button></div>
+            @for (a of advice; track a) { <p class="advice" data-part="report-advice"><mat-icon>info</mat-icon> {{ a }}</p> }
             @if (warnings.length) { <details class="warn"><summary>{{ warnings.length }} details with no value</summary><ul>@for (w of warnings; track w) { <li>{{ w }}</li> }</ul></details> }
             <div class="hp__frame">@if (loading) { <div class="hp__busy"><mat-spinner diameter="24"></mat-spinner></div> }
               @if (pdfUrl) { <iframe [src]="pdfUrl" title="Report" data-part="pdf"></iframe> }</div>
@@ -234,6 +235,7 @@ const STATUS: Record<string, [string, string]> = {
     .hp__pbar { display: flex; align-items: center; gap: 4px; }
     .hash { font-family: var(--dd-font-mono); font-size: 0.78rem; color: var(--dd-ink-2); }
     .warn { font-size: 0.84rem; color: var(--dd-ink-2); } .warn ul { columns: 2; }
+    .advice { display: flex; gap: 6px; align-items: flex-start; font-size: 0.86rem; color: var(--dd-warn, #a86400); margin: 4px 0 6px; } .advice mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
     .hp__frame { position: relative; flex: 1; min-height: 420px; border: 1px solid var(--dd-line); border-radius: var(--dd-radius); background: var(--dd-viewer); }
     .hp__frame iframe { width: 100%; height: 100%; border: 0; }
     .hp__busy { position: absolute; top: 8px; right: 8px; }
@@ -253,6 +255,8 @@ export class HtmlReportPageComponent implements OnInit, OnDestroy {
   showing: 'draft' | 'final' = 'draft';
   pages = 0;
   warnings: string[] = [];
+  /** What the report leaves out of the inspection's data (thickness readings it has no section for). */
+  advice: string[] = [];
   pdfUrl: SafeResourceUrl | null = null;
   private objectUrl = '';
   private finalData: { pdf: string, name?: string } | null = null;
@@ -464,7 +468,7 @@ export class HtmlReportPageComponent implements OnInit, OnDestroy {
       if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); }
       this.objectUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl);
-      this.pages = r.pages || 0; this.warnings = r.warnings || [];
+      this.pages = r.pages || 0; this.warnings = r.warnings || []; this.advice = r.advice || [];
     }).catch(e => { if (mine === this.run) { this.toastr.error('', e.message); } }).finally(() => { if (mine === this.run) { this.loading = false; } });
   }
 

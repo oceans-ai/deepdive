@@ -18,6 +18,9 @@ import { SubseaItem, subseaMapSvg } from '../subsea-map';
 import { Substructure } from '../subsea';
 import { Jacket, membersOf } from '../jacket';
 
+/** Finding fields that are measurements of one method or another: a fields row for one the finding hasn't is left out. */
+const MEASURE_ROWS = new Set(['finding.deltaT', 'finding.maxTemp', 'finding.length', 'finding.area', 'finding.measurements', 'finding.imageMeasurements']);
+
 /** A stored image and the outlines on it, in the frame of the image as stored (the 1280 px medium copy). */
 /** shapes: outlines in the image's pixels; dashed: mapped from another picture of the same spot (outline-map.ts). */
 export interface ImageRef { path: string, w: number, h: number, shapes: { shape: string, points: number[], dashed?: boolean }[], camera?: string | null,
@@ -65,7 +68,7 @@ export interface RenderOptions {
   watermark?: string;
 }
 
-export interface Rendered { html: string, warnings: string[], unknown: string[], missing: string[], images: ImageSpec[] }
+export interface Rendered { html: string, warnings: string[], unknown: string[], missing: string[], images: ImageSpec[], advice: string[] }
 
 /** The marker an image takes in the HTML until the API puts it in (images.ts). */
 export const imageMarker = (n: number) => `@@DDIMG${n}@@`;
@@ -239,7 +242,10 @@ export function renderReport(t: ReportTemplate, ctx: ReportContext, opts: Render
       case 'text':
         return `<div class="text${b.align ? ` a-${b.align}` : ''}${b.size && b.size !== 'normal' ? ` s-${b.size}` : ''}${b.tone ? ` t-${b.tone}` : ''}">${fillHtml(b.html, scope)}</div>`;
       case 'fields': {
-        const cells = b.rows.map(r => `<th>${fill(r.label, scope)}</th><td>${show(r.field, scope) || '<span class="none">—</span>'}</td>`);
+        // a finding's measurements belong to the method that took them (ΔT to thermal, a length to a photo's outline,
+        // its measurements to whatever sized it): a row for one it doesn't have is left out, not shown empty
+        const shown = b.rows.filter(r => !MEASURE_ROWS.has(r.field) || !!show(r.field, scope));
+        const cells = shown.map(r => `<th>${fill(r.label, scope)}</th><td>${show(r.field, scope) || '<span class="none">—</span>'}</td>`);
         const rows: string[] = [];
         for (let i = 0; i < cells.length; i += b.columns) { rows.push(`<tr>${cells.slice(i, i + b.columns).join('')}${b.columns === 2 && i + 1 >= cells.length ? '<th></th><td></td>' : ''}</tr>`); }
         return `<table class="fields c${b.columns}"><tbody>${rows.join('')}</tbody></table>`;
@@ -403,7 +409,29 @@ export function renderReport(t: ReportTemplate, ctx: ReportContext, opts: Render
     ...[...missing].filter(k => !unknown.has(k)).map(k => `No value for ${labelOf(k)}`),
     ...notFound,
   ];
-  return { html, warnings, unknown: [...unknown], missing: [...missing].filter(k => !unknown.has(k)), images };
+  return { html, warnings, unknown: [...unknown], missing: [...missing].filter(k => !unknown.has(k)), images, advice: adviceOf(t, ctx) };
+}
+
+/** Every block of a template, those inside repeats, boxes and columns too. */
+function allBlocks(list: any[] = []): any[] {
+  return list.flatMap((b: any) => [b, ...allBlocks(b?.blocks), ...(Array.isArray(b?.columns) ? b.columns.flatMap((c: any) => allBlocks(c?.blocks)) : [])]);
+}
+
+/**
+ * What the report leaves out of the inspection's data (1.0.3): thickness readings (UT, PAUT, PEC) the template has no
+ * section for. Said beside the preview, so whoever makes the report can add the section.
+ */
+export function adviceOf(t: ReportTemplate, ctx: ReportContext): string[] {
+  const out: string[] = [];
+  const cmls = (ctx.collections?.cmls || []).filter((c: any) => c.reading !== null && c.reading !== undefined).length;
+  const pec = (ctx.collections?.pec || []).length;
+  const shows = new Set(allBlocks(t.body).map((b: any) => b?.source).filter(Boolean));
+  if ((cmls && !shows.has('cmls')) || (pec && !shows.has('pec'))) {
+    const what = [cmls ? `${cmls} CML${cmls === 1 ? '' : 's'} with wall readings` : '', pec ? `${pec} PEC screening reading${pec === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
+    out.push(`This inspection has thickness readings (${what}) that this report doesn't show. Add the ready-made section Thickness at each CML `
+      + `to its template (Admin › Report templates › the template › Sections › Add › Ready-made sections) and publish it; then Use template on the report, or make a new one.`);
+  }
+  return out;
 }
 
 /** A field's name for people: the catalogue's label, or "Findings: Location (tags)" for a collection's field. */

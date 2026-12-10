@@ -35,7 +35,7 @@ One formal report of an inspection, from draft to issued: its wording, sections 
 - {needs: edit} **Delete this draft** (the ⋮ menu), while it isn't locked.
 
 ## The first time
-Make the first report from the inspection's **Reports** tab › **New report from template**. It opens here as a draft. Look over the preview: **n details with no value** above it lists placeholders the inspection hasn't filled yet (its scope, a client …).
+Make the first report from the inspection's **Reports** tab › **New report from template**. It opens here as a draft. Look over the preview: **n details with no value** above it lists placeholders the inspection hasn't filled yet (its scope, a client …). When the inspection has thickness readings (UT, PAUT or PEC) the report has no section for, a note above the preview says so: add the ready-made section **Thickness at each CML** to the template (Admin › Report templates › the template › Sections › Add › Ready-made sections), publish it, then **Use template v…** on the report (your wording edits are kept) or make a new one. The **Standard inspection report** has a **Wall thickness** section of its own, shown when the inspection has readings.
 
 ## Good to know
 - Numbers and data can't be edited in a report: change them at their source (a finding, the inspection's Setup) and the draft shows the change.

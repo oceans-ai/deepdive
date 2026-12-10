@@ -23,7 +23,7 @@ import { thermalValues, thicknessValues } from '../standards-values';
 import { captureConditions } from '../environment/capture';
 import { dateOf } from '../thickness';
 import { PICTURE_KINDS } from '../cameras';
-import { additionsOf, allSpecFields, classOfAsset, industryOfClass, dataSetSourcesOf, specLines } from '../packs';
+import { additionsOf, allMeasurements, allSpecFields, classOfAsset, industryOfClass, dataSetSourcesOf, specLines } from '../packs';
 import { additionsOfAsset } from './modules';
 import { appliedOf, classApplies } from '../standards-applied';
 import { RECIPES } from '../reports/recipes';
@@ -106,6 +106,18 @@ export function liveFindings(all: Doc[]): { f: Doc, ref: string }[] {
     .map((f, i) => ({ f, ref: f.ref || `F-${String(i + 1).padStart(3, '0')}` }));
 }
 
+/** An asset class's name for people (frontend models/hierarchy.ts ASSET_CLASSES), not its key ("generic-asset"). */
+const CLASS_NAMES: Record<string, string> = {
+  'wind-turbine': 'Wind turbine', 'offshore-substation': 'Offshore substation', 'met-mast': 'Met mast', 'solar-block': 'Solar block',
+  'inverter-station': 'Inverter station', platform: 'Platform', jacket: 'Jacket', flare: 'Flare', pipeline: 'Pipeline', riser: 'Riser',
+  'subsea-structure': 'Subsea structure', 'subsea-cable': 'Subsea cable', 'process-unit': 'Process unit', 'storage-tank': 'Storage tank',
+  'pressure-vessel': 'Pressure vessel', 'piping-system': 'Piping system', vessel: 'Vessel', bridge: 'Bridge', 'telecom-tower': 'Telecom tower',
+  building: 'Building', 'generic-asset': 'General asset' };
+export function classNameOf(key: string | null | undefined): string {
+  if (!key) { return ''; }
+  return CLASS_NAMES[key] || key.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+}
+
 export async function inspectionContext(store: Store, project: Doc, logo?: string | null, opts: { pictures?: boolean } = {}): Promise<ReportContext> {
   const asset = project.assetId ? await store.records.get('assets', project.assetId) : null;
   const [site, vendor, owner, initialsAll, findingsAll] = await Promise.all([
@@ -129,6 +141,11 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
   const tags = new Map((await Promise.all(tagIds.map(id => store.records.get('asset_tags', id)))).filter(Boolean).map(t => [t!.id, t!.name]));
   // daily reports don't show findings' pictures or history: not looked up for them
   const cmp = opts.pictures === false ? { media: {}, change: {} as Record<string, any>, resolved: [], history: [], summary: {} } : await compareAndPicture(store, project, live);
+  // each finding's measurements in words (the pack's and the organisation's own, with units): what was sized, whatever
+  // the method (a PAUT indication's length and through-wall height, a blade crack's length …)
+  const measureDefs = allMeasurements(asset ? await additionsOfAsset(store, asset) : undefined).filter(m => m.computed !== 'thermal.deltaT');
+  const measuresOf = (f: any): string => measureDefs.filter(m => f.values && f.values[m.key] !== undefined && f.values[m.key] !== null && f.values[m.key] !== '')
+    .map(m => `${m.label} ${m.type === 'yesno' ? (f.values[m.key] ? 'yes' : 'no') : f.values[m.key]}${m.unit && m.type === 'number' ? (m.unit === '%' ? ' %' : ` ${m.unit}`) : ''}`).join(' · ');
   const findings = numbered.map(({ f, ref }) => ({
     _key: f.id, change: cmp.change[f.id]?.change || '', previousSeverity: cmp.change[f.id]?.previousSeverity || '', previousDate: cmp.change[f.id]?.previousDate || null,
     ref, class: f.defectClass || f.classKey || '', severity: typeof f.severity === 'number' ? f.severity : null,
@@ -141,6 +158,7 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
     // the industry packs' measurements, and those saved on its image (P2)
     ...(f.values && typeof f.values === 'object' ? f.values : {}),
     imageMeasurements: (cmp.media[f.id]?.own?.lines || []).map((l: any) => l.text).join('; '),
+    measurements: measuresOf(f),
   }));
   const counts: Record<string, number> = {};
   findings.forEach(f => { if (f.severityLabel) { counts[f.severityLabel] = (counts[f.severityLabel] || 0) + 1; } });
@@ -178,7 +196,7 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
 
   const report = {
     title: initials.reportTitle || '', documentNumber: initials.documentNumber || '', projectNumber: initials.projectNumber || '',
-    contractNumber: initials.contractNumber || '', revision: initials.revision || '', date: when(initials.date) || new Date().toISOString().slice(0, 10),
+    contractNumber: initials.contractNumber || '', revision: initials.revision || String((project.sealed?.revision || 0) + 1), date: when(initials.date) || new Date().toISOString().slice(0, 10),
     author: initials.author || '', checker: initials.checker || '', approver: initials.approver || '', status: 'draft',
   };
   const values: Record<string, any> = {
@@ -191,7 +209,7 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
     'site.name': site?.name || '', 'site.type': site?.siteType || '', 'site.location': site?.location || '', 'site.description': site?.description || '',
     'site.latitude': site?.latitude ?? null, 'site.longitude': site?.longitude ?? null,
     'asset.name': asset?.assetName || '', 'asset.ref': asset?.assetId || '', 'asset.number': asset?.assetNumber || '', 'asset.type': asset?.assetType || '',
-    'asset.industry': asset?.industry || industryOfClass(classOfAsset(asset)) || '', 'asset.class': asset?.eqClass || asset?.assetClass || '', 'asset.subClass': asset?.eqSubClass || '',
+    'asset.industry': asset?.industry || industryOfClass(classOfAsset(asset)) || '', 'asset.class': asset?.eqClass || classNameOf(asset?.assetClass) || '', 'asset.subClass': asset?.eqSubClass || '',
     'asset.location': asset?.location || '', 'asset.country': asset?.country || '', 'asset.commissioned': when(asset?.dateOfComm),
     'asset.latitude': asset?.latitude ?? null, 'asset.longitude': asset?.longitude ?? null, 'asset.contactName': asset?.contactName || '',
     'asset.contactEmail': asset?.email || '', 'asset.workContact': asset?.workContact || '', 'asset.mobileContact': asset?.mobileContact || '',
@@ -282,7 +300,10 @@ export async function inspectionContext(store: Store, project: Doc, logo?: strin
   const th = asset ? await thicknessOf(store, { ...asset, id: project.assetId }, dateOf(project.inspectionDate)).catch(() => null) : null;
   const STATE_TEXT: Record<string, string> = { 'below-tmin': 'At or below tmin', due: 'Measurement due', 'no-tmin': 'No tmin given',
                                                'one-reading': 'One reading', 'no-reading': 'Not measured', ok: 'Within tmin' };
-  const cmls = (th?.cmls || []).map((c: any) => {
+  // a CML only PEC has screened so far is in the PEC table, not here as "not measured" (as on the Thickness tab)
+  const walled = new Set((th?.readings || []).map((r: any) => r.tagId));
+  const pecOnly = new Set((th?.pec || []).map((p: any) => p.tagId).filter((id: string) => !walled.has(id)));
+  const cmls = (th?.cmls || []).filter((c: any) => !pecOnly.has(c.id)).map((c: any) => {
     const a: any = th!.assessment.cmls.find((x: any) => x.tagId === c.id) || {};
     const mine: any = th!.readings.find((r: any) => r.tagId === c.id && r.projectId === project.id);
     const before = mine ? a.previous : a.latest;
@@ -443,11 +464,11 @@ export async function render(store: Store, uid: string, b: any, authorization: s
   // list has, and (asked for) each field's value as text
   const extra = { unknown: out.unknown, missing: out.missing, counts: Object.fromEntries(Object.entries(ctx.collections || {}).map(([k, v]) => [k, (v || []).length])),
                   ...(b?.withValues ? { values: valuesAsText(ctx.values) } : {}) };
-  if (format === 'check') { return { warnings: out.warnings, used, ...extra }; }
+  if (format === 'check') { return { warnings: out.warnings, advice: out.advice || [], used, ...extra }; }
   const html = await putImagesIn(out.html, out.images);
-  if (format === 'html') { return { html, warnings: out.warnings, used, ...extra }; }
+  if (format === 'html') { return { html, warnings: out.warnings, advice: out.advice || [], used, ...extra }; }
   const { pdf, pages } = await htmlToPdf(html, authorization);
-  return { pdf: pdf.toString('base64'), pages, warnings: out.warnings, used, ...extra };
+  return { pdf: pdf.toString('base64'), pages, warnings: out.warnings, advice: out.advice || [], used, ...extra };
 }
 
 /** Field values as short text (the placeholder picker shows what each would put in): images as "(image)". */

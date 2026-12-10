@@ -115,17 +115,30 @@ const STANDARD = {
     { id: 'res', type: 'table', source: 'resolved', columns: [
       { label: 'Ref then', field: 'ref', width: 14 }, { label: 'Defect class', field: 'class' }, { label: 'Severity then', field: 'severityLabel', width: 18 }] },
     { ...h('Findings in detail'), id: 'det-h', when: 'findings' },
-    text('<p>Each finding of moderate severity or more: its details, the thermal and visual images of the capture, and the same spot at the previous inspection.</p>',
+    text('<p>Each finding above the lowest severity level: its details and measurements, its pictures, and the same spot at the previous inspection.</p>',
       { id: 'det-t', when: 'findings' }),
     { id: 'det', type: 'repeat', source: 'findings', filter: [{ field: 'severity', op: 'gte', value: 2 }], limit: 200, blocks: [
       { id: 'det-fh', type: 'heading', text: '{{finding.ref}} · {{finding.class}}', level: 2, numbered: true },
       { id: 'det-f', type: 'fields', columns: 2, rows: [{ label: 'Severity', field: 'finding.severityLabel' }, { label: 'Status', field: 'finding.status' },
         { label: 'Location', field: 'finding.location' }, { label: 'Since the previous inspection', field: 'finding.change' },
-        { label: 'ΔT (°C)', field: 'finding.deltaT' }, { label: 'Length (mm)', field: 'finding.length' }] },
+        { label: 'ΔT (°C)', field: 'finding.deltaT' }, { label: 'Length (mm)', field: 'finding.length' },
+        // whatever sized it (a PAUT indication's length and through-wall height …); rows a finding hasn't are left out
+        { label: 'Measurements', field: 'finding.measurements' }] },
       { id: 'det-img', type: 'finding-image', mode: 'crop', with: 'twin', heightMm: 62, caption: true, outline: true },
       { id: 'det-prev', type: 'finding-image', mode: 'crop', with: 'previous', heightMm: 55, caption: true, outline: true, when: 'finding.previousSeverity' },
       { id: 'det-note', type: 'text', html: '<p>{{finding.note}}</p>', when: 'finding.note' },
     ] },
+    // thickness readings (UT, PAUT, PEC), when the inspection has some (1.0.3)
+    { ...h('Wall thickness'), id: 'th-h', when: 'cmls' },
+    { id: 'th-r', type: 'text', html: '<p>{{inspection.thicknessRules}}</p>', when: 'inspection.thicknessRules' },
+    { id: 'th', type: 'table', source: 'cmls', columns: [{ label: 'CML', field: 'name', width: 12 }, { label: 'Component', field: 'component', width: 13 },
+      { label: 'Nominal (mm)', field: 'nominal', width: 8 }, { label: 'tmin (mm)', field: 'tmin', width: 7 }, { label: 'Previous (mm)', field: 'previous', width: 8 },
+      { label: 'This (mm)', field: 'reading', width: 7 }, { label: 'Method', field: 'method', width: 7 }, { label: 'Remaining life (y)', field: 'remainingLife', width: 9 },
+      { label: 'Next', field: 'next', width: 10 }, { label: 'State', field: 'state' }] },
+    { ...h('PEC screening', 2), id: 'th-ph', when: 'pec' },
+    { id: 'th-p', type: 'table', source: 'pec', columns: [{ label: 'CML', field: 'name', width: 14 }, { label: 'Wall (%)', field: 'wallPercent', width: 9 },
+      { label: 'Wall, average (mm)', field: 'wall', width: 11 }, { label: 'Nominal (mm)', field: 'nominal', width: 9 }, { label: 'Footprint (mm)', field: 'footprint', width: 10 },
+      { label: 'Insulation (mm)', field: 'insulation', width: 10 }, { label: 'Follow-up', field: 'followUp' }] },
     h('Inspection team'),
     { id: 'team', type: 'table', source: 'team', empty: 'No team members.', columns: [
       { label: 'Name', field: 'name' }, { label: 'Role', field: 'role' }, { label: 'Organisation', field: 'organisation' }] },

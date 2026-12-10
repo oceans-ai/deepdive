@@ -45,6 +45,15 @@ as other data, and classes' UT, PAUT and PEC are dropped from what they apply to
   updates. Existing inspections keep their methods; change them under **Setup**, and a data set's type in Review.
 - **Report findings name each tag once.** A finding whose tag was set by hand as well as matched listed its location
   twice in reports (for example "W-03 · Welds · W-03 · Welds"); tags taken off a finding are no longer listed.
+- **Reports show what sized a finding, and the thickness readings.** A finding's measurements (a PAUT indication's
+  length, through-wall height, depth and amplitude …) never reached reports: the placeholder **Its measurements**
+  (`finding.measurements`) lists them with their units, and the Standard inspection report's **Findings in detail**
+  shows them. Details rows for measurements a finding doesn't have (ΔT on a PAUT finding) are left out instead of
+  shown empty; the section's wording no longer speaks of thermal and visual images only. The Standard report shows
+  the inspection's **Wall thickness** and **PEC screening** when it has readings, and a report or template preview
+  whose template has no thickness section says so, with where to add it. **Thickness at each CML** is a ready-made
+  section in every industry, not only process. Reports name the asset's class ("General asset", not
+  "generic-asset"), and a template's preview shows the revision the report would have instead of "—".
 - **Weld indications' measurements are built in** (#5): indication length, through-wall height, depth below surface and
   amplitude (% FSH), in every pack, asked for by weld indication classes (lack of fusion, porosity, slag …).
 - **Add a reading picks the CML from the tag tree** (#1). It listed only CMLs, and typing the name of another tag (a

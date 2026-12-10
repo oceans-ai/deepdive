@@ -173,6 +173,18 @@ try:
           s == 200 and r.get("findingsMoved") == 1 and (get("findings", f"{RUN}-f1") or {}).get("method") == "paut")
     s, r = api("PATCH", "/v1/datasets", {"path": ds, "dataType": "paut", "name": f"Scans {RUN} again"})
     check(f"the same type again moves nothing ({r.get('findingsMoved')})", s == 200 and not r.get("findingsMoved"))
+
+    print("Reports: what sized a finding, and the readings a template leaves out")
+    put("findings", f"{RUN}-f1", {**get("findings", f"{RUN}-f1"), "severity": 2, "values": {"indicationLength": 14, "throughWallHeight": 1.6}})
+    body = [{"id": "d", "type": "repeat", "source": "findings", "blocks": [{"id": "df", "type": "fields", "columns": 1, "rows": [
+        {"label": "Severity", "field": "finding.severity"}, {"label": "DT", "field": "finding.deltaT"}, {"label": "Measured", "field": "finding.measurements"}]}]}]
+    s, r = api("POST", "/v1/templates/render", {"template": {"title": "x", "body": body}, "inspectionId": P2, "format": "html"})
+    txt = " ".join(re.sub(r"<[^>]+>", " ", r.get("html", "")).split())
+    check(f"its measurements with their units; no empty ΔT row ({s})", s == 200 and "Indication length 14 mm" in txt and "Through-wall height 1.6 mm" in txt and ">DT<" not in r.get("html", ""))
+    adv = r.get("advice") or []
+    check(f"a template without a thickness section says the inspection has readings ({adv[:1]})", any("Thickness at each CML" in a for a in adv))
+    s, r = api("POST", "/v1/templates/render", {"template": {"title": "x", "body": recipe.get("blocks", [])}, "inspectionId": P2, "format": "check"})
+    check(f"… and not when it has one ({r.get('advice')})", s == 200 and not r.get("advice"))
     s, r = api("POST", f"/v1/inspections/{P2}/thickness/readings", {"rows": [{"cml": "W-04", "method": "PEC"}]})
     check(f"a PEC reading needs a wall ({s})", s == 400)
     s, _ = api("DELETE", f"/v1/inspections/{P2}/thickness/readings/{RUN}-w03?method=PEC")

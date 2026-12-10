@@ -426,7 +426,7 @@ export async function pdf(store: Store, uid: string, id: string, which: any) {
   if (!(await canEditProject(project, uid)) && !r.freeze) { throw new AccessError(403, 'The draft is the team\'s until it is locked for review'); }
   const out = await renderHtmlReport(store, r, project, 'draft');
   const made = await htmlToPdf(out.html, '');
-  return { pdf: made.pdf.toString('base64'), pages: made.pages, warnings: out.warnings };
+  return { pdf: made.pdf.toString('base64'), pages: made.pages, warnings: out.warnings, advice: out.advice || [] };
 }
 
 export async function remove(store: Store, uid: string, id: string) {

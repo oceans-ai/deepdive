@@ -13,7 +13,8 @@ order: 30
 The editor builds a report template (or a standard block): the blocks of its sections on the left, the chosen block's settings in the middle, and a live PDF preview on the right. It opens from Admin › Report templates › **Edit**, from **Make a site version**, or from an inspection's Reports tab › **Adjust for this inspection**.
 
 ## What you can do here
-- **Add blocks:** the **Sections** tab › **Add**: drag a block into the outline, or click one to add it after the chosen block. **Blocks** are the parts (**Heading**, **Text**, **Details table**, **Table**, **Repeat for each**, **Image**, **Columns**, **Box / band**, **Contents**, **Space**, **Page break**, **Finding image**, **Image gallery**, **Timeline**, **Severity chart**, **Standard block**, and the industry maps); **Ready-made sections** add a whole section at once (Introduction and scope, Summary of findings, Findings in detail, Sign-off …).
+- **Add blocks:** the **Sections** tab › **Add**: drag a block into the outline, or click one to add it after the chosen block. **Blocks** are the parts (**Heading**, **Text**, **Details table**, **Table**, **Repeat for each**, **Image**, **Columns**, **Box / band**, **Contents**, **Space**, **Page break**, **Finding image**, **Image gallery**, **Timeline**, **Severity chart**, **Standard block**, and the industry maps); **Ready-made sections** add a whole section at once (Introduction and scope, Summary of findings, Findings in detail, **Thickness at each CML**, Sign-off …). **Thickness at each CML** is offered in every industry: the wall readings by CML with each reading's method (UT, PAUT), and a **PEC screening** table when the inspection has PEC readings.
+- **A finding's measurements:** the placeholder **Its measurements** (`finding.measurements`) lists whatever sized the finding, each with its unit (a PAUT indication's length, through-wall height, depth and amplitude; a blade crack's length …). In a **Details table**, rows for measurements a finding doesn't have (ΔT on a PAUT finding, say) are left out rather than shown empty.
 - **Arrange them:** drag blocks in the outline to reorder or nest them (inside **Repeat for each**, boxes and columns), or use the up, down, copy and remove buttons.
 - **Set a block:** choose it; its settings show in the middle. Tables and repeats have columns, conditions, order, a limit and a text **When there are none**; every block has **Show only when this has a value**.
 - **Lay out a finding's section:** choosing a "for each finding" block shows **Layout**: **Stacked**, **Pictures left**, **Pictures right**, **Three across**, **Visual above** or **Compact**.
@@ -41,7 +42,7 @@ Wind: **A section per blade**, **Blade damage register**, **Support structure an
 Offshore: **Anomaly register**, **Wall thickness**, **Cathodic protection**, and the **Jacket map** block.
 :::
 :::industry process
-Oil & gas and process: **Equipment specification**, **Thickness readings**, **Thickness at each CML** (with each reading's method, and a **PEC screening** table when the inspection has PEC readings), **Corrosion under insulation**, **Damage mechanisms**, **Inspection intervals and next due**, **Conclusions and recommendations**.
+Oil & gas and process: **Equipment specification**, **Thickness readings**, **Corrosion under insulation**, **Damage mechanisms**, **Inspection intervals and next due**, **Conclusions and recommendations**.
 :::
 
 ## Good to know

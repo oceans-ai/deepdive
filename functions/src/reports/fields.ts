@@ -174,6 +174,7 @@ export const COLLECTIONS: CollectionDef[] = [
       { key: 'previousSeverity', label: 'Severity at the previous inspection', type: 'text' },
       { key: 'previousDate', label: 'Previous inspection date', type: 'date' },
       { key: 'imageMeasurements', label: 'Measurements saved on its image', type: 'text' },
+      { key: 'measurements', label: 'Its measurements (each with its unit: a PAUT indication\'s length and through-wall height …)', type: 'text' },
       // the industry packs' measurements (packs.ts; P2): each with its unit
       ...allMeasurements().filter(m => m.computed !== 'thermal.deltaT')
         .map(m => ({ key: m.key, label: `${m.label}${m.unit ? ` (${m.unit})` : ''}`, type: (m.type === 'number' ? 'number' : 'text') as FieldType })),

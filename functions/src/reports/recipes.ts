@@ -26,7 +26,7 @@ const rows = (list: [string, string][]) => list.map(([label, field]) => ({ label
 const FINDINGS_DETAIL: Block = { id: 'r-det', type: 'repeat', source: 'findings', filter: [{ field: 'severity', op: 'gte', value: 2 }], limit: 200, blocks: [
   { id: 'r-det-h', type: 'heading', text: '{{finding.ref}} · {{finding.class}}', level: 2, numbered: true },
   { id: 'r-det-f', type: 'fields', columns: 2, rows: rows([['Severity', 'finding.severityLabel'], ['Status', 'finding.status'], ['Location', 'finding.location'],
-    ['Since the previous inspection', 'finding.change']]) },
+    ['Since the previous inspection', 'finding.change'], ['Measurements', 'finding.measurements']]) },
   { id: 'r-det-img', type: 'finding-image', mode: 'crop', with: 'twin', heightMm: 60, caption: true, outline: true },
   { id: 'r-det-note', type: 'text', html: '<p>{{finding.note}}</p>', when: 'finding.note' },
 ] } as Block;
@@ -168,8 +168,9 @@ const RAW: Recipe[] = [
           { label: 'Measured (mm)', field: 'wallThickness', width: 10 }, { label: 'tmin (mm)', field: 'minThickness', width: 9 },
           { label: 'Metal loss (%)', field: 'metalLoss', width: 10 }, { label: 'Severity', field: 'severityLabel', width: 10 }] } as Block,
     ] },
-  { key: 'process-cml', title: 'Thickness at each CML', description: 'UT readings by CML: nominal, tmin, previous and this reading, corrosion rates, remaining life, next measurement',
-    kind: 'inspection', pack: 'process', defaultFor: ['client', 'internal'], blocks: [
+  // every pack (1.0.3): thickness readings are taken on any asset, not only process plant
+  { key: 'process-cml', title: 'Thickness at each CML', description: 'Wall readings by CML (UT, PAUT): nominal, tmin, previous and this reading, corrosion rates, remaining life, next measurement; PEC screening apart',
+    kind: 'inspection', defaultFor: ['client', 'internal'], blocks: [
       h('r-pm-h', 'Thickness at each CML', 1, { when: 'inspection.thicknessRules' }),
       { id: 'r-pm-r', type: 'text', html: '<p>{{inspection.thicknessRules}}</p>', when: 'inspection.thicknessRules' } as Block,
       { id: 'r-pm', type: 'table', source: 'cmls', empty: '', columns: [{ label: 'CML', field: 'name', width: 8 }, { label: 'Component', field: 'component', width: 10 },
@@ -234,7 +235,7 @@ const RAW: Recipe[] = [
   ...classSection('tank-roof', 'Roof and seals', 'Roof corrosion, floating roof and seal defects', 'roof, seal', 'No roof or seal defects were recorded.'),
   ...classSection('tank-bund', 'Lining, coating and bund', 'Lining and coating breakdown, and the bund', 'lining, coating, bund',
                   'No lining, coating or bund defects were recorded.'),
-  { key: 'details', title: 'Findings in detail', description: 'Each finding of moderate severity or more: details and the thermal and visual pictures',
+  { key: 'details', title: 'Findings in detail', description: 'Each finding above the lowest severity level: its details, measurements and pictures',
     kind: 'inspection', defaultFor: ['client', 'internal'], blocks: [h('r-det-hh', 'Findings in detail', 1, { when: 'findings' }), FINDINGS_DETAIL] },
   { key: 'recommendations', title: 'Recommendations', description: 'What was decided about the defects: the action, when, why, and where it stands',
     kind: 'inspection', defaultFor: ['client', 'internal'], blocks: [

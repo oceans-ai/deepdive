@@ -51,6 +51,7 @@ Offshore: the Thickness module is on for pipelines and risers.
 - **Tags & data map:** pick a CML (or the part it is on) for its readings over every visit, beside the images and findings at the same tag; CMLs are coloured by their UT on the drawing and the 3D model.
 - **Overview:** a chosen CML's UT at a glance.
 - **Review:** "UT at this place" under a finding or a photo that is linked to a CML, or to a part with CMLs under it.
+- **In reports:** the **Standard inspection report** has a **Wall thickness** section (and **PEC screening**) when the inspection has readings; for other templates add the ready-made section **Thickness at each CML** in the template editor. A report without one says so above its preview.
 - **PEC** shows wherever UT does, always apart from the measured wall: a line of its own in "UT at this place"; its own series **PEC wall (% of nominal)** in Timeline › Trends; the **PEC screening** table in the report's **Thickness at each CML** section; a case **Wall loss indicated (PEC)** in Assess while UT follow-up is due; and in a CML marker's words on the drawing and the 3D model (amber when it asks for UT follow-up and has no UT verdict of its own).
 
 ## Good to know

@@ -1345,7 +1345,7 @@ export class HtmlReportsApi {
   arrange(id: string, body: any[]): Promise<void> { return this.api.call('PUT', `/html-reports/${seg(id)}/arrangement`, { body }).then(() => undefined); }
   useLatest(id: string): Promise<any> { return this.api.call('POST', `/html-reports/${seg(id)}/template-latest`, {}); }
   lock(id: string, lock: boolean): Promise<{ locked: boolean, sealed?: any }> { return this.api.call('POST', `/html-reports/${seg(id)}/lock`, { lock }); }
-  pdf(id: string, which: 'draft' | 'final'): Promise<{ pdf: string, pages?: number, warnings?: string[], hash?: string, superseded?: boolean, name?: string }> {
+  pdf(id: string, which: 'draft' | 'final'): Promise<{ pdf: string, pages?: number, warnings?: string[], advice?: string[], hash?: string, superseded?: boolean, name?: string }> {
     return this.api.call('GET', `/html-reports/${seg(id)}/pdf?which=${which}`);
   }
   issueAgain(id: string): Promise<void> { return this.api.call('POST', `/html-reports/${seg(id)}/issue`, {}).then(() => undefined); }

@@ -95,7 +95,7 @@ with sync_playwright() as p:
     check(f"UT hidden and shown again with its chip ({gone} boxes hidden, {page.locator('[data-part=tag-thickness]').count()} back)",
           gone == 0 and page.locator("[data-part=tag-thickness]").count() == 2)
     # every CML with a measured wall (UT or PAUT; PEC screening is not a wall thickness): the base plates, and any
-    # other the demo adds (demo_bladerack_pec.py: F-03's UT follow-up)
+    # other the demo adds (demo_bladerack_pec.py: C-03's UT follow-up)
     walled = db.execute("select count(distinct data->>'tagId') from records where kind = 'ut_readings' and data->>'assetId' = %s and coalesce(data->>'method', 'UT') <> 'PEC' and coalesce(data->>'deleted', 'false') <> 'true'", (A,)).fetchone()[0]
     page.goto(f"{APP}/dashboard/assets/{A}/compare", wait_until="load")
     page.locator("[data-measure*='Wall thickness']").first.wait_for(timeout=60000)
