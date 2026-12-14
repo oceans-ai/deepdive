@@ -13,7 +13,7 @@
   "dependencies": {
     "@peculiar/x509": "^1.14.3",
     "mqtt": "^5.16.1",
-    "mssql": "^11.0.1",
+    "mssql": "^12.8.4",
     "mysql2": "^3.11.5",
     "node-opcua-certificate-manager": "^2.187.35",
     "node-opcua-client": "^2.188.1",
