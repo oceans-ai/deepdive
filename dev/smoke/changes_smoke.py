@@ -104,7 +104,7 @@ try:
     tok = requests.post(TOKEN_URL, data={"grant_type": "client_credentials", "client_id": d["clientId"], "client_secret": d["secret"]}, timeout=30).json()["access_token"]
     got_f, _, _ = all_after(tok, start["cursor"])
     check(f"read:findings gets only findings ({sorted({c['kind'] for c in ours(got_f)})})", {c["kind"] for c in ours(got_f)} == {"finding"})
-    other = DB.execute("select id from records where kind = 'assets' and data->>'domain' = %s and id <> %s and coalesce(data->>'deleted', 'false') <> 'true' limit 1", (ORG, ASSET)).fetchone()[0]
+    other = DB.execute("select id from records where kind = 'assets' and coalesce(data->>'ownerOrg', data->>'domain') = %s and id <> %s and coalesce(data->>'deleted', 'false') <> 'true' limit 1", (ORG, ASSET)).fetchone()[0]
     s, d = api(owner, "POST", f"/orgs/{ORG}/service-accounts", {"name": f"Changes elsewhere {RUN}", "roleId": f"{ORG}--inspector", "scope": {"kind": "asset", "id": other}})
     accounts.append(d["account"]["id"])
     tok2 = requests.post(TOKEN_URL, data={"grant_type": "client_credentials", "client_id": d["clientId"], "client_secret": d["secret"]}, timeout=30).json()["access_token"]

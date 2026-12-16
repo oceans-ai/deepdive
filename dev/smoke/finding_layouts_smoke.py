@@ -170,7 +170,9 @@ try:
             page.goto(f"{APP}/dashboard/templates/{tid2}/edit", wait_until="load")
             page.wait_for_selector("[data-list='body~det']", timeout=30000)
             page.wait_for_timeout(800)
-            page.locator("[data-part=outline]").evaluate("e => e.scrollTop = e.scrollHeight")
+            # the finding's section at the bottom of the outline, below the Add panel (blocks after it, e.g. the
+            # Standard report's Wall thickness since 1.0.3, would otherwise scroll it up behind the panel)
+            page.locator("[data-list='body~det'] > [data-id=det-f] > .bl__row").evaluate("e => e.scrollIntoView({ block: 'end' })")
             page.wait_for_timeout(300)
             pal = page.locator("[data-palette=columns]").bounding_box()
             fh = page.locator("[data-list='body~det'] > [data-id=det-fh] > .bl__row").bounding_box()

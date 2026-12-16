@@ -82,7 +82,7 @@ try:
         page.locator("[data-part=help-panel] [data-part=help-title]").wait_for(timeout=20000)
         t = page.locator("[data-part=help-panel] [data-part=help-title]").inner_text()
         panel = page.locator("[data-part=help-panel] [data-part=help-article]")
-        check(f"F1 on a pressure vessel's Thickness: its article ({t!r})", t == "Thickness (UT readings)")
+        check(f"F1 on a pressure vessel's Thickness: its article ({t!r})", t == "Thickness (UT, PAUT and PEC readings)")
         check("its industry (process) open, offshore folded",
               panel.locator(":scope > .hb-ind[data-industry='process']").count() == 1 and panel.locator("details.hb-other .hb-ind[data-industry='offshore']").count() == 1)
         page.screenshot(path="/out/help-panel-thickness.png")

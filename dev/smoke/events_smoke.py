@@ -183,7 +183,7 @@ try:
     s1, _ = feed(tok, cursor="yesterday")
     s2, _ = feed(tok, types="finding.nonsense")
     check(f"a wrong cursor or type refused ({s1}, {s2})", s1 == 400 and s2 == 400)
-    other = db.execute("select id from records where kind = 'assets' and data->>'domain' = %s and id <> %s and coalesce(data->>'deleted', 'false') <> 'true' limit 1", (ORG, ASSET)).fetchone()[0]
+    other = db.execute("select id from records where kind = 'assets' and coalesce(data->>'ownerOrg', data->>'domain') = %s and id <> %s and coalesce(data->>'deleted', 'false') <> 'true' limit 1", (ORG, ASSET)).fetchone()[0]
     s, d = api(tok, "POST", f"/orgs/{ORG}/service-accounts", {"name": f"Events test {RUN}", "roleId": f"{ORG}--inspector", "scope": {"kind": "asset", "id": other}})
     account = d.get("account", {}).get("id")
     assert d.get("clientId"), (s, d)

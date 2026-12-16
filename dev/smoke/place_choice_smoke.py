@@ -64,7 +64,10 @@ with sync_playwright() as pw:
         choose_turbine(page)
         takes = page.locator("[data-part=new-takes]"); takes.wait_for(timeout=10000)
         check(f"says which profile it will take and why ({takes.inner_text()[:110]!r})", "It will take the" in takes.inner_text() and f"{CLIENT_NAME}'s own" in takes.inner_text())
-        check("the Where it is section agrees", CLIENT_NAME in page.locator("#asset-client").inner_text() and SITE_NAME in page.locator("#asset-site").inner_text())
+        # since 1.0.3 (#2) a place already chosen is shown as "For <client> › <site> · Change", not asked again
+        given = page.locator("[data-part=asset-place-given]")
+        check(f"the Where it is section agrees ({given.inner_text()!r}), not asked again",
+              CLIENT_NAME in given.inner_text() and SITE_NAME in given.inner_text() and page.locator("#asset-client").count() == 0)
         page.screenshot(path="/out/place-choice-2-form.png", full_page=True)
         page.locator("[data-act=change-place]").click()
         picker.wait_for(timeout=10000)
@@ -74,6 +77,7 @@ with sync_playwright() as pw:
         check(f"changed to our own: title and profile follow ({where.inner_text()!r}; {takes.inner_text()[:80]!r})",
               "our own organisation" in where.inner_text() and f"{CLIENT_NAME}'s own" not in takes.inner_text())
         page.locator("[data-act=change-place]").click(); picker.wait_for(timeout=10000)
+        picker.locator("[data-part=place-search]").fill("Northwind"); page.wait_for_timeout(400)   # the picker opens afresh
         picker.locator(f"[data-site={SITE}]").click(); takes.wait_for(timeout=10000)
         page.locator("#asset-name, input[name=assetName]").first.fill(f"Turbine {RUN}")
         page.get_by_role("button", name="Create").click()
@@ -93,7 +97,10 @@ with sync_playwright() as pw:
         print("New site here…")
         page.goto(f"{APP}/dashboard/assets/new", wait_until="load")
         picker.wait_for(timeout=60000)
-        picker.locator(f"[data-client={CLIENT}] [data-act=place-new-site]").click()
+        grp = picker.locator(f"[data-client={CLIENT}]")
+        if grp.locator("[data-act=place-new-site]").count() == 0:   # clients start folded: open it
+            grp.locator(".plp__head").click()
+        grp.locator("[data-act=place-new-site]").click()
         page.wait_for_url(re.compile(r".*/dashboard/sites/new.*"), timeout=20000)
         page.locator("[data-part=new-site-for]").wait_for(timeout=30000)
         check(f"the site form is for the client ({page.locator('[data-part=new-site-for]').inner_text()!r})", CLIENT_NAME in page.locator("[data-part=new-site-for]").inner_text())
