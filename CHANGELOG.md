@@ -45,6 +45,11 @@ as other data, and classes' UT, PAUT and PEC are dropped from what they apply to
   updates. Existing inspections keep their methods; change them under **Setup**, and a data set's type in Review.
 - **Report findings name each tag once.** A finding whose tag was set by hand as well as matched listed its location
   twice in reports (for example "W-03 · Welds · W-03 · Welds"); tags taken off a finding are no longer listed.
+- **The Defect classes tab counts the findings there are now.** Its **Findings** column was counted when the
+  inspection was summarised, so findings added since were missing: a class could show none while findings used it,
+  and deleting it then didn't ask first. The counts now follow the inspection's findings as they change, so a class of
+  another method with findings here (a visual class on a thermal visit's photos) is always listed, and deleting a
+  class that findings use always asks.
 - **Reports show what sized a finding, and the thickness readings.** A finding's measurements (a PAUT indication's
   length, through-wall height, depth and amplitude …) never reached reports: the placeholder **Its measurements**
   (`finding.measurements`) lists them with their units, and the Standard inspection report's **Findings in detail**

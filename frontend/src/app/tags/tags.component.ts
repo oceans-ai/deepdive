@@ -23,7 +23,8 @@ export class TagsComponent implements OnInit, OnDestroy {
   public filterTags;
   public aiTags;
   public projects;
-  public summary;
+  public summary: { features: Record<string, number> } | null = null;
+  private summarySubscription?: Subscription;
   // public selected: string;
   public canEdit = false;
   public tagSubscription: Subscription;
@@ -62,9 +63,17 @@ export class TagsComponent implements OnInit, OnDestroy {
     if (this.tagSubscription) {
       this.tagSubscription.unsubscribe();
     }
-    this.backendService.getSummary(this.selected).subscribe((result: any) => {
-      this.summary = result;
-    })
+    // each class's findings counted from the inspection's findings as they are now (the stored summary is only
+    // made again on request, so it missed findings added since: a class of another method with findings was hidden)
+    this.summarySubscription?.unsubscribe();
+    this.summarySubscription = this.backendService.inspectionSet$(this.selected, 'findings').subscribe((findings: any[]) => {
+      const features: Record<string, number> = {};
+      for (const f of findings || []) {
+        const c = String(f?.defectClass || '').trim();
+        if (c && !f.deleted) { features[c] = (features[c] || 0) + 1; }
+      }
+      this.summary = { features };
+    });
     this.tagSubscription = this.backendService.getTags(this.selected).subscribe(({ tags }) => {
       this.loading$.next(false);
       this.filterTags = this.tags = tags.sort((tag1, tag2) => tag1.tag.localeCompare(tag2.tag))
@@ -177,6 +186,7 @@ export class TagsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.selectedSubscription.unsubscribe();
     if (this.profileSubscription) { this.profileSubscription.unsubscribe(); }
+    this.summarySubscription?.unsubscribe();
     if (this.tagSubscription) {
       this.tagSubscription.unsubscribe();
     }

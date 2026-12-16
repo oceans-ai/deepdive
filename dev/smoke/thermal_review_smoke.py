@@ -272,7 +272,15 @@ with sync_playwright() as p:
         opts = [o.strip() for o in page.locator("app-finding-panel #fp-class option").all_inner_texts()]
         check(f"drawing on an RGB image files a visual class, and only visual classes are offered ({opts})",
               rf.get("defectClass") == "Corrosion" and rf.get("method") == "visual" and "Corrosion" in opts and "Hotspot" not in opts)
-        page.goto(f"{APP}/dashboard/projects/{PROJECT}/classes", wait_until="load"); page.wait_for_timeout(4000)
+        # since 1.0.3 the tab lists the inspection's methods' classes and any class with findings here (the visual
+        # Corrosion just filed, once the inspection's summary counts it), the others on asking
+        listed = []
+        for _ in range(8):
+            page.goto(f"{APP}/dashboard/projects/{PROJECT}/classes", wait_until="load"); page.wait_for_timeout(4000)
+            listed = [r.locator("td").first.inner_text().split("\n")[0].strip() for r in page.locator("app-tags tbody tr").all()]
+            if "Corrosion" in listed:
+                break
+        check(f"a class of another method is listed once it has findings here ({listed})", "Corrosion" in listed and "Hotspot" in listed)
         rows = {r.locator("td").first.inner_text().split("\n")[0].strip(): r.inner_text() for r in page.locator("app-tags tbody tr").all()}
         check(f"the classes say what they apply to ({ {k: v.split(chr(9))[1] if chr(9) in v else v for k, v in rows.items()} })",
               "Thermal" in rows.get("Hotspot", "") and "Visual" in rows.get("Corrosion", "") and "Thermal" not in rows.get("Corrosion", ""))
