@@ -10,7 +10,7 @@ named beside it ("deepdive 1.0.0 Professional"). The version is in `VERSION`; th
 
 Which versions get fixes, what a patch may contain and the release gate: docs/RELEASES.md.
 
-## 1.0.3 (not released yet)
+## 1.0.3 (2026-12-17)
 
 A patch: fixes to thickness readings, inspection methods (UT, PAUT, PEC) and adding sites and assets from Home. No data conversion: readings saved
 before stay UT readings, as they were; going back to 1.0.2 loses nothing (PAUT and PEC readings made in 1.0.3 then
@@ -75,6 +75,13 @@ as other data, and classes' UT, PAUT and PEC are dropped from what they apply to
   already a tag goes to that tag, on import too; a tag with parts under it can't be chosen.
 - **New site and New asset on Home use where you are** (#2). Opened at a client, **New site** is for that client;
   opened at a site, **New asset** goes in it. The forms show it with **Change** instead of asking again.
+
+### Known issues
+
+- **A client page can look empty while it loads** (#8). On a large organisation, a client's page (and a site's) may
+  show "No sites or assets yet" and hide **Edit** and **Invite client user** for a few seconds before its sites and
+  assets appear. Nothing is missing: wait for the page to finish loading. Affects owners and admins inviting client
+  users. Expected: fixed in 1.0.4.
 
 ## 1.0.2 (2026-12-06)
 
