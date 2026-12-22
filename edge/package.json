@@ -14,7 +14,7 @@
     "@peculiar/x509": "^1.14.3",
     "mqtt": "^5.16.1",
     "mssql": "^11.0.1",
-    "mysql2": "^3.11.5",
+    "mysql2": "^3.25.0",
     "node-opcua-certificate-manager": "^2.187.35",
     "node-opcua-client": "^2.188.1",
     "pg": "^8.13.1"
