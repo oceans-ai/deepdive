@@ -36,7 +36,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.10.9",
     "@types/qrcode": "^1.5.5",
-    "@types/sanitize-html": "^2.13.0",
+    "@types/sanitize-html": "^2.16.2",
     "@types/ws": "^8.5.12",
     "esbuild": "^0.25.0",
     "typescript": "^4.9.0"
